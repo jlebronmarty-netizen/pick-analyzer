@@ -1,5 +1,7 @@
 # Contrato de lectura NBA
 
+28-nov-2026 · [Tracker experimental NBA V1, revisión y publicación controlada](NBA_SHEET_CONTINUOUS_REVIEW.md).
+
 ## Estado de producción · activación del 25 de noviembre
 
 La cuarta migración aplicada sólo afecta las cuatro vistas. Exige security_invoker y SELECT sin delegación para el rol de servicio. El registro de producción corresponde a 20261126030845. [Informe de producción](NBA_CHEAT_PRODUCTION_ACL_REVIEW.md).

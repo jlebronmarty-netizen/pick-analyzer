@@ -1,3 +1,4 @@
+import {runStatisticalTick} from './statistical-runner.mjs';
 import {latestArchivedFinal} from '../decision-learning-core.mjs';
 import {frontSnapshots,prepareSnapshots,gradeSnapshot} from './tracker.mjs';
 import {readSheetOriginals} from './shadow.mjs';
@@ -60,12 +61,16 @@ export async function settlePending(db,now=new Date(),loadEvidence=gameEvidence)
  return {pendingGames:games.length,attempted};
 }
 export async function runSheetTick({db,readBoard}){
- const [freeze,settle]=await Promise.allSettled([
+ const [freeze,settle,statistical]=await Promise.allSettled([
   readBoard({forDisplay:true,withSheetLab:true,withCheatSheets:true}).then(board=>captureFromBoard(db,board)),
-  settlePending(db)
+  settlePending(db),runStatisticalTick(db)
  ]);
  const status=freeze.status==='fulfilled'&&settle.status==='fulfilled'?'OK':'PARTIAL_FAILURE';
  const receipt={status,freeze:freeze.status==='fulfilled'?freeze.value:'FAILED',settle:settle.status==='fulfilled'?settle.value:'FAILED',providerCalls:0};
+ if(statistical.status==='rejected'||statistical.value.enabled){
+  receipt.statistical=statistical.status==='fulfilled'?statistical.value:{failed:1};
+  if(receipt.statistical.failed)console.error('NBA_SHEET_STATISTICAL_FAILURE',receipt.statistical);
+ }
  if(status==='OK')console.info('NBA_SHEET_TICK',receipt);else console.error('NBA_SHEET_TICK',receipt);
  return receipt;
 }

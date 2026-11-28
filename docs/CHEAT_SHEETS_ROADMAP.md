@@ -1,5 +1,7 @@
 # Consolidación NBA · revisión de entrega
 
+28-nov-2026 · [Tracker experimental NBA V1, revisión y publicación controlada](NBA_SHEET_CONTINUOUS_REVIEW.md).
+
 ## Estado de producción · activación del 25 de noviembre
 
 Próximos hitos: comprobar los dos primeros ticks, el primer ranking prepartido y la primera liquidación real. A continuación cerrar cobertura NBA antes de iniciar NHL. [Informe de producción](NBA_CHEAT_PRODUCTION_ACL_REVIEW.md).

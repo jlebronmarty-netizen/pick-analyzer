@@ -2,41 +2,46 @@ import Link from 'next/link';
 import {headers} from 'next/headers';
 import {notFound} from 'next/navigation';
 import {nbaManualAccess} from '@/lib/nba/manual-access.mjs';
-import {supabaseAdmin} from '@/lib/supabase-admin';
-import {marketLabels,sorts} from '@/lib/nba/sheet-lab/rank.mjs';
+import {sorts,marketLabels} from '@/lib/nba/sheet-lab/rank.mjs';
 import {oddsBands} from '@/lib/nba/cheat-ranking.mjs';
+import {describe} from '@/lib/nba/sheet-lab/statistical-report.mjs';
+import {observations} from './source';
 import styles from '@/components/cheat-sheets/sheet.module.css';
 import filters from '../analisis/lab.module.css';
 export const dynamic='force-dynamic';
-const methods={...sorts,projection_five:'Proyección · L5',projection_ten:'Proyección · L10',verified_five:'Verificado · L5',verified_ten:'Verificado · L10',verified_h2h:'Verificado · rival'};
-const options={method:['Metodología',methods],scope:['Ranking de origen',{general:'General',...marketLabels}],band:['Cuotas',oddsBands],
- grain:['Ventana',{all:'Acumulado',day:'Día',week:'Semana',month:'Mes'}],market:['Mercado analizado',{'':'Todos',...marketLabels}],period:['Período',{'':'Todos',FT:'Partido completo',Q1:'Q1',Q2:'Q2',Q3:'Q3',Q4:'Q4','1H':'Primera mitad','2H':'Segunda mitad',OT:'Prórroga'}],side:['Lado',{'':'Ambos',over:'Over',under:'Under'}]};
-const num=(v,pct=false)=>v==null?'—':(Number(v)*(pct?100:1)).toLocaleString('es-PR',{maximumFractionDigits:2})+(pct?' %':'');
+const ranks=['Top 1','Top 3','Top 5','Top 7','Top 10',...Array.from({length:10},(_,i)=>'Posición '+(i+1))];
+const options={method:['Metodología',{...sorts,projection_five:'Proyección L5',projection_ten:'Proyección L10'}],
+ scope:['Ranking original',{general:'General',...marketLabels}],band:['Cuotas',oddsBands],grain:['Ventana',{all:'Acumulada',day:'Diaria',week:'Semanal',month:'Mensual'}],
+ market:['Mercado',{'':'Todos',...marketLabels}],period:['Período',{'':'Todos',FT:'Partido completo',Q1:'Primer cuarto'}],side:['Lado',{'':'Ambos',over:'Over',under:'Under'}],
+ scenario:['Escenario',{FINAL_CON_OT:'Con prórroga',SIN_OT:'Sin prórroga'}],rank:['Serie de evolución',Object.fromEntries(ranks.map(r=>[r,r]))]};
+const fmt=(v,p=false)=>v==null?'—':(v*(p?100:1)).toLocaleString('es-PR',{maximumFractionDigits:2})+(p?' %':'');
+function Curve({series,metric,label}){
+ const points=series.filter(r=>r[metric]!=null);
+ if(!points.length)return null;
+ const vs=points.map(r=>r[metric]),lo=Math.min(0,...vs),hi=Math.max(0,...vs);
+ const x=i=>10+300*i/Math.max(1,points.length-1),y=v=>8+64*(hi-v)/(hi-lo||1);
+ return <figure><figcaption>{label} · {fmt(vs.at(-1),metric==='roi')}</figcaption><svg role="img" aria-label={label} viewBox="0 0 320 85" width="100%" style={{maxWidth:560}}><line x1="8" x2="312" y1={y(0)} y2={y(0)} stroke="currentColor" opacity=".3"/><polyline points={vs.map((v,i)=>x(i)+','+y(v)).join(' ')} fill="none" stroke="#65c998" strokeWidth="3"/>{points.map((p,i)=><circle key={p.day} cx={x(i)} cy={y(p[metric])} r="3" fill="#65c998"><title>{p.day} · {fmt(p[metric],metric==='roi')}</title></circle>)}</svg><small>{points[0].day} — {points.at(-1).day}</small></figure>;
+}
 export default async function Page({searchParams}){
- const h=await headers(),host=h.get('host');
- if(nbaManualAccess(new Request('https://'+host+'/nba-cheat-sheets/tracker',{headers:h})))notFound();
- const q=await searchParams, params=Object.fromEntries(Object.entries(options).map(([k,[,values]])=>[k,Object.hasOwn(values,q[k])?q[k]:Object.keys(values)[0]]));
- const today=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Puerto_Rico'}).format(new Date());
- const day=/^\d{4}-\d{2}-\d{2}$/.test(q.date??'')&&Number.isFinite(Date.parse(q.date+'T12:00Z'))?q.date:today;
- const bucket=new Date(day+'T12:00Z');
- if(params.grain==='week')bucket.setUTCDate(bucket.getUTCDate()-(bucket.getUTCDay()+6)%7);
- if(params.grain==='month')bucket.setUTCDate(1);
- const active=process.env.NBA_CHEAT_TRACKER_ENABLED==='true';
- let rows=[],failed=false;
- if(active){
-  let query=supabaseAdmin.from('nba_sheet_performance_v1').select('*').eq('methodology',params.method).eq('scope',params.scope).eq('band',Number(params.band)).eq('grain',params.grain);
-  query=params.grain==='all'?query.is('bucket',null):query.eq('bucket',bucket.toISOString().slice(0,10));
-  for(const k of ['market','period','side'])query=params[k]?query.eq(k,params[k]):query.is(k,null);
-  const response=await query.order('rank_type').order('rank_n').limit(15);
-  rows=response.data??[];failed=Boolean(response.error);
- }
- return <main className={styles.sheet}><Link href="/nba-cheat-sheets">← Cheat Sheets</Link>
- <header className={styles.hero}><p>NBA / Resultados prospectivos</p><h1>Tracker</h1><p>Una unidad por contrato al precio de su primera selección prepartido.</p></header>
- <form className={styles.controls+' '+filters.filters}>{Object.entries(options).map(([k,[label,values]])=><label key={k}>{label}<select name={k} defaultValue={params[k]}>{Object.entries(values).map(([v,t])=><option key={v} value={v}>{t}</option>)}</select></label>)}<label>Fecha de la jornada<input type="date" name="date" defaultValue={day}/></label><button>Ver resultados</button></form>
- {!rows.length?<p className={styles.empty}>{!active?'Tracker pendiente de activación.':failed?'No se pudo consultar el registro.':'Sin observaciones para esta estrategia y ventana.'}</p>:<div className={styles.grid}>{rows.map(r=><article className={styles.card} key={r.rank_type+r.rank_n}><header>{r.rank_type==='top'?'Top acumulado':'Posición individual'} {r.rank_n}</header>
- <div className={styles.score}><b>{num(r.accuracy,true)}</b><span>Accuracy<small>{r.wins} aciertos · {r.losses} fallos · {r.decided} decididos</small></span></div>
- <div className={styles.stats}><div><small>ROI simulado</small>{num(r.roi,true)}</div><div><small>Saldo</small>{num(r.net_units)} u</div><div><small>Muestra</small>{r.contracts}</div></div>
- <div className={styles.footer}>+{num(r.won_units)} u ganadas · {num(r.lost_units)} u perdidas · {r.stake_units} u liquidadas</div>
- <details><summary>Liquidación y comparación con Pick</summary><p>{r.pushes} pushes · {r.dnp} DNP · {r.voids} anulaciones · {r.pending} pendientes</p><p>{r.pairs} pares decididos · Cheat Sheets {num(r.paired_sheet_accuracy,true)} · Pick {num(r.paired_pick_accuracy,true)}</p><p>ROI en {r.priced_pairs} pares con ambos precios · Cheat Sheets {num(r.paired_sheet_roi,true)} · Pick {num(r.paired_pick_roi,true)}</p></details></article>)}</div>}
- <p className={styles.note}>La posición pertenece al ranking original. Una nueva captura puede incorporar contratos nuevos a la misma posición en la jornada. Las semanas empiezan el lunes en Puerto Rico. El ROI divide las unidades netas entre las unidades liquidadas en victorias, derrotas y pushes. Cada Top incluye las posiciones anteriores.</p></main>;
+ const h=await headers();
+ if(nbaManualAccess(new Request('https://'+h.get('host')+'/nba-cheat-sheets/tracker',{headers:h})))notFound();
+ const raw=await searchParams;
+ const q=Object.fromEntries(Object.entries(options).map(([k,[,choices]])=>[k,Object.hasOwn(choices,raw[k])?raw[k]:k==='rank'?'Top 10':Object.keys(choices)[0]]));
+ q.tab=raw.tab==='certificada'?'certificada':'experimental';
+ const date=/^\d{4}-\d{2}-\d{2}$/.test(raw.date??'')&&Number.isFinite(Date.parse(raw.date+'T12:00Z'))?raw.date:new Intl.DateTimeFormat('en-CA',{timeZone:'America/Puerto_Rico'}).format(new Date());
+ const {rows,source}=await observations(q,date).catch(()=>({rows:[],source:'Error de lectura del archivo. Cobertura desconocida.'}));
+ const selected=r=>ranks.map(label=>{const n=Number(label.split(' ')[1]);return {label,...describe(r.filter(e=>label.startsWith('Top')?e.position<=n:e.position===n))}});
+ const results=selected(rows),a=results.find(r=>r.label===q.rank);
+ return <main className={styles.sheet}><Link href="/nba-cheat-sheets">← NBA Cheat Sheets</Link>
+ <header className={styles.hero}><p>NBA / Player Props</p><h1>Tracker</h1></header>
+ <nav className={styles.controls} aria-label="Evaluación">{[['experimental','Evaluación experimental'],['certificada','Evaluación contractual certificada']].map(([tab,label])=><Link key={tab} aria-current={q.tab===tab?'page':undefined} href={'?'+new URLSearchParams({...q,date,tab})}>{q.tab===tab?<strong>{label}</strong>:label}</Link>)}</nav>
+ <p>{q.tab==='experimental'?'Política estadística V1 · Cuotas y resultados hipotéticos. Las liquidaciones certificadas de FanDuel Puerto Rico se consultan por separado.':'La certificación regional está pendiente en el PR #419. Las inscripciones conservan su estado pendiente de certificación.'}</p>
+ <p>{source}</p><form className={styles.controls+' '+filters.filters}><input type="hidden" name="tab" value={q.tab}/>{Object.entries(options).filter(([k])=>q.tab==='experimental'||k!=='scenario').map(([k,[label,choices]])=><label key={k}>{label}<select name={k} defaultValue={q[k]}>{Object.entries(choices).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select></label>)}<label>Jornada PR<input name="date" type="date" defaultValue={date}/></label><button>Ver resultados</button></form>
+ {rows.length?<><h2>{a.label} · {options.method[1][q.method]}</h2><p>{a.unique} contratos únicos · {a.entries} inscripciones · cobertura {fmt(a.coverage,true)} · {a.decided} decisiones</p>
+ <p>{a.games} partidos · mayor concentración {fmt(a.gameShare,true)}. {a.players} jugadores · mayor concentración {fmt(a.playerShare,true)}.</p>
+ <p>{a.accuracyCI?'Intervalo aproximado del 95 % para accuracy '+a.accuracyCI.map(v=>fmt(v,true)).join(' a '):'Muestra insuficiente para un intervalo de accuracy por partido y jugador.'} {a.roiCI?'Intervalo de ROI '+a.roiCI.map(v=>fmt(v,true)).join(' a '):'ROI sin intervalo estimable.'}</p>
+ <Curve series={a.series} metric="net" label="Unidades netas acumuladas"/><Curve series={a.series} metric="roi" label="ROI acumulado"/>
+ <div className={styles.grid}>{results.map(r=><article key={r.label} className={styles.card}><header>{r.label}</header><div className={styles.score}><b>{fmt(r.accuracy,true)}</b><span>Accuracy<small>{r.wins} aciertos · {r.losses} fallos</small></span></div><div className={styles.stats}><div><small>ROI</small>{fmt(r.roi,true)}</div><div><small>Neto</small>{fmt(r.net)} u</div><div><small>Liquidadas</small>{r.stake} u</div></div><div className={styles.footer}>Ganadas {fmt(r.won)} u · Perdidas {fmt(r.lost)} u</div><details><summary>Muestra y cobertura</summary><p>{r.entries} inscripciones · {r.unique} contratos · {fmt(r.coverage,true)} evaluado</p><p>{r.pending} pendientes · {r.push} pushes · {r.dnp} DNP · {r.void} anulaciones</p></details></article>)}</div></>:<p className={styles.empty}>Sin observaciones disponibles para estos filtros.</p>}
+ <p className={styles.note}>La posición corresponde al primer ingreso. Los Tops se solapan. Cada vista usa una metodología, ranking de origen y banda. Las semanas comienzan el lunes en Puerto Rico.</p>
+ <Link href="/nba-cheat-sheets/tracker/registro">Registro original y comparación con Pick →</Link></main>;
 }

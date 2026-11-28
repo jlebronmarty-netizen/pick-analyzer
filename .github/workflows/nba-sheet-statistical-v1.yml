@@ -1,0 +1,32 @@
+name: NBA Cheat Sheets statistical V1
+on:
+  pull_request:
+    paths:
+      - 'research/nba-sheet-statistical-v1/**'
+      - 'src/lib/nba/**'
+      - 'src/app/nba-cheat-sheets/tracker/**'
+      - '.github/workflows/nba-sheet-statistical-v1.yml'
+permissions:
+  contents: read
+jobs:
+  archived-replay:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports: ['127.0.0.1:55438:5432']
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: |
+          lab=research/nba-sheet-statistical-v1
+          node --test "$lab"/*.test.mjs
+          node "$lab/evaluate.mjs" "$lab/2026-11-27.input.json.gz" "$RUNNER_TEMP/results"
+          python3 "$lab/verify_decimal.py" "$RUNNER_TEMP/results"
+          npm install --prefix "$RUNNER_TEMP/db" --ignore-scripts --no-audit --no-fund pg@8.16.3
+          NBA_SHEET_TEST_PG_MODULE="$RUNNER_TEMP/db/node_modules/pg/lib/index.js" node "$lab/continuous.postgres.mjs"

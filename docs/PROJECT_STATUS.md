@@ -1,5 +1,7 @@
 ## NHL: captura temprana de equipos
 
+28-nov-2026 · [Tracker experimental NBA V1, revisión y publicación controlada](NBA_SHEET_CONTINUOUS_REVIEW.md).
+
 Pick ya conserva PP/PK y los últimos marcadores con tiros disponibles al cerrar el ciclo de NHL. El hito pendiente es verificar el primer cruce prospectivo con el original de DRatings. [Contrato y evidencia](../research/nhl-early/README.md).
 
 ## NHL · Seguimiento del 27 de noviembre de 2026

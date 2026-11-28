@@ -16,6 +16,7 @@ const nextConfig: NextConfig = {
     memoryBasedWorkersCount: true,
   },
   outputFileTracingIncludes: {
+    '/nba-cheat-sheets/tracker': ['./research/nba-sheet-statistical-v1/2026-11-27.input.json.gz'],
     '/api/cron/mlb-operational': mlbRuntimeFiles,
     '/': ['./docs/CERTIFICATION/mlb-data-02p-official-pick-policy-prep.json'],
     '/today': ['./docs/CERTIFICATION/mlb-data-02p-official-pick-policy-prep.json'],
