@@ -3,6 +3,9 @@ on:
   pull_request:
     paths:
       - 'research/nba-sheet-statistical-v1/**'
+      - 'research/nba-team-sheets/**'
+      - 'tests/nba-team-cheat-sheets.test.mjs'
+      - 'src/app/nba-cheat-sheets/teams.jsx'
       - 'src/lib/nba/**'
       - 'src/app/nba-cheat-sheets/tracker/**'
       - '.github/workflows/nba-sheet-statistical-v1.yml'
@@ -25,8 +28,9 @@ jobs:
           node-version: '24'
       - run: |
           lab=research/nba-sheet-statistical-v1
-          node --test "$lab"/*.test.mjs
+          node --test "$lab"/*.test.mjs tests/nba-team-cheat-sheets.test.mjs
           node "$lab/evaluate.mjs" "$lab/2026-11-27.input.json.gz" "$RUNNER_TEMP/results"
           python3 "$lab/verify_decimal.py" "$RUNNER_TEMP/results"
           npm install --prefix "$RUNNER_TEMP/db" --ignore-scripts --no-audit --no-fund pg@8.16.3
           NBA_SHEET_TEST_PG_MODULE="$RUNNER_TEMP/db/node_modules/pg/lib/index.js" node "$lab/continuous.postgres.mjs"
+          NBA_SHEET_TEST_PG_MODULE="$RUNNER_TEMP/db/node_modules/pg/lib/index.js" node research/nba-team-sheets/postgres.mjs

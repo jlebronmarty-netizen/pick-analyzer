@@ -18,6 +18,18 @@ function preview(){
 export async function observations(q,day){
  const [lo,hi]=limits(day,q.grain);
  let rows,source;
+ if(q.category==='teams'){
+  if(process.env.NBA_TEAM_SHEET_READ_ENABLED!=='true')return {rows:[],source:'Mercados de equipos · sin inscripciones prospectivas. Lector pendiente de habilitación.'};
+  const cutoff=new Date().toISOString();
+  const rows=await pages(()=>{
+   let query=db.from('nba_team_sheet_report_v1').select('*').eq('methodology',q.method).eq('market',q.scope).eq('band',Number(q.band)).eq('scenario',q.scenario).lt('recorded_at',cutoff);
+   if(lo)query=query.gte('day_local',lo).lt('day_local',hi);
+   for(const k of ['market','side','period'])if(q[k])query=query.eq(k,q[k]);
+   return query.order('entry_id');
+  });
+  return {rows:rows.map(r=>({...r,player_id:null,result:q.tab==='certificada'?'pending':r.result??'pending',net:q.tab==='certificada'||r.net==null?null:Number(r.net)})),source:'Mercados de equipos · primera inscripción por metodología, mercado, período y banda.'};
+ }
+
  if(process.env.VERCEL_ENV==='preview'&&process.env.NBA_SHEET_STATISTICAL_READ_ENABLED!=='true'){
   const data=preview();
   rows=data.rows.filter(r=>r.scenario===q.scenario&&r.methodology===q.method&&r.scope===q.scope&&r.band===Number(q.band)&&
