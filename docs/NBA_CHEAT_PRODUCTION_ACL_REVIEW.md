@@ -1,5 +1,21 @@
 # NBA Cheat Sheets · control de publicación en producción
 
+## Cobertura de estadísticas finales del 27 de noviembre
+
+El cotejo del 28 a las 4:05 p. m. PR separó la regla contractual del resultado deportivo. Para las 1,986 inscripciones pendientes del 27 se releyeron los dos últimos recibos de calendario disponibles al corte de las 3:35 p. m., los boxes por partido y el PBP por período. Se aplicaron latestArchivedFinal, verifiedArchivedPlayerFinal y reconcilePeriods. La comprobación contó estadísticas disponibles sin comparar sus valores con las líneas.
+
+| Evidencia deportiva | Inscripciones pendientes |
+|---|---:|
+| Estadística de partido completo verificada | 1,494 |
+| Puntos de Q1 y participación en el período conciliados | 19 |
+| Falta el box individual | 460 |
+| Hay box, falta el PBP requerido para Q1 | 13 |
+| Total | 1,986 |
+
+Las 460 sin box corresponden a los partidos 21718198 (204), 21718202 (82) y 21718203 (174). Las 13 con box pero sin PBP corresponden a 21718200 (6) y 21718201 (7). Las 1,513 con estadística suficiente conservan el bloqueo contractual. El proveedor identifica a FanDuel y conserva la cuota, pero falta demostrar la oferta específica de Puerto Rico y las reglas vigentes al corte.
+
+A las 4:05 p. m. había 3,592 capturas y 3,346 inscripciones. Las 16 liquidaciones DNP seguían siendo las únicas. Permanecían 3,330 pendientes, 1,986 del 27 y 1,344 del 28. Todas tenían OT sin verificar. Cero inscripciones tardías y cero originales de Pick emparejados. En 46,474 grupos de rendimiento se comprobaron cero decisiones, unidades liquidadas, ganancias, pérdidas, unidades netas o pares. Accuracy y ROI carecían de denominador. El recibo natural de las 4:00 p. m., xfjww-1795896025107-4134d4e37221, registró estado OK, 52 capturas intentadas, once partidos pendientes y cero liquidaciones intentadas. Continúa pendiente la primera decisión real con exposición.
+
 ## Auditoría del 28 de noviembre, corte de las 3:35 p. m. PR
 
 3,540 capturas y 3,300 inscripciones en el corte comunicado. El cruce independiente encontró 2,002 inscripciones del 27 y 1,298 del 28, cero inscripciones tardías y cero aciertos o fallos. El 27 tiene 16 DNP y 1,986 pendientes. Las dos liquidaciones posteriores al primer lote corresponden a Kyrie Irving (228), partido 21718199, una de triples y otra de rebotes. El box final recibido a las 02:00:39 PR registra cero minutos y cero en ambas estadísticas. El primer registro de este segundo lote es de las 02:30:26 PR. Las 16 filas DNP se excluyen del denominador y de las unidades liquidadas.
