@@ -134,3 +134,20 @@ test("prior-season matchups respect capture time, team orientation and season bo
   assert.ok(a.length && a.every(g=>g.year<2027 && g.n>=g.games.length && g.games.length<=10));
   assert.equal(a[0].games[0].homePoints,b[0].games[0].awayPoints);
 });
+
+test("the selected odds band refills its top ten after tip and quote expiry", () => {
+  const report = setup();
+  const boundary = Date.parse(report.readAt) + 60000;
+  report.fixtures = Array.from({length: 12}, (_, i) => {
+    const f = structuredClone(report.fixtures[0]);
+    f.eventId = "espn:" + String(i).padStart(2, "0");
+    if (i === 0) f.scheduledAt = new Date(boundary).toISOString();
+    if (i === 1) f.markets.quotes[0].expiresAt = new Date(boundary).toISOString();
+    return f;
+  });
+  for (const band of ["standard", "heavy"]) {
+    const rankAt = activeAt => candidates(report, {}, {...opts, band, activeAt}).map(r => r.f.eventId);
+    assert.deepEqual(rankAt(boundary - 1), report.fixtures.slice(0, 10).map(f => f.eventId));
+    assert.deepEqual(rankAt(boundary), report.fixtures.slice(2).map(f => f.eventId));
+  }
+});

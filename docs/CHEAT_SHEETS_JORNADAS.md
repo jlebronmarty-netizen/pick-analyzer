@@ -33,3 +33,19 @@ Los tres cortes previos del 23, 24 y 25 de noviembre acreditaron cero ventanas L
 Se ejecutaron 716 pruebas de NBA, NHL, NCAAB y sus paneles. En el corte del 24 de noviembre, la comparación del HTML renderizado con las filas almacenadas detectó una respuesta compacta antigua sin inicio ni estado. La caché del tablero usa una nueva versión para filas que transportan vigencia. NHL contrasta además el calendario con los contextos de `nhl_game_context_v2` recibidos al corte y coteja identidad y hora antes de reconocer una confirmación más reciente.
 
 Para repetir la revisión, abrir las tres rutas protegidas a 390 y 1440 px, cambiar estado y rango, y navegar entre deportes con filtros. Comparar en NCAAB la fecha de hoy explícita con la omitida y, en otra fecha, la 1 p. m. con Cierre del día. El histórico NBA anterior a las 9:03 a. m. PR del 27 de noviembre conservaba 1.225 inscripciones, todas anteriores al inicio. La comprobación de producción fue de solo lectura.
+
+## Revisión independiente del 28 de noviembre
+
+Se comprobó el candidato d9c9d106 de #417 con nueve controles de GitHub aprobados y Preview READY. La compilación y 647 regresiones de NBA, NHL, NCAAB y jornada pasaron. Una prueba adicional llama al ranking universitario real con doce encuentros en cada banda. Al coincidir el inicio del primero y la caducidad de la cuota del segundo, entran los candidatos 11 y 12 en sus posiciones correspondientes.
+
+La jornada archivada del 24 respondió HTTP 200 en las tres rutas privadas. En Chromium a 390 y 1440 px funcionaron Próximos, En vivo, Finalizados y Todos. El selector identificó el deporte activo y sus enlaces conservaron fecha, L5 y la banda −251 a −650. Las seis pantallas cabían en su ancho. Una petición anónima al Preview recibió la redirección de autenticación. La prueba con reloj controlado cubre la medianoche de Puerto Rico y el inicio exacto de un partido.
+
+| Ruta | Móvil 390 px | Escritorio 1440 px | HTML primera y segunda lectura |
+|---|---:|---:|---:|
+| NBA | 8.61 s | 5.37 s | 6.47 / 2.94 s |
+| NHL | 23.22 s | 5.37 s | 5.25 / 2.50 s |
+| NCAAB | 7.44 s | 10.59 s | 4.43 / 2.95 s |
+
+Los dos primeros tiempos miden navegación hasta el selector visible en una conexión de revisión con intermediario y navegador sin caché precargada. Las dos lecturas HTML usan la misma sesión protegida. Estas muestras incluyen red y no identifican por sí solas un arranque frío del servidor. El objetivo de tres segundos sigue pendiente para la experiencia completa.
+
+Para publicar tras revisión, revalidar el SHA y la compatibilidad con main, mantener el acceso privado y habilitar únicamente la interfaz NCAAB en producción. Comprobar los tres enlaces, un acceso anónimo y el estado en Vercel. Conservar apagados los trackers de NHL y NCAAB. La reversión de la interfaz universitaria usa su bandera, y una regresión en el selector compartido requiere restaurar el despliegue estable o revertir el cambio de interfaz. El historial del tracker NBA se conserva en ambos casos.
