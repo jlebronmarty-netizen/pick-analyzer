@@ -1,5 +1,18 @@
 # NBA Cheat Sheets en Pick Analyzer
 
+**27 nov 2026 · Publicación.** [NHL descriptivo en producción y comprobaciones](NHL_CHEAT_SHEETS_RELEASE.md) · [Inventario y plan NCAAB](NCAAB_CHEAT_SHEETS_ROADMAP.md).
+
+**27 nov 2026 · NHL.** [Fase descriptiva en revisión, fuentes archivadas y cotejo con V13](NHL_CHEAT_SHEETS_PHASE_1.md). La autorización de Preview permite avanzar mientras continúa el seguimiento prospectivo de NBA.
+## NBA · Top 10 por mercado y rango de cuotas (27 de noviembre)
+
+Cada rango muestra una lista a la vez. Proyecciones e hitos comparten la tarjeta detallada, las barras L5/L10 y el análisis del rival. Para hitos, la igualdad alcanza el umbral y la cuota corresponde al hito archivado.
+
+La portada permite comparar ambos rangos o elegir uno. Cada clasificación conserva hasta diez jugadores por mercado, rango y ventana. Los menús prepartido conciliados aportan los conteos de líneas Over/Under y de hitos con reglas pendientes.
+
+La sección descriptiva de hitos compara el umbral entero observado con la serie de diez juegos de una proyección admisible del mismo jugador, partido y mercado. Cuenta valores mayores o iguales, usando cinco o diez apariciones con al menos diez minutos. Vence con la evidencia, la cuota o diez minutos antes del partido, lo que ocurra primero. No calcula aciertos contractuales ni alimenta inscripciones. H2H continúa sujeto a su propia muestra. El archivo del Site V13 en maintenance/NBA.md documenta que las excepciones de hitos necesitan reglas específicas.
+
+
+
 ## Estado de producción · activación del 25 de noviembre
 
 NBA Cheat Sheets está publicado, con tracker habilitado y lectura privada comprobada. La validación de los primeros ticks y de la primera liquidación queda en seguimiento. [Informe de producción](NBA_CHEAT_PRODUCTION_ACL_REVIEW.md).
@@ -78,3 +91,8 @@ La versión 13 del Site corresponde a `9835e3ab79ec423cab1333198e10f7565e845eb0`
 ## Versiones y evidencias
 
 La rama incorporó Top 10 y captura el 24-nov, consolidó las bandas de cuotas en `7a3ff822` e incorporó rival y metodología en `2bd1709e`. El commit V13 del Site identifica la fuente recuperada y es independiente de la numeración de Pick. Los documentos distinguen entrega en la rama, capacidad en producción, referencia recuperada y trabajo futuro.
+
+
+**NHL · revisión privada del 27 de noviembre de 2026.** [Cobertura, condiciones por mercado, paridad V13 y laboratorio PostgreSQL de la segunda fase](NHL_CHEAT_SHEETS_PHASE_2.md).
+
+**NHL · revisión de fase 3.** [Verificador final, auditoría contractual, comparación de lados opuestos, PostgreSQL aislado y lanzamiento escalonado](NHL_CHEAT_SHEETS_PHASE_3.md). Tracker pendiente de certificación.

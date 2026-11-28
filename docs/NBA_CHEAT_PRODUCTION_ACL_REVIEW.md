@@ -1,5 +1,11 @@
 # NBA Cheat Sheets · control de publicación en producción
 
+## Auditoría del 28 de noviembre, corte de las 3:35 p. m. PR
+
+3,540 capturas y 3,300 inscripciones en el corte comunicado. El cruce independiente encontró 2,002 inscripciones del 27 y 1,298 del 28, cero inscripciones tardías y cero aciertos o fallos. El 27 tiene 16 DNP y 1,986 pendientes. Las dos liquidaciones posteriores al primer lote corresponden a Kyrie Irving (228), partido 21718199, una de triples y otra de rebotes. El box final recibido a las 02:00:39 PR registra cero minutos y cero en ambas estadísticas. El primer registro de este segundo lote es de las 02:30:26 PR. Las 16 filas DNP se excluyen del denominador y de las unidades liquidadas.
+
+Las 1,986 pendientes remiten a 1,053 cuotas FanDuel en el archivo de BALLDONTLIE. Todas tienen precio regional sin verificar y OT sin verificar. Corresponden a 1,942 inscripciones FT y 44 Q1. En 460 falta una fila coincidente de box de jugador/partido. La certificación posterior requiere demostrar la oferta regional exacta y sus reglas vigentes con evidencia independiente del desenlace. Conservamos la inscripción y su posición. Continúa el seguimiento de la primera decisión con estadística final.
+
 ## Primeras liquidaciones por falta de participación · 28 de noviembre de 2026
 
 Horas de Puerto Rico. El ciclo natural de las 00:30, solicitud Vercel `p49dw-1795840225169-007fc79d9474`, registró 14 liquidaciones por DNP. Corresponden a tres contratos de Dean Wade (jugador 666940) en Philadelphia–Indiana (21718195). El calendario archivado a las 00:30:26 del día 28 confirmó el final 111–87. El box final capturado el 27 a las 23:00:38 contiene una única fila del jugador (49658871), con minutos explícitos «0» y contadores individuales en cero. No consta un motivo clínico o técnico. El PBP archivado contiene 485 jugadas, 115 del primer cuarto, sin mención de Wade. La evidencia de participación procede del box final.

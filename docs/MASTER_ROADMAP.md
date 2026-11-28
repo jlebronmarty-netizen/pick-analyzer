@@ -1,3 +1,22 @@
+## NHL: captura temprana de equipos
+
+Pick ya conserva PP/PK y los últimos marcadores con tiros disponibles al cerrar el ciclo de NHL. El hito pendiente es verificar el primer cruce prospectivo con el original de DRatings. [Contrato y evidencia](../research/nhl-early/README.md).
+
+## NHL · Seguimiento del 27 de noviembre de 2026
+
+**27 nov 2026 · Publicación.** [NHL descriptivo en producción y comprobaciones](NHL_CHEAT_SHEETS_RELEASE.md) · [Inventario y plan NCAAB](NCAAB_CHEAT_SHEETS_ROADMAP.md).
+
+18 capturas, 11 eventos con final, 8 disponibles al corte tardío y 0 al original. Tiros y PP/PK tienen 8 antecedentes elegibles de los 40 requeridos. Los originales aparecieron entre 8 h 22 min y 23 h 30 min antes de la primera captura. La fuente externa debe publicar antes de la primera probabilidad para estudiar el corte original.
+
+## NBA · Top 10 por mercado y rango de cuotas (27 de noviembre)
+
+**27 nov 2026 · NHL.** [Fase descriptiva en revisión, fuentes archivadas y cotejo con V13](NHL_CHEAT_SHEETS_PHASE_1.md). La autorización de Preview permite avanzar mientras continúa el seguimiento prospectivo de NBA.
+
+La portada permite comparar ambos rangos o elegir uno. Cada clasificación conserva hasta diez jugadores por mercado, rango y ventana. Los menús prepartido conciliados aportan los conteos de líneas Over/Under y de hitos con reglas pendientes.
+
+Detalles en [la guía maestra](CHEAT_SHEETS_MASTER.md).
+
+
 
 ## Transición NBA → NHL · planificación del 25 de noviembre
 
@@ -55,6 +74,12 @@ Rama de revisión `feat/nba-shared-manual-data-v1`: lector y API de solo lectura
 Nueva consulta de solo lectura `/api/ncaab/manual-data` (`NCAAB_MANUAL_DATA_V1`) para Pick y el panel privado. Reutiliza scoreboards, proyecciones y contextos guardados; distingue récord publicado de cobertura observada, muestra finales recientes concretos, sedes, descanso, mitades y estadísticas con denominadores. Identidad y fechas PR verificadas; cuotas archivadas mediante el lector existente. Sin proveedores adicionales, escrituras de datos, migraciones, cambios de modelo o cron. Interfaz bajo demanda con cinco pestañas, fecha, búsqueda y paginación. [Contrato, cobertura y límites](ncaab-manual-data-v1.md). Validación local: 54 pruebas y build completo aprobados. JSON transmitido por fragmentos para admitir respuestas mayores de 4.5 MB. Publicación y medición del lector en Vercel pendientes; el presupuesto de lectura de 48 MiB produce ausencia explícita si el archivo lo supera.
 
 La primera comprobación de Preview detectó que el orden `en_US.UTF-8` de PostgreSQL coloca los identificadores heredados en mayúsculas después de los SHA. Corregido el lector para seguir el cursor del servidor y verificar unicidad global, conteos exactos restantes y límites, sin reinterpretar ese orden en JavaScript. Añadida regresión de paginación con ambos formatos; la nueva comprobación real del endpoint queda pendiente del despliegue de esta corrección.
+
+## 2026-11-23 · NHL · Continuación temporal reproducible del archivo manual
+
+[PR #402](https://github.com/jlebronmarty-netizen/pick-analyzer/pull/402) abierto, CI aprobada y Preview READY; nueva API HTTP 200 con lectura completa y siete eventos pendientes. Evidencia vinculada al commit de código `f5f05ee3`; sin merge ni publicación de producción.
+
+Preparada la evaluación aislada de ganador completo OT/SO sobre inputs compartidos, con dos cortes separados (original DRatings y anclaje V6). El archivo actual tiene siete eventos, cero finales y ninguna mejora estimable. Próximos requisitos: capturas previas verificadas; H1 con fuente primaria de standings; variación en descanso; 40 antecedentes por variante y ambas clases antes de intentar un ajuste. Después, una revisión inicial de 30 juegos posteriores en varias fechas, sin tratar ese mínimo como validación. Control, candidato y baseline usan los mismos partidos; el nuevo holdout y escritor de probabilidades requieren una etapa futura autorizada. No hay cron, consumo nuevo de proveedores, cambio al Site ni promoción. [Protocolo y criterios](nhl-manual-ml-research-v1.md) · [Evidencia reproducible](research/nhl-manual-ml-2026-11-23/README.md).
 
 ## 2026-11-23 · NHL · Compartir inputs antes de evaluar cambios de modelo
 
@@ -4574,3 +4599,12 @@ NBA prediction reads now explicitly skip weight initialization, preserving store
 Medir en una prueba privada y acotada cuántos historiales de props se pueden cotejar con los box scores archivados. Verificar por separado la disponibilidad previa del jugador y la regla de prórroga de cada contrato.
 
 Prueba de vista previa completada el 21 de noviembre a las 8:34 p. m. de Puerto Rico. Se validó el historial de 334 de 842 lados de props. Antes de activar lecturas periódicas en producción, revisar el límite de lectura y los 140 lados con discrepancias de original o identidad. Siguen pendientes los historiales incompletos, la disponibilidad de los jugadores y la regla regional de prórroga.
+
+
+**NHL · revisión privada del 27 de noviembre de 2026.** [Cobertura, condiciones por mercado, paridad V13 y laboratorio PostgreSQL de la segunda fase](NHL_CHEAT_SHEETS_PHASE_2.md).
+
+**NHL · revisión de fase 3.** [Verificador final, auditoría contractual, comparación de lados opuestos, PostgreSQL aislado y lanzamiento escalonado](NHL_CHEAT_SHEETS_PHASE_3.md). Tracker pendiente de certificación.
+
+## NCAAF calendar integrity · 2026-11-27
+
+Georgia's future ESPN event 401869545 has a confirmed time and an explicit TBD opponent. Inventory this placeholder separately and preserve the other 12 fixtures. Production acceptance requires a natural cycle with verified coverage and an inspection of conflicts and skipped games. The current-week Ridge profile remains an independent research dependency.
