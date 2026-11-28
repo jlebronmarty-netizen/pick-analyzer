@@ -1,3 +1,7 @@
+## Revisión del 28 de noviembre de 2026
+
+Siguiente hito NBA: vincular el primer lote documental y conciliar la primera decisión real con exposición. Las 1,986 pendientes del 27 conservan sus posiciones. [Evidencia, pruebas y procedimiento](NBA_CHEAT_CERTIFICACION_20261128.md).
+
 # Consolidación NBA · revisión de entrega
 
 ## Estado de producción · activación del 25 de noviembre

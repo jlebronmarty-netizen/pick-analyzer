@@ -1,3 +1,7 @@
+## Revisión del 28 de noviembre de 2026
+
+Para el cierre NBA, conseguir una oferta regional contemporánea y validar el lote completo en aislamiento. La publicación de NCAAB descriptivo y la navegación multideporte se revisan por separado en #417. [Evidencia, pruebas y procedimiento](NBA_CHEAT_CERTIFICACION_20261128.md).
+
 ## NHL: captura temprana de equipos
 
 Pick ya conserva PP/PK y los últimos marcadores con tiros disponibles al cerrar el ciclo de NHL. El hito pendiente es verificar el primer cruce prospectivo con el original de DRatings. [Contrato y evidencia](../research/nhl-early/README.md).

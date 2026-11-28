@@ -1,5 +1,6 @@
 import {latestArchivedFinal} from '../decision-learning-core.mjs';
 import {frontSnapshots,prepareSnapshots,gradeSnapshot} from './tracker.mjs';
+import {captureCoverage} from './coverage.mjs';
 import {readSheetOriginals} from './shadow.mjs';
 
 function data(result){
@@ -13,7 +14,7 @@ export async function captureFromBoard(db,board){
  const snapshots=[...prepareSnapshots(lab,originals),...frontSnapshots(board,originals)];
  const live=snapshots.filter(s=>Date.parse(s.expires_at)>Date.now());
  if(live.length)data(await db.from('nba_cheat_snapshots_v1').upsert(live,{onConflict:'snapshot_id',ignoreDuplicates:true}));
- return {attempted:live.length,expired:snapshots.length-live.length};
+ return {attempted:live.length,expired:snapshots.length-live.length,contractCoverage:captureCoverage(live,board.sheetMilestones)};
 }
 async function gameEvidence(db,game,day,at){
  const [schedule,box,pbp]=await Promise.all([

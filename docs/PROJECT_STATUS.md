@@ -1,3 +1,7 @@
+## Revisión del 28 de noviembre de 2026
+
+El corte NBA contiene 3,300 inscripciones, 16 DNP y cero decisiones. La verificación deportiva ya acredita 1,513 de las pendientes del 27. Sigue faltando la oferta regional identificable. [Evidencia, pruebas y procedimiento](NBA_CHEAT_CERTIFICACION_20261128.md).
+
 ## NHL: captura temprana de equipos
 
 Pick ya conserva PP/PK y los últimos marcadores con tiros disponibles al cerrar el ciclo de NHL. El hito pendiente es verificar el primer cruce prospectivo con el original de DRatings. [Contrato y evidencia](../research/nhl-early/README.md).

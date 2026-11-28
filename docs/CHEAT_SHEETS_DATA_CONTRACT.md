@@ -1,3 +1,7 @@
+## Revisión del 28 de noviembre de 2026
+
+La certificación documental vincula un recibo inmutable con la oferta regional y la versión de las reglas. Los grupos certificados al registro y documentados posteriormente mantienen denominadores separados. [Evidencia, pruebas y procedimiento](NBA_CHEAT_CERTIFICACION_20261128.md).
+
 # Contrato de lectura NBA
 
 ## Estado de producción · activación del 25 de noviembre
