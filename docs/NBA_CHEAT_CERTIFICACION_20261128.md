@@ -74,3 +74,7 @@ La regresión aislada cubre ambos lados, combinaciones, ceros, nulos, negativos,
 2. Mantener el monitor NBA y la recopilación actual. Tras aprobación del diagnóstico, cotejar los motivos en el siguiente tick natural. No ejecutar el cron manualmente.
 3. Antes de proponer una migración, presentar un primer vínculo regional reproducible y una corrida completa ciega. Comparar las cohortes y los informes contra el libro original, incluido cada pendiente y DNP. Documentar excepciones, permisos efectivos, reversión y aprobación separada.
 4. Si falla la comprobación, retirar el diagnóstico o desconectar la lectura adicional. Preservar inscripciones, posiciones y registros de auditoría. Los trackers NHL y NCAAB permanecen apagados.
+
+## Evaluación estadística independiente
+
+El piloto del [PR #420](https://github.com/jlebronmarty-netizen/pick-analyzer/pull/420) conserva las 2,002 inscripciones del 27 y evalúa 1,513 con evidencia deportiva al corte. Su política quedó fijada antes del cruce. El experimento registra profit y ROI hipotéticos por estrategia y muestra ambas convenciones de prórroga. El libro certificado conserva cero decisiones y 16 DNP. En la búsqueda adicional, los eventos NBA conciliados de la jornada tenían cero filas enlazadas en sport_player_stats y sport_game_stats. Los archivos GOAT y el almacenamiento privado consultados tampoco aportaron los tres boxes y dos registros completos de PBP que faltan. Si llega evidencia, emitir un corte nuevo y conservar el original.
