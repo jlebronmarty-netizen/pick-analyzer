@@ -5,6 +5,7 @@ import {nbaManualAccess} from '@/lib/nba/manual-access.mjs';
 import {sorts,marketLabels} from '@/lib/nba/sheet-lab/rank.mjs';
 import {oddsBands} from '@/lib/nba/cheat-ranking.mjs';
 import {describe} from '@/lib/nba/sheet-lab/statistical-report.mjs';
+import {markets as teamMarkets,periods as teamPeriods} from '@/lib/nba/team-sheets/analysis.mjs';
 import {observations} from './source';
 import styles from '@/components/cheat-sheets/sheet.module.css';
 import filters from '../analisis/lab.module.css';
@@ -26,19 +27,23 @@ export default async function Page({searchParams}){
  const h=await headers();
  if(nbaManualAccess(new Request('https://'+h.get('host')+'/nba-cheat-sheets/tracker',{headers:h})))notFound();
  const raw=await searchParams;
- const q=Object.fromEntries(Object.entries(options).map(([k,[,choices]])=>[k,Object.hasOwn(choices,raw[k])?raw[k]:k==='rank'?'Top 10':Object.keys(choices)[0]]));
+ const category=raw.category==='teams'?'teams':'props';
+ const controls=category==='teams'?{...options,scope:['Ranking por mercado',teamMarkets],market:['Mercado',{'':'Del ranking'}],period:['Período',teamPeriods],side:['Lado',{'':'Todos',home:'Local',away:'Visitante',over:'Over',under:'Under'}]}:options;
+ const q=Object.fromEntries(Object.entries(controls).map(([k,[,choices]])=>[k,Object.hasOwn(choices,raw[k])?raw[k]:k==='rank'?'Top 10':Object.keys(choices)[0]]));
+ q.category=category;
  q.tab=raw.tab==='certificada'?'certificada':'experimental';
  const date=/^\d{4}-\d{2}-\d{2}$/.test(raw.date??'')&&Number.isFinite(Date.parse(raw.date+'T12:00Z'))?raw.date:new Intl.DateTimeFormat('en-CA',{timeZone:'America/Puerto_Rico'}).format(new Date());
  const {rows,source}=await observations(q,date).catch(()=>({rows:[],source:'Error de lectura del archivo. Cobertura desconocida.'}));
  const selected=r=>ranks.map(label=>{const n=Number(label.split(' ')[1]);return {label,...describe(r.filter(e=>label.startsWith('Top')?e.position<=n:e.position===n))}});
  const results=selected(rows),a=results.find(r=>r.label===q.rank);
  return <main className={styles.sheet}><Link href="/nba-cheat-sheets">← NBA Cheat Sheets</Link>
- <header className={styles.hero}><p>NBA / Player Props</p><h1>Tracker</h1></header>
+ <header className={styles.hero}><p>NBA / {category==='teams'?'Mercados de equipos':'Player Props'}</p><h1>Tracker</h1></header>
+ <nav className={styles.controls} aria-label="Categoría"><Link href="?category=props">Player Props</Link><Link href="?category=teams">Mercados de equipos</Link></nav>
  <nav className={styles.controls} aria-label="Evaluación">{[['experimental','Evaluación experimental'],['certificada','Evaluación contractual certificada']].map(([tab,label])=><Link key={tab} aria-current={q.tab===tab?'page':undefined} href={'?'+new URLSearchParams({...q,date,tab})}>{q.tab===tab?<strong>{label}</strong>:label}</Link>)}</nav>
  <p>{q.tab==='experimental'?'Política estadística V1 · Cuotas y resultados hipotéticos. Las liquidaciones certificadas de FanDuel Puerto Rico se consultan por separado.':'La certificación regional está pendiente en el PR #419. Las inscripciones conservan su estado pendiente de certificación.'}</p>
- <p>{source}</p><form className={styles.controls+' '+filters.filters}><input type="hidden" name="tab" value={q.tab}/>{Object.entries(options).filter(([k])=>q.tab==='experimental'||k!=='scenario').map(([k,[label,choices]])=><label key={k}>{label}<select name={k} defaultValue={q[k]}>{Object.entries(choices).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select></label>)}<label>Jornada PR<input name="date" type="date" defaultValue={date}/></label><button>Ver resultados</button></form>
+ <p>{source}</p><form className={styles.controls+' '+filters.filters}><input type="hidden" name="category" value={category}/><input type="hidden" name="tab" value={q.tab}/>{Object.entries(controls).filter(([k])=>q.tab==='experimental'||k!=='scenario').map(([k,[label,choices]])=><label key={k}>{label}<select name={k} defaultValue={q[k]}>{Object.entries(choices).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select></label>)}<label>Jornada PR<input name="date" type="date" defaultValue={date}/></label><button>Ver resultados</button></form>
  {rows.length?<><h2>{a.label} · {options.method[1][q.method]}</h2><p>{a.unique} contratos únicos · {a.entries} inscripciones · cobertura {fmt(a.coverage,true)} · {a.decided} decisiones</p>
- <p>{a.games} partidos · mayor concentración {fmt(a.gameShare,true)}. {a.players} jugadores · mayor concentración {fmt(a.playerShare,true)}.</p>
+ <p>{a.games} partidos · mayor concentración {fmt(a.gameShare,true)}. {category==='props'&&<>{a.players} jugadores · mayor concentración {fmt(a.playerShare,true)}.</>}</p>
  <p>{a.accuracyCI?'Intervalo aproximado del 95 % para accuracy '+a.accuracyCI.map(v=>fmt(v,true)).join(' a '):'Muestra insuficiente para un intervalo de accuracy por partido y jugador.'} {a.roiCI?'Intervalo de ROI '+a.roiCI.map(v=>fmt(v,true)).join(' a '):'ROI sin intervalo estimable.'}</p>
  <Curve series={a.series} metric="net" label="Unidades netas acumuladas"/><Curve series={a.series} metric="roi" label="ROI acumulado"/>
  <div className={styles.grid}>{results.map(r=><article key={r.label} className={styles.card}><header>{r.label}</header><div className={styles.score}><b>{fmt(r.accuracy,true)}</b><span>Accuracy<small>{r.wins} aciertos · {r.losses} fallos</small></span></div><div className={styles.stats}><div><small>ROI</small>{fmt(r.roi,true)}</div><div><small>Neto</small>{fmt(r.net)} u</div><div><small>Liquidadas</small>{r.stake} u</div></div><div className={styles.footer}>Ganadas {fmt(r.won)} u · Perdidas {fmt(r.lost)} u</div><details><summary>Muestra y cobertura</summary><p>{r.entries} inscripciones · {r.unique} contratos · {fmt(r.coverage,true)} evaluado</p><p>{r.pending} pendientes · {r.push} pushes · {r.dnp} DNP · {r.void} anulaciones</p></details></article>)}</div></>:<p className={styles.empty}>Sin observaciones disponibles para estos filtros.</p>}
