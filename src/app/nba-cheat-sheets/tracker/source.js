@@ -1,5 +1,6 @@
 import 'server-only';
 import {readFileSync} from 'node:fs';
+import {join} from 'node:path';
 import {gunzipSync} from 'node:zlib';
 import {supabaseAdmin as db} from '@/lib/supabase-admin';
 import {evaluate} from '@/lib/nba/sheet-lab/statistical-v1.mjs';
@@ -9,7 +10,7 @@ import {limits} from '@/lib/nba/sheet-lab/statistical-report.mjs';
 let packet;
 function preview(){
  if(!packet){
-  const archive=JSON.parse(gunzipSync(readFileSync(process.cwd()+'/research/nba-sheet-statistical-v1/2026-11-27.input.json.gz')));
+  const archive=JSON.parse(gunzipSync(readFileSync(join(process.cwd(),'research/nba-sheet-statistical-v1/2026-11-27.input.json.gz'))));
   packet={rows:evaluate(archive).map(r=>({...r,day_local:archive.day})),until:archive.until};
  }
  return packet;
