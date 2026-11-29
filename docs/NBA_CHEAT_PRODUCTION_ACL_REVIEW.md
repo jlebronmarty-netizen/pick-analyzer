@@ -1,5 +1,11 @@
 # NBA Cheat Sheets · control de publicación en producción
 
+## Recuperación del box de New Orleans–LA Clippers · 28 de noviembre, 8:10 p. m. PR
+
+El box individual del partido 21718202 se archivó a las 8:00:41 p. m. PR del 28. El verificador de producción aceptó el box de 36 participaciones y el final de New Orleans 105–104 LA Clippers (recibo de calendario `e47f4549c6ab335da5cc6284d6a5cbe60a34ba2d1aa10b808186ab4edb335628`). De las 82 inscripciones del partido, 80 de partido completo ya tienen todos sus componentes estadísticos verificados. Las otras dos corresponden a puntos de Q1 y requieren jugada a jugada. El cotejo utilizó la identidad del jugador y el mercado congelado, sin comparar el valor final con la línea.
+
+De las 1,986 pendientes del día 27, ahora 1,593 tienen evidencia deportiva suficiente (1,574 de partido completo y 19 de Q1). Las 393 restantes se reparten entre 378 sin box y 15 sin jugada a jugada de Q1. Sigue pendiente acreditar la equivalencia contractual regional. A este corte, las únicas 16 liquidaciones del tracker eran DNP. Las 736 agrupaciones acumuladas por metodología, alcance, banda y posición o Top coincidieron con el recálculo independiente. Cero inscripciones tardías, decisiones, unidades liquidadas o pares con Pick. Las ejecuciones naturales de las 7:30 y 8:00 p. m. PR terminaron en estado OK.
+
 ## Cobertura de estadísticas finales del 27 de noviembre
 
 El cotejo del 28 a las 4:05 p. m. PR separó la regla contractual del resultado deportivo. Para las 1,986 inscripciones pendientes del 27 se releyeron los dos últimos recibos de calendario disponibles al corte de las 3:35 p. m., los boxes por partido y el PBP por período. Se aplicaron latestArchivedFinal, verifiedArchivedPlayerFinal y reconcilePeriods. La comprobación contó estadísticas disponibles sin comparar sus valores con las líneas.
