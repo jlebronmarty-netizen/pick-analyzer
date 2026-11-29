@@ -1,5 +1,11 @@
 # NBA Cheat Sheets · control de publicación en producción
 
+## Recuperación del box de LaMelo Ball · 29 de noviembre, 3:08 p. m. PR
+
+El box del partido 21718198 del 27 de noviembre, archivado el 29 a las 2:00:57 p. m. PR, contiene una sola fila de LaMelo Ball (3547239). Registra cero minutos y marcador final de 109 local y 114 visitante. El registro normalizado confirma cero minutos (SHA-256 de la fuente `ebff787bd78a6f7e1b63c06947339e0f2074c7e72fc7dfa363c9594cb4fa1d0a`). La ejecución natural de las 2:30 p. m. PR (`vnqgd-1795977025131-99ed90cf96ad`) registró 11 DNP del jugador, diez de partido completo y uno de primer cuarto. La ausencia durante todo el encuentro acredita también la ausencia en Q1. Las once liquidaciones conservan un valor estadístico nulo.
+
+Al corte había 5,205 inscripciones prepartido, 196 DNP y 5,009 pendientes. Los pendientes eran 1,971 del día 27, 1,923 del 28 y 1,115 del 29. El recálculo a partir de las posiciones originales coincidió en las 736 agrupaciones de posiciones y Tops de las seis metodologías. Hubo cero decisiones, unidades liquidadas, ganadas, perdidas o netas y pares con Pick. Accuracy y ROI siguen sin denominador. El siguiente ciclo de las 3:00 p. m. PR terminó OK con cero intentos de liquidación. Sigue pendiente el primer acierto o fallo con exposición real.
+
 ## DNP de Moussa Diabaté · corte del 29 de noviembre a las 12:08 a. m. PR
 
 La ejecución natural del 28 a las 11:30:29 p. m. PR (solicitud `v7wzp-1795923025386-1b614b13c55d`) registró 23 inscripciones sin acción del partido Brooklyn 118–116 Charlotte (21718205). Corresponden a un solo jugador, Moussa Diabaté (38017725), en 11 combinaciones de mercado, lado y línea de partido completo. El box archivado a las 10:00:30 p. m. PR del 28 identifica una sola fila del jugador con cero minutos. Se reprodujeron los 23 DNP sobre las tarjetas prepartido originales con el box y el calendario disponibles antes de la liquidación (recibo `d3e273ea082e3536bf6dea9982ee7f3b65230f03c67a0776abbaa94b08a5f3eb`).
