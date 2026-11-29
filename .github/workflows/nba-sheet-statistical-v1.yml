@@ -31,6 +31,12 @@ jobs:
           node --test "$lab"/*.test.mjs tests/nba-team-cheat-sheets.test.mjs
           node "$lab/evaluate.mjs" "$lab/2026-11-27.input.json.gz" "$RUNNER_TEMP/results"
           python3 "$lab/verify_decimal.py" "$RUNNER_TEMP/results"
+          revision="$lab/revisions/20261129T1920Z"
+          (cd "$revision" && sha256sum -c SHA256SUMS)
+          for input in "$revision"/*.input.json.gz; do
+            node "$lab/evaluate.mjs" "$input" "$RUNNER_TEMP/revision-results"
+            python3 "$lab/verify_decimal.py" "$RUNNER_TEMP/revision-results" "$input"
+          done
           npm install --prefix "$RUNNER_TEMP/db" --ignore-scripts --no-audit --no-fund pg@8.16.3
           NBA_SHEET_TEST_PG_MODULE="$RUNNER_TEMP/db/node_modules/pg/lib/index.js" node "$lab/continuous.postgres.mjs"
           NBA_SHEET_TEST_PG_MODULE="$RUNNER_TEMP/db/node_modules/pg/lib/index.js" node research/nba-team-sheets/postgres.mjs

@@ -1,6 +1,6 @@
 ## NHL: captura temprana de equipos
 
-29-nov-2026 · [Integración descriptiva NBA, NHL y NCAAB, estados de trackers y reversión](CHEAT_SHEETS_RELEASE_20261129.md).
+29-nov-2026 · [NCAAB y mercados de equipos NBA publicados en producción (#422), revisión experimental, estados de trackers y reversión](CHEAT_SHEETS_RELEASE_20261129.md).
 
 28-nov-2026 · [Mercados de equipos NBA, cobertura y seguimiento en revisión](NBA_TEAM_CHEAT_SHEETS.md).
 

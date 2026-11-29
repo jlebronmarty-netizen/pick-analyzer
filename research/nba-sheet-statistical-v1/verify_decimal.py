@@ -3,17 +3,22 @@ from pathlib import Path
 import sys
 import json,csv,collections,gzip
 p=Path(sys.argv[1])
-packet=json.load(gzip.open(Path(__file__).parent/'2026-11-27.input.json.gz','rt'))
+input_path=Path(sys.argv[2]) if len(sys.argv)>2 else Path(__file__).parent/'2026-11-27.input.json.gz'
+packet=json.load(gzip.open(input_path,'rt'))
 rows=list(csv.DictReader((p/'inscripciones.csv').open()))
 fields={'points':['pts'],'rebounds':['reb'],'assists':['ast'],'threes':['fg3m'],'points_assists':['pts','ast'],'points_rebounds':['pts','reb'],'points_rebounds_assists':['pts','reb','ast'],'rebounds_assists':['reb','ast']}
 entry={(e['snapshot_id'],e['quote_id']):e for e in packet['entries']}
-assert len(entry)==2002
+assert len(entry)==packet['expectedEntries']
+assert len(rows)==2*len(entry) and len({(r['snapshot_id'],r['quote_id'],r['scenario']) for r in rows})==len(rows)
 for a in rows:
  e=entry[a['snapshot_id'],a['quote_id']];g=packet['games'][str(e['game_id'])]
  if a['result'] not in ['win','loss','push']:assert a['net']=='';continue
  if e['period']=='FT':
   ps=[p for p in g['boxes'][0]['player_stats']['data'] if p['player']['id']==e['player_id']]
-  assert len(ps)==1; val=sum(D(str(ps[0][k])) for k in fields[e['market']])
+  assert len(ps)==1
+  if a['scenario']=='SIN_OT':
+   assert ps[0]['game']['period']==4, 'Independent regulation check requires individual OT splits for games with overtime'
+  val=sum(D(str(ps[0][k])) for k in fields[e['market']])
  else:
   val=sum(D(str(x['score_value'])) for x in g['pbp']['events'] if x.get('period')==1 and x.get('participants',[None])[:1]==[e['player_id']] and x.get('scoring_play') is True)
  assert val==D(a['value'])
@@ -33,4 +38,4 @@ for c in csv.DictReader((p/'clasificaciones.csv').open()):
  assert len(sub)==int(c['entries']) and w==int(c['wins']) and l==int(c['losses']) and abs(n-D(c['net']))<D('1e-10')
  if w+l: assert abs(n/D(c['stake'])-D(c['roi']))<D('1e-12') and abs(D(w)/D(w+l)-D(c['accuracy']))<D('1e-12')
  else:assert c['accuracy']=='' and c['roi']==''
-print('Independent Decimal replay OK, 2,002 entries, 4,020 rank cells in the two scenarios')
+print('Independent Decimal replay OK:',len(entry),'entries;',sum(1 for _ in csv.DictReader((p/'clasificaciones.csv').open())),'rank groups in the two scenarios')
