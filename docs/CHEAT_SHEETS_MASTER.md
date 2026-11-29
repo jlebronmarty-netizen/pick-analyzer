@@ -1,5 +1,7 @@
 # NBA Cheat Sheets en Pick Analyzer
 
+29-nov-2026 · [Integración descriptiva NBA, NHL y NCAAB, estados de trackers y reversión](CHEAT_SHEETS_RELEASE_20261129.md).
+
 28-nov-2026 · [Mercados de equipos NBA, cobertura y seguimiento en revisión](NBA_TEAM_CHEAT_SHEETS.md).
 
 28-nov-2026 · [Tracker experimental NBA V1, revisión y publicación controlada](NBA_SHEET_CONTINUOUS_REVIEW.md).

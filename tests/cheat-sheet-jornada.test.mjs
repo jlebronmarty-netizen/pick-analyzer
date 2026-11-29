@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {edition,eligible,phase,matches,prDay} from '../src/lib/cheat-sheets/jornada.mjs';
+import {edition,privateSheetUrl,eligible,phase,matches,prDay} from '../src/lib/cheat-sheets/jornada.mjs';
 import {allowed} from '../src/app/ncaab-cheat-sheets/access.mjs';
 const at=Date.parse('2026-11-28T01:00:00Z'), future=at+60000;
 test('Medianoche PR y cortes de hoy explícitos e históricos',()=>{
@@ -36,4 +36,14 @@ test('El ranking compacto conserva inicio, estado y vencimiento hasta el navegad
  const r=JSON.parse(JSON.stringify(compactRank({f:{eventId:"espn:1",state:"PREGAME",scheduledAt:new Date(future).toISOString(),markets:{}},q:{expiresAt:new Date(future-100).toISOString()},team:{name:"Equipo"}})));
  assert(eligible(r.f,at,r.q.expiresAt));assert(!eligible(r.f,future-100,r.q.expiresAt));
  assert.equal(edition('2026-11-26',at,'close').cutoff,'2026-11-27T03:59:59.999Z');
+});
+
+test('stable aliases preserve historical and category navigation before the private host gate',()=>{
+ const env={VERCEL_ENV:'production',VERCEL_URL:'release.vercel.app',NBA_DECISION_BOARD_ENABLED:'true'};
+ const filters={category:'teams',date:'2026-11-27',snapshot:'close',view:'final',token:'omit'};
+ const url=new URL(privateSheetUrl('nba','pick-analyzer.vercel.app',filters,env));
+ assert.equal(url.host,env.VERCEL_URL);
+ assert.deepEqual(Object.fromEntries(url.searchParams),{date:filters.date,snapshot:'close',view:'final',category:'teams'});
+ assert.equal(privateSheetUrl('nba',url.host,filters,env),null);
+ assert.equal(privateSheetUrl('nhl','alias',filters,env),null);
 });

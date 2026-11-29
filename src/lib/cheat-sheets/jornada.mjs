@@ -35,3 +35,15 @@ export const marketKeys = {
   nhl:{ml:"ml",spread:"spread",total:"total",team:"team",periodML:"periodML",periodSpread:"periodSpread",periodTotal:"periodTotal",skater:"skater",goalie:"goalie"},
   ncaab:{general:"ALL",ml:"MONEYLINE",spread:"SPREAD",total:"TOTAL",team:"TEAM"}
 };
+
+export function privateSheetUrl(sport, host, filters, env = process.env) {
+  const flags = {nba: 'NBA_DECISION_BOARD_ENABLED', nhl: 'NHL_CHEAT_SHEETS_ENABLED', ncaab: 'NCAAB_CHEAT_SHEETS_ENABLED'};
+  const canonical = env.VERCEL_URL;
+  if (env.VERCEL_ENV !== 'production' || env[flags[sport]] !== 'true' ||
+      !canonical || !/^[a-z0-9-]+\.vercel\.app$/.test(canonical) || host === canonical) return null;
+  const url = new URL('/' + sport + '-cheat-sheets', 'https://' + canonical);
+  for (const key of ['date', 'snapshot', 'view', 'band', 'window', 'market', 'category']) {
+    if (typeof filters[key] === 'string') url.searchParams.set(key, filters[key]);
+  }
+  return url.href;
+}

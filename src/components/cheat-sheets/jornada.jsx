@@ -68,7 +68,7 @@ export function JornadaControls({state,games,list=false}) {
   function snapshot(kind){const q=new URLSearchParams(params.toString());q.set("snapshot",kind);return path+"?"+q;}
   return <section><form action={path} method="get">
     <label>Jornada <input key={state.date} type="date" name="date" defaultValue={state.date} required/></label>
-    {["snapshot","view","band","window","market"].filter(k=>params.has(k)).map(k=><input key={k} type="hidden" name={k} value={params.get(k)}/>)}
+    {["snapshot","view","band","window","market","category"].filter(k=>params.has(k)).map(k=><input key={k} type="hidden" name={k} value={params.get(k)}/>)}
     <button>Consultar</button></form><div className={styles.controls}><FilterGroup label="Estado del partido" value={state.view} options={views} onChange={v=>change("view",v)}/></div>
     <p className={styles.note}>{state.frozen?"Consulta histórica · corte congelado":"Jornada actual"} · {visible.length} partidos · Cuotas prepartido archivadas</p>
     {state.frozen&&<p className={styles.note}>Corte PR · <Link aria-current={params.get("snapshot")!=="close"?"true":undefined} href={snapshot("midday")}>1:00 p. m.</Link> · <Link aria-current={params.get("snapshot")==="close"?"true":undefined} href={snapshot("close")}>Cierre del día</Link></p>}

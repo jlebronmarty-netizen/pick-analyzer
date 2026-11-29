@@ -1,4 +1,4 @@
-import {edition} from "@/lib/cheat-sheets/jornada.mjs";
+import {edition, privateSheetUrl} from "@/lib/cheat-sheets/jornada.mjs";
 import {headers} from 'next/headers';
 import {redirect,notFound} from 'next/navigation';
 import {nbaManualAccess} from '@/lib/nba/manual-access.mjs';
@@ -10,12 +10,13 @@ import {projectionRows} from '@/lib/nba/cheat-projections.mjs';
 export const dynamic='force-dynamic';
 export const maxDuration=60;
 export default async function Page({searchParams}){
-  const h=await headers(),host=h.get('host'),canonical=process.env.VERCEL_URL;
-  if(process.env.VERCEL_ENV==='production' && process.env.NBA_DECISION_BOARD_ENABLED==='true' &&
-     canonical && /^[a-z0-9-]+\.vercel\.app$/.test(canonical) && canonical!==host)redirect('https://'+canonical+'/nba-cheat-sheets');
+  const h=await headers(), canonical=process.env.VERCEL_URL;
+  const filters=await searchParams;
+  const target=privateSheetUrl('nba',h.get('host'),filters);
+  if(target) redirect(target);
   if(nbaManualAccess(new Request('https://'+(canonical??'preview.vercel.app')+'/nba-cheat-sheets',{headers:h})))notFound();
-  const day=edition((await searchParams).date,Date.now(),(await searchParams).snapshot);if(!day)notFound();
-  const category=(await searchParams).category==='teams'?'teams':'props';
+  const day=edition(filters.date,Date.now(),filters.snapshot);if(!day)notFound();
+  const category=filters.category==='teams'?'teams':'props';
   let board;
   try {board=await readNbaDecisionBoard({now:new Date(day.cutoff),forDisplay:true,withCheatSheets:true,withTeamSheets:category==='teams'});}
   catch {return <main className="p-6"><h1>Cheat Sheets NBA</h1><p>No se pudo leer el archivo de hoy. Vuelve a cargar la página.</p><Link href="/nba-decision-board">Volver al Decision Board</Link></main>;}

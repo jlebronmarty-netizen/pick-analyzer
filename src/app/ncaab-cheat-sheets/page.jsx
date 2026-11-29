@@ -1,7 +1,7 @@
-import {edition} from "@/lib/cheat-sheets/jornada.mjs";
+import {edition, privateSheetUrl} from "@/lib/cheat-sheets/jornada.mjs";
 import { unstable_cache } from "next/cache";
 import { headers } from "next/headers";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { archive, allowed, ranking } from "./archive";
 
 import {
@@ -71,10 +71,13 @@ const cachedBoard = unstable_cache(buildBoard, ["ncaab-sheet-compact-v5-eligibil
 export default async function Page({ searchParams }) {
   const start=performance.now();
   const h = await headers();
+  const filters=await searchParams;
+  const target=privateSheetUrl('ncaab',h.get('host'),filters);
+  if(target) redirect(target);
   if (!allowed(h)) notFound();
   const accessMs=Math.round(performance.now()-start);
   const today = ncaabManualDate(new Date().toISOString());
-  const requested = (await searchParams).date;
+  const requested = filters.date;
   const date = requested ?? today;
   try {
     validateNcaabManualDate(date);
@@ -83,7 +86,7 @@ export default async function Page({ searchParams }) {
   }
   if (date > today) notFound();
   const now = new Date(Math.floor(Date.now() / 180000) * 180000).toISOString();
-  const archivedCut = edition(date,Date.now(),(await searchParams).snapshot).cutoff;
+  const archivedCut = edition(date,Date.now(),filters.snapshot).cutoff;
   const cut = date < today ? archivedCut : new Date(Math.max(Date.parse(date+"T04:00:00Z"), Date.parse(now))).toISOString();
   try {
     const {report,initial,profile} = await cachedBoard(date, cut);
