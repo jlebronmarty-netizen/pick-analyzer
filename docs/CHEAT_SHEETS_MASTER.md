@@ -1,3 +1,7 @@
+## Revisión del 28 de noviembre de 2026
+
+El seguimiento conserva el ranking original. La revisión del 28 distingue evidencia deportiva, procedencia regional y certificación posterior. [Evidencia, pruebas y procedimiento](NBA_CHEAT_CERTIFICACION_20261128.md).
+
 # NBA Cheat Sheets en Pick Analyzer
 
 29-nov-2026 · [Integración descriptiva NBA, NHL y NCAAB, estados de trackers y reversión](CHEAT_SHEETS_RELEASE_20261129.md).

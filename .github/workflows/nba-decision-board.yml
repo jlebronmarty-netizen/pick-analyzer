@@ -7,6 +7,7 @@ on:
       - 'tests/nba-cheat-*.test.mjs'
       - 'src/lib/nba/sheet-lab/**'
       - 'tests/nba-sheet*'
+      - 'research/nba-sheet-certification/**'
       - 'tests/fixtures/nba-sheet-*'
       - 'supabase/migrations/*nba_sheet*.sql'
       - 'supabase/migrations/*nba_cheat*.sql'
@@ -206,4 +207,5 @@ jobs:
           node tests/nba-sheet-tracker.postgres.mjs
           node tests/nba-sheet-performance.postgres.mjs
           node tests/nba-sheet-retry.postgres.mjs
+          node tests/nba-sheet-certification.postgres.mjs
           node tests/nba-sheet-view-acl.postgres.mjs

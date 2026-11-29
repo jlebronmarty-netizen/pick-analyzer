@@ -1,3 +1,7 @@
+## Revisión del 28 de noviembre de 2026
+
+El corte NBA contiene 3,300 inscripciones, 16 DNP y cero decisiones. La verificación deportiva ya acredita 1,513 de las pendientes del 27. Sigue faltando la oferta regional identificable. [Evidencia, pruebas y procedimiento](NBA_CHEAT_CERTIFICACION_20261128.md).
+
 ## NHL: captura temprana de equipos
 
 29-nov-2026 · [Integración descriptiva NBA, NHL y NCAAB, estados de trackers y reversión](CHEAT_SHEETS_RELEASE_20261129.md).

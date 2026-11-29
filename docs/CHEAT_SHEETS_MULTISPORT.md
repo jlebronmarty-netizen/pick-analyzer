@@ -1,3 +1,7 @@
+## Revisión del 28 de noviembre de 2026
+
+Cada deporte debe distinguir referencias descriptivas, inscripciones experimentales y contratos certificados al corte. La fuente regional y las reglas de períodos forman parte de la identidad contractual. [Evidencia, pruebas y procedimiento](NBA_CHEAT_CERTIFICACION_20261128.md).
+
 # Componentes reutilizables de Cheat Sheets
 
 28-nov-2026 · [Mercados de equipos NBA, cobertura y seguimiento en revisión](NBA_TEAM_CHEAT_SHEETS.md).

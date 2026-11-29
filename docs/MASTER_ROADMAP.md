@@ -1,3 +1,7 @@
+## Revisión del 28 de noviembre de 2026
+
+Para el cierre NBA, conseguir una oferta regional contemporánea y validar el lote completo en aislamiento. La publicación de NCAAB descriptivo y la navegación multideporte se revisan por separado en #417. [Evidencia, pruebas y procedimiento](NBA_CHEAT_CERTIFICACION_20261128.md).
+
 ## NHL: captura temprana de equipos
 
 29-nov-2026 · [Integración descriptiva NBA, NHL y NCAAB, estados de trackers y reversión](CHEAT_SHEETS_RELEASE_20261129.md).
