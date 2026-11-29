@@ -1,5 +1,11 @@
 # NBA Cheat Sheets · control de publicación en producción
 
+## Primer lote de DNP de la jornada del 28 de noviembre
+
+A las 11:00:27 p. m. PR del 28, la ejecución natural `8cjfz-1795921225071-6bab1de97bd1` registró 99 liquidaciones DNP de partido completo para Orlando 116–91 Washington (21718204). El box individual archivado a las 8:30:32 p. m. PR contiene una sola fila por jugador y cero minutos explícitos para Anthony Davis y Anthony Black. Se reprodujo el resultado DNP de las 99 inscripciones con el verificador y el calendario disponibles antes de la primera liquidación del lote (recibo `d3e273ea082e3536bf6dea9982ee7f3b65230f03c67a0776abbaa94b08a5f3eb`). El valor de liquidación está vacío en las 99 filas.
+
+Al corte de las 11:01 p. m. PR, las 4,090 inscripciones acumulaban 115 DNP y 3,975 pendientes. Todas se registraron antes del inicio. Las seis metodologías coincidieron con el recálculo independiente de las 736 agrupaciones por posición y Tops acumulados. Cero decisiones, unidades liquidadas, ganadas, perdidas o netas y pares con Pick. Accuracy y ROI siguen sin denominador. Continúa pendiente el primer acierto o fallo conciliado.
+
 ## Recuperación del box de New Orleans–LA Clippers · 28 de noviembre, 8:10 p. m. PR
 
 El box individual del partido 21718202 se archivó a las 8:00:41 p. m. PR del 28. El verificador de producción aceptó el box de 36 participaciones y el final de New Orleans 105–104 LA Clippers (recibo de calendario `e47f4549c6ab335da5cc6284d6a5cbe60a34ba2d1aa10b808186ab4edb335628`). De las 82 inscripciones del partido, 80 de partido completo ya tienen todos sus componentes estadísticos verificados. Las otras dos corresponden a puntos de Q1 y requieren jugada a jugada. El cotejo utilizó la identidad del jugador y el mercado congelado, sin comparar el valor final con la línea.
