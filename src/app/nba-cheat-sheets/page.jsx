@@ -1,3 +1,4 @@
+import {edition, privateSheetUrl} from "@/lib/cheat-sheets/jornada.mjs";
 import {headers} from 'next/headers';
 import {redirect,notFound} from 'next/navigation';
 import {nbaManualAccess} from '@/lib/nba/manual-access.mjs';
@@ -8,14 +9,17 @@ import Sheet from './sheet';
 import {projectionRows} from '@/lib/nba/cheat-projections.mjs';
 export const dynamic='force-dynamic';
 export const maxDuration=60;
-export default async function Page(){
-  const h=await headers(),host=h.get('host'),canonical=process.env.VERCEL_URL;
-  if(process.env.VERCEL_ENV==='production' && process.env.NBA_DECISION_BOARD_ENABLED==='true' &&
-     canonical && /^[a-z0-9-]+\.vercel\.app$/.test(canonical) && canonical!==host)redirect('https://'+canonical+'/nba-cheat-sheets');
+export default async function Page({searchParams}){
+  const h=await headers(), canonical=process.env.VERCEL_URL;
+  const filters=await searchParams;
+  const target=privateSheetUrl('nba',h.get('host'),filters);
+  if(target) redirect(target);
   if(nbaManualAccess(new Request('https://'+(canonical??'preview.vercel.app')+'/nba-cheat-sheets',{headers:h})))notFound();
+  const day=edition(filters.date,Date.now(),filters.snapshot);if(!day)notFound();
+  const category=filters.category==='teams'?'teams':'props';
   let board;
-  try {board=await readNbaDecisionBoard({forDisplay:true,withCheatSheets:true});}
+  try {board=await readNbaDecisionBoard({now:new Date(day.cutoff),forDisplay:true,withCheatSheets:true,withTeamSheets:category==='teams'});}
   catch {return <main className="p-6"><h1>Cheat Sheets NBA</h1><p>No se pudo leer el archivo de hoy. Vuelve a cargar la página.</p><Link href="/nba-decision-board">Volver al Decision Board</Link></main>;}
   const projections=projectionRows(board.rows.props,board.projectionHistories);
-  return <Sheet milestones={milestoneHistory(board.sheetMilestones??[],projections)} coverage={board.menuCoverage} projections={projections} showReference={process.env.VERCEL_ENV==='preview'} cards={board.cheatSheets} day={board.day} asOf={board.asOf}/>;
+  return <Sheet category={category} teams={board.teamSheets??[]} frozen={day.frozen} fixtures={board.displayFixtures} milestones={milestoneHistory(board.sheetMilestones??[],projections)} coverage={board.menuCoverage} projections={projections} showReference={process.env.VERCEL_ENV==='preview'} cards={board.cheatSheets} day={board.day} asOf={board.asOf}/>;
 }

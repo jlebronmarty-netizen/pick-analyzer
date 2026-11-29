@@ -1,3 +1,4 @@
+import {runStatisticalTick} from './statistical-runner.mjs';
 import {latestArchivedFinal} from '../decision-learning-core.mjs';
 import {frontSnapshots,prepareSnapshots,gradeSnapshot} from './tracker.mjs';
 import {readSheetOriginals} from './shadow.mjs';
@@ -60,12 +61,20 @@ export async function settlePending(db,now=new Date(),loadEvidence=gameEvidence)
  return {pendingGames:games.length,attempted};
 }
 export async function runSheetTick({db,readBoard}){
- const [freeze,settle]=await Promise.allSettled([
-  readBoard({forDisplay:true,withSheetLab:true,withCheatSheets:true}).then(board=>captureFromBoard(db,board)),
-  settlePending(db)
+ const teamEnabled=process.env.VERCEL_ENV==='production'&&process.env.NBA_TEAM_SHEET_WRITER_ENABLED==='true';
+ const board=readBoard({forDisplay:true,withSheetLab:true,withCheatSheets:true,...(teamEnabled?{withTeamSheets:true}:{})});
+ const [freeze,settle,statistical,teams]=await Promise.allSettled([
+  board.then(b=>captureFromBoard(db,b)),
+  settlePending(db),runStatisticalTick(db),
+  teamEnabled?board.then(async b=>(await import('../team-sheets/tracker.mjs')).runTeamTracker(db,b.teamSheets??[])):null
  ]);
  const status=freeze.status==='fulfilled'&&settle.status==='fulfilled'?'OK':'PARTIAL_FAILURE';
  const receipt={status,freeze:freeze.status==='fulfilled'?freeze.value:'FAILED',settle:settle.status==='fulfilled'?settle.value:'FAILED',providerCalls:0};
+ if(statistical.status==='rejected'||statistical.value.enabled){
+  receipt.statistical=statistical.status==='fulfilled'?statistical.value:{failed:1};
+  if(receipt.statistical.failed)console.error('NBA_SHEET_STATISTICAL_FAILURE',receipt.statistical);
+ }
+ if(teamEnabled){receipt.teams=teams.status==='fulfilled'?teams.value:{failed:true};if(teams.status==='rejected')console.error('NBA_TEAM_SHEET_FAILED');}
  if(status==='OK')console.info('NBA_SHEET_TICK',receipt);else console.error('NBA_SHEET_TICK',receipt);
  return receipt;
 }

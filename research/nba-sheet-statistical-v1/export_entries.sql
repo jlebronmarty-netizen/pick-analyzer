@@ -1,0 +1,7 @@
+-- Read only. Exclusive cutoff includes the entire 15:35 minute in Puerto Rico.
+select e.snapshot_id,e.quote_id,e.methodology,e.scope,e.band,e.position,e.game_id,e.player_id,e.market,e.period,e.side,e.line,e.odds,e.book,e.recorded_at,e.starts_at,g.result as official,q.source_received_at as quoted_at,(q.contract=case e.side when 'over' then 'STRICT_GREATER_THAN' when 'under' then 'STRICT_LESS_THAN' end and q.phase='PREGAME' and q.line=e.line and q.side=e.side and q.player_id=e.player_id and q.provider_game_id=e.game_id and q.american_odds=e.odds and q.statistic=e.market and q.payload->>'sportsbook'=e.book and ((e.period='FT' and q.period='FULL_GAME_LABEL_OT_UNVERIFIED') or q.period=e.period) and q.source_received_at=(e.card->>'captured')::timestamptz and q.source_received_at<=e.recorded_at and e.recorded_at<e.starts_at and e.recorded_at<(e.card->>'expires')::timestamptz and s.payload->'cards'->(e.position-1)=e.card and s.payload->>'method'=e.methodology and (s.payload->>'band')::int=e.band and s.payload->>'scope'=e.scope and s.captured_at=e.recorded_at) as verified
+from nba_sheet_entries_v1 e join nba_cheat_snapshots_v1 s using(snapshot_id)
+left join nba_market_quotes_v1 q on q.quote_id=e.quote_id
+left join nba_sheet_grades_v1 g on e.snapshot_id=g.snapshot_id and e.quote_id=g.quote_id and g.recorded_at<'2026-11-28 19:36Z'
+where e.day_local='2026-11-27' and e.recorded_at<'2026-11-28 19:36Z'
+order by e.snapshot_id,e.quote_id;

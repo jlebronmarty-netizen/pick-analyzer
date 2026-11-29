@@ -1,5 +1,9 @@
 # Consolidación NBA · revisión de entrega
 
+28-nov-2026 · [Mercados de equipos NBA, cobertura y seguimiento en revisión](NBA_TEAM_CHEAT_SHEETS.md).
+
+28-nov-2026 · [Tracker experimental NBA V1, revisión y publicación controlada](NBA_SHEET_CONTINUOUS_REVIEW.md).
+
 ## Estado de producción · activación del 25 de noviembre
 
 Próximos hitos: comprobar los dos primeros ticks, el primer ranking prepartido y la primera liquidación real. A continuación cerrar cobertura NBA antes de iniciar NHL. [Informe de producción](NBA_CHEAT_PRODUCTION_ACL_REVIEW.md).
@@ -63,3 +67,8 @@ python3 docs/reference/nba-site-v13/tests/test_pbp.py
 En la vista privada, abrir cada mercado, cambiar L5/L10/H2H y ambas bandas; revisar que un juego no vigente sale al vencer. Probar un contrato con historia, otro con menos de cinco y otro sin rival único. Inspeccionar el API con el `asOf` de la misma respuesta y registrar por separado página, acceso y cobertura. Para regresión visual comparar los mismos datos, período, viewport y estado expandido en el commit de referencia y en el candidato. Las pruebas con fixtures cubren interacción; el caso real valida la lectura de archivos.
 
 Reversión en revisión: retirar el commit de extracción en la rama por una reversión normal. La entrega no requiere revertir tablas, modelos ni recopilaciones.
+
+
+## Jornadas y navegación · PR #417
+
+El PR #417 reúne NBA, NHL y NCAAB bajo la navegación y la vigencia compartidas. Véanse [Jornadas multideporte](CHEAT_SHEETS_JORNADAS.md) y las limitaciones de publicación.
