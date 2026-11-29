@@ -1,5 +1,11 @@
 # NBA Cheat Sheets · control de publicación en producción
 
+## DNP de Moussa Diabaté · corte del 29 de noviembre a las 12:08 a. m. PR
+
+La ejecución natural del 28 a las 11:30:29 p. m. PR (solicitud `v7wzp-1795923025386-1b614b13c55d`) registró 23 inscripciones sin acción del partido Brooklyn 118–116 Charlotte (21718205). Corresponden a un solo jugador, Moussa Diabaté (38017725), en 11 combinaciones de mercado, lado y línea de partido completo. El box archivado a las 10:00:30 p. m. PR del 28 identifica una sola fila del jugador con cero minutos. Se reprodujeron los 23 DNP sobre las tarjetas prepartido originales con el box y el calendario disponibles antes de la liquidación (recibo `d3e273ea082e3536bf6dea9982ee7f3b65230f03c67a0776abbaa94b08a5f3eb`).
+
+Las 4,090 inscripciones se registraron antes del inicio. Acumulan 138 DNP y 3,952 pendientes. Las 736 agrupaciones por posiciones y Tops de las seis metodologías coincidieron con el recálculo independiente. Hay cero unidades liquidadas, ganadas, perdidas o netas y cero pares con Pick. Accuracy y ROI siguen sin denominador. Continúa pendiente el primer acierto o fallo.
+
 ## Primer lote de DNP de la jornada del 28 de noviembre
 
 A las 11:00:27 p. m. PR del 28, la ejecución natural `8cjfz-1795921225071-6bab1de97bd1` registró 99 liquidaciones DNP de partido completo para Orlando 116–91 Washington (21718204). El box individual archivado a las 8:30:32 p. m. PR contiene una sola fila por jugador y cero minutos explícitos para Anthony Davis y Anthony Black. Se reprodujo el resultado DNP de las 99 inscripciones con el verificador y el calendario disponibles antes de la primera liquidación del lote (recibo `d3e273ea082e3536bf6dea9982ee7f3b65230f03c67a0776abbaa94b08a5f3eb`). El valor de liquidación está vacío en las 99 filas.
