@@ -1,3 +1,5 @@
+30-nov-2026 · NHL Cheat Sheets: corrección en revisión para conciliar cuotas, calendario y box por evento, inicio e IDs NHL de local y visitante.
+
 ## NHL: captura temprana de equipos
 
 29-nov-2026 · [Integración descriptiva NBA, NHL y NCAAB, estados de trackers y reversión](CHEAT_SHEETS_RELEASE_20261129.md).
