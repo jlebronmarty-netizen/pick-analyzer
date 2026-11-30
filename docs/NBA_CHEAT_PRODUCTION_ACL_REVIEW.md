@@ -1,5 +1,13 @@
 # NBA Cheat Sheets · control de publicación en producción
 
+## Nueve DNP de Sacramento–Minnesota · 30 de noviembre de 2026
+
+El ciclo natural de las 5:30 a. m. PR (`8hm69-1796031025363-b61321335612`) registró nueve DNP del jugador 268, de Sacramento, en el partido 21718218 del 29 de noviembre. El box normalizado contiene una sola fila del jugador con cero minutos. La fuente se archivó a las 2:00:40 a. m. PR con SHA-256 `3be556e65ca02f8317753b2300b35b5e97f30ce880ec98e866cc828d89c1e862`. El calendario anterior a la liquidación confirma el final Sacramento 98–116 Minnesota (recibo `36fb587c8860fc1f5774d7c9741df13a05755cf18964d97cb21be3819d1547da`).
+
+Las nueve inscripciones conservaron posición, metodología, línea y cuota prepartido vigentes en su captura. Corresponden a seis cotizaciones repartidas entre rebotes (2 inscripciones), puntos + asistencias (2), puntos + rebotes (1), PRA (2) y rebotes + asistencias (2). Los nueve valores liquidados son nulos por falta de participación.
+
+Al corte de las 6:05 a. m. PR había 7,065 inscripciones, 210 DNP y 6,855 pendientes. El recálculo de posiciones y Tops coincidió en las 736 agrupaciones de las seis metodologías. Las unidades liquidadas, ganadas, perdidas y netas sumaron cero, al igual que los pares decididos con Pick. Accuracy y ROI siguen sin denominador. El siguiente ciclo natural, a las 6:00 a. m., terminó OK con cero intentos de liquidación. Sigue pendiente el primer acierto o fallo contractual.
+
 ## Primeros DNP de la jornada del 29 de noviembre de 2026
 
 El box archivado a las 8:30:36 p. m. de Puerto Rico para Utah 112–105 Phoenix (21718211) contiene 35 filas y una sola de Svi Mykhailiuk (338), con cero minutos explícitos. Dos recibos de calendario anteriores a la liquidación coinciden en el marcador final. El más reciente fue `3856a34c9f44ed4f50419801af13cc6e95b8645ad1b1b8143d803bbb373199d4`. El ciclo natural de las 9:30 p. m. (`gjz6r-1796002225190-5e4fa2bc22e3`) registró cinco DNP con valor estadístico nulo.
