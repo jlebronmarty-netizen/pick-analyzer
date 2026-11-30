@@ -1,4 +1,5 @@
 import "server-only";
+import { matchesNhlGame } from "./identity.mjs";
 import v13 from "./v13-20261123.json";
 import alignment from "./alignment-2026.json";
 import { nativeFixtures,calendarDay } from "./native";
@@ -524,11 +525,15 @@ export async function readSheet(date,cutoff=new Date().toISOString()) {
   }
   for(const row of calendars.filter(Boolean).sort((a,b)=>a.capturedAt.localeCompare(b.capturedAt)).flatMap(c=>c.games.map(g=>({...g,observed:c.capturedAt})))){
     if(row.scheduledAt<from || row.scheduledAt>=to)continue;
-    const g=games.get(row.eventId)??{id:row.eventId,time:row.scheduledAt,home:row.home,away:row.away};
-    const conflict=g.home!==row.home || g.away!==row.away;
-    if(Date.parse(g.time)!==Date.parse(row.scheduledAt) || conflict){
+    const g=games.get(row.eventId)??{id:row.eventId,time:row.scheduledAt,home:row.home,away:row.away,homeId:row.homeId,awayId:row.awayId};
+    const conflict = !matchesNhlGame(g, row);
+    if (conflict) {
       for(const [key,quote] of prices)if(quote.id===row.eventId)prices.delete(key);
       g.fixture=null;
+    }
+    if (!conflict) {
+      g.homeId = row.homeId;
+      g.awayId = row.awayId;
     }
     g.time=row.scheduledAt;
     g.state=conflict?'UNKNOWN':row.status;
@@ -542,8 +547,8 @@ export async function readSheet(date,cutoff=new Date().toISOString()) {
   for(const r of currentBoxes){
     const g=games.get(r.event_id),b=r.boxscore,at=Date.parse(r.boxscore_captured_at);
     if(!g || !b || !(at>=Date.parse(g.time) && at<=Date.parse(cutoff)) ||
-      (g.stateAt && at<Date.parse(g.stateAt)) || "nhl:"+b.id!==g.id ||
-      Date.parse(b.startTimeUTC)!==Date.parse(g.time) || b.homeTeam?.abbrev!==g.home || b.awayTeam?.abbrev!==g.away)continue;
+      (g.stateAt && at<Date.parse(g.stateAt)) || !matchesNhlGame(g, { eventId: "nhl:"+b.id, scheduledAt: b.startTimeUTC,
+        homeId: b.homeTeam?.id, awayId: b.awayTeam?.id }))continue;
     if(finals.has(g.id) || ["LIVE","CRIT"].includes(b.gameState)){
       if(g.stateAt && at===Date.parse(g.stateAt) && g.state!==b.gameState &&
         !(["OFF","FINAL"].includes(g.state) && finals.has(g.id)))g.state="UNKNOWN";
