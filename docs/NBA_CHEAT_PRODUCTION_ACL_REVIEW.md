@@ -1,5 +1,13 @@
 # NBA Cheat Sheets · control de publicación en producción
 
+## Primeros DNP de la jornada del 29 de noviembre de 2026
+
+El box archivado a las 8:30:36 p. m. de Puerto Rico para Utah 112–105 Phoenix (21718211) contiene 35 filas y una sola de Svi Mykhailiuk (338), con cero minutos explícitos. Dos recibos de calendario anteriores a la liquidación coinciden en el marcador final. El más reciente fue `3856a34c9f44ed4f50419801af13cc6e95b8645ad1b1b8143d803bbb373199d4`. El ciclo natural de las 9:30 p. m. (`gjz6r-1796002225190-5e4fa2bc22e3`) registró cinco DNP con valor estadístico nulo.
+
+Las cinco inscripciones conservan su tarjeta y posición originales. Se registraron a las 2:30 a. m. con cuota vigente, antes del inicio de las 6:00 p. m. Cuatro corresponden a más de 1.5 triples a −194 (posición 3 en gap/triples y pct/triples, 9 en projection_five/triples y pct/general). Una corresponde a más de 9.5 puntos a −118 (posición 7 en projection_five/puntos). Son dos cotizaciones de partido completo y un solo jugador.
+
+Al corte de las 10:01 p. m. PR, las 5,926 inscripciones acumulaban 201 DNP y 5,725 pendientes. Hubo cero inscripciones tardías o duplicadas dentro de su estrategia. El recálculo coincidió en las 736 agrupaciones de posiciones y Tops de las seis metodologías. Hubo cero pares decididos con Pick y cero unidades liquidadas, ganadas, perdidas o netas. Accuracy y ROI siguen sin denominador. Continúa pendiente la primera decisión contractual con exposición.
+
 ## Recuperación del box de LaMelo Ball · 29 de noviembre, 3:08 p. m. PR
 
 El box del partido 21718198 del 27 de noviembre, archivado el 29 a las 2:00:57 p. m. PR, contiene una sola fila de LaMelo Ball (3547239). Registra cero minutos y marcador final de 109 local y 114 visitante. El registro normalizado confirma cero minutos (SHA-256 de la fuente `ebff787bd78a6f7e1b63c06947339e0f2074c7e72fc7dfa363c9594cb4fa1d0a`). La ejecución natural de las 2:30 p. m. PR (`vnqgd-1795977025131-99ed90cf96ad`) registró 11 DNP del jugador, diez de partido completo y uno de primer cuarto. La ausencia durante todo el encuentro acredita también la ausencia en Q1. Las once liquidaciones conservan un valor estadístico nulo.
