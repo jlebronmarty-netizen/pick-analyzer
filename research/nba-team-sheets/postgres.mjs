@@ -12,12 +12,17 @@ try{
  const c={position:1,id:'quote',game_id:17,home:1,away:2,homeName:'Home',awayName:'Away',source:'GOAT',captured:ts(-60000),updated:ts(-61000),start:ts(3600000),expires:ts(3000000),book:'FanDuel',side:'over',line:220,period:'ft',odds:-115,decimal:null,market:'total'};
  const game={id:17,home_team:{id:1},visitor_team:{id:2},datetime:c.start,status_state:'scheduled',postponed:false};
  await sql("insert into nba_market_schedules_v1 values('schedule',($1::timestamptz at time zone 'America/Puerto_Rico')::date,now(),now(),$2)",[c.start,{data:{games:[game]}}]);
- await sql("insert into nba_market_snapshots_v1 values(17,'PREGAME',now(),$1,$2)",[c.captured,{data:{quotes:[{game_id:17,quote_id:c.id,side:'over',market:'total',sportsbook:'FanDuel',period:'FULL_GAME_LABEL_OT_UNVERIFIED',line:220,american_odds:-115}]}}]);
+ await sql("insert into nba_market_snapshots_v1 values(17,'PREGAME',now(),$1,$2)",[c.captured,{data:{quotes:[{game_id:17,quote_id:c.id,side:'over',market:'total',sportsbook:'FanDuel',period:'FULL_GAME_LABEL_OT_UNVERIFIED',line:220,american_odds:-115,contract:'STRICT_GREATER_THAN',provider_updated_at:c.updated}]}}]);
  const batch={market:'total',period:'ft',band:-250,method:'rate',cards:[c]};
  await sql('set local role service_role');
  const freeze=async b=>(await sql('select nba_team_sheet_freeze_v1($1) n',[JSON.stringify(b)])).rows[0].n;
  assert.equal(await freeze(batch),1);assert.equal(await freeze(batch),0);
  await sql('savepoint bad');await assert.rejects(freeze({...batch,cards:[{...c,line:222}]}));await sql('rollback to bad');
+ for (const change of [{expires:ts(3500000)},{updated:ts(-62000)}]) {
+  await sql('savepoint bad_receipt');
+  await assert.rejects(freeze({...batch,cards:[{...c,...change}]}));
+  await sql('rollback to bad_receipt');
+ }
  assert.equal((await sql('select * from nba_team_sheet_report_v1')).rowCount,2);
  await sql('reset role');
  const final={...game,status_state:'final',period:5,home_team_score:121,visitor_team_score:119,home_ot1:11,visitor_ot1:9};
@@ -27,6 +32,8 @@ try{
   const actual=(await sql('select nba_team_sheet_value_v1($1,$2,$3) v',[final,e,scenario])).rows[0].v;
   assert.equal(actual,evaluateTeam(e,final,scenario)?.value??null);
  }
+ const missingPeriod={...final,period:null};
+ assert.equal((await sql('select nba_team_sheet_value_v1($1,$2,$3) v',[missingPeriod,c,'FINAL_CON_OT'])).rows[0].v,null);
  // A final from another game or outside the permitted clock cannot grade a frozen selection.
  assert.equal((await sql('select nba_team_sheet_observe_v1($1) n',[JSON.stringify([{entry_id:1,scenario:'FINAL_CON_OT',schedule_id:'schedule',result:'win',value:302}])])).rows[0].n,0);
  assert.equal((await sql("select has_table_privilege('anon','nba_team_sheet_report_v1','select') p")).rows[0].p,false);

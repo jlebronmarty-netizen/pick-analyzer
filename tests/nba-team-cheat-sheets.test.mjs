@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {assess,ranking,original,score,summarizeTeam,historicalRow} from '../src/lib/nba/team-sheets/analysis.mjs';
 import {snapshots,evaluateTeam} from '../src/lib/nba/team-sheets/tracker.mjs';
+import {describe,tops} from '../src/lib/nba/sheet-lab/statistical-report.mjs';
 import prior from '../src/lib/nba/team-sheets/season-2025.json' with {type:'json'};
 const now=Date.parse('2026-11-28T20:00Z'),start=new Date(now+1e7).toISOString();
 const history=Array.from({length:10},(_,i)=>({id:i,home:1,away:2,h:[25,25,25,30],a:[23,25,25,27],original:[-6,201,'2026-11-10T12:00Z']}));
@@ -35,4 +36,32 @@ test('overtime reconciles; H2 is Q3+Q4; decimal returns keep original precision;
 });
 test('archive has unique final identities and separate quarantine',()=>{
  assert.equal(new Set(prior.games.map(g=>g[0])).size,1321);assert.equal(prior.games.length+prior.excluded.length,1322);
+});
+
+test('team markets keep applicable methods and independent rank denominators',()=>{
+ for(const market of ['moneyline','spread','total','team_total_home','team_total_away']){
+  const moneyline=market==='moneyline',spread=market==='spread';
+  const side=moneyline||spread?'home':'over';
+  const line=moneyline?null:spread?-4.5:market==='total'?204.5:97.5;
+  const {scores}=assess(f,{...quote,market,side,line});
+  assert.equal(Number.isFinite(scores.gap),!moneyline);
+  assert.equal(Number.isFinite(scores.pct),!moneyline&&!spread);
+  for(const method of ['rate','conditions','projection_five','projection_ten'])assert(Number.isFinite(scores[method]),market+' '+method);
+ }
+ const results=['pending','win','loss','win','push','loss','pending','win','loss','win'];
+ const outcomes={pending:null,win:0.8,loss:-1,push:0};
+ const rows=results.map((result,i)=>({...quote,position:i+1,game_id:i+1,day_local:'2026-11-28',result,net:outcomes[result]}));
+ for(const group of [...rows.map(row=>[row]),...tops.map(n=>rows.filter(row=>row.position<=n))]){
+  const summary=describe(group);
+  const wins=group.filter(row=>row.result==='win').length;
+  const losses=group.filter(row=>row.result==='loss').length;
+  const exposure=group.filter(row=>row.result!=='pending').length;
+  const net=0.8*wins-losses;
+  assert.equal(summary.decided,wins+losses);
+  assert.equal(summary.stake,exposure);
+  assert(Math.abs(summary.net-net)<1e-9);
+  assert.equal(summary.accuracy,wins+losses?wins/(wins+losses):null);
+  if(exposure)assert(Math.abs(summary.roi-net/exposure)<1e-9);
+  else assert.equal(summary.roi,null);
+ }
 });

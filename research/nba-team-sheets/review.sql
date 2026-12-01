@@ -32,7 +32,9 @@ begin
  if jsonb_typeof(batch->'cards') is distinct from 'array' or jsonb_array_length(batch->'cards') not between 1 and 10 then raise exception 'invalid top';end if;
  for c in select value from jsonb_array_elements(batch->'cards') loop
   i=i+1;tip=(c->>'start')::timestamptz;
-  if t>=tip or t>=(c->>'expires')::timestamptz then raise exception 'ranking expired';end if;
+  if tip is null or c->>'updated' is null or (c->>'expires')::timestamptz is distinct from
+     least(tip - interval '10 minutes', (c->>'updated')::timestamptz + case c->>'source' when 'HoopsAPI' then interval '6 hours' when 'GOAT' then interval '3 hours' end)
+     or t >= (c->>'expires')::timestamptz then raise exception 'ranking expiry inconsistent with receipt'; end if;
   if not (c ?& array['id','captured','updated','expires','book','start','side','market','period','position','odds','home','away','game_id']) or c->>'captured' is null or c->>'expires' is null or c->>'updated' is null or c->>'id' is null or c->>'book'<>'FanDuel' or (c->>'captured')::timestamptz>t or (c->>'updated')::timestamptz>(c->>'captured')::timestamptz
     or (c->>'position')::int<>i or c->>'market'<>batch->>'market' or c->>'period'<>batch->>'period'
     or ((batch->>'band')::int=-250 and (c->>'odds')::int< -250) or ((batch->>'band')::int=-650 and (c->>'odds')::int not between -650 and -251)
@@ -46,12 +48,14 @@ begin
    select exists(select from public.nba_market_snapshots_v1 s cross join lateral jsonb_array_elements(s.payload#>'{data,quotes}') q where s.provider_game_id=(c->>'game_id')::bigint and s.phase='PREGAME' and s.recorded_at<=t
     and s.source_received_at=(c->>'captured')::timestamptz and q->>'quote_id'=c->>'id' and q->>'sportsbook'=c->>'book' and q->>'game_id'=c->>'game_id'
     and q->>'side'=c->>'side' and q->>'market'=c->>'market' and c->>'period'='ft' and q->>'period' in ('FULL_GAME_LABEL_OT_UNVERIFIED','FULL_GAME_INCLUDING_OT')
+    and (q->>'provider_updated_at')::timestamptz=(c->>'updated')::timestamptz
+    and q->>'contract'=case c->>'market' when 'moneyline' then 'WINNER' when 'spread' then 'SIGNED_HANDICAP' when 'total' then case c->>'side' when 'over' then 'STRICT_GREATER_THAN' when 'under' then 'STRICT_LESS_THAN' end end
     and q->'line' is not distinct from c->'line' and q->>'american_odds'=c->>'odds' and c->>'decimal' is null) into matched;
   elsif c->>'source'='HoopsAPI' then
    select exists(select from public.nba_hoopsapi_captures_v1 h cross join lateral jsonb_array_elements(h.normalized->'quotes') q cross join lateral jsonb_array_elements(h.normalized->'games') g where h.source_received_at=(c->>'captured')::timestamptz and h.archived_at<=t
     and q->>'quote_id'=c->>'id' and q->>'provider_game_id'=g->>'provider_game_id' and lower(replace(g->>'home_team','LA Clippers','Los Angeles Clippers'))=lower(replace(c->>'homeName','LA Clippers','Los Angeles Clippers')) and lower(replace(g->>'away_team','LA Clippers','Los Angeles Clippers'))=lower(replace(c->>'awayName','LA Clippers','Los Angeles Clippers'))
     and g->>'start_timezone_verified'='true' and abs(extract(epoch from (g->>'start_time')::timestamptz-tip))<=1800
-    and q->>'market'=c->>'market' and q->>'side'=c->>'side' and q->>'period'=c->>'period' and q->>'sportsbook'=c->>'book'
+    and (q->>'provider_updated_at')::timestamptz=(c->>'updated')::timestamptz and q->>'market'=c->>'market' and q->>'side'=c->>'side' and q->>'period'=c->>'period' and q->>'sportsbook'=c->>'book'
     and q->'line' is not distinct from c->'line' and q->>'american_odds_approx'=c->>'odds' and (q->>'decimal_odds')::numeric=(c->>'decimal')::numeric) into matched;
   else matched=false;end if;
   if not matched then raise exception 'missing matching regional-unverified offer';end if;
@@ -65,7 +69,7 @@ create function public.nba_team_sheet_value_v1(g jsonb,c jsonb,scenario text) re
 language plpgsql immutable set search_path=pg_catalog as $$
 declare h integer=0;a integer=0;x integer;y integer;v integer=0;w integer=0;i integer;periods integer;part text;take boolean;
 begin
- if g->>'status_state' is distinct from 'final' or g->>'postponed' is distinct from 'false' or g->>'period' !~ '^[4-7]$' then return null;end if;
+ if g->>'status_state' is distinct from 'final' or g->>'postponed' is distinct from 'false' or coalesce(g->>'period','') !~ '^[4-7]$' then return null;end if;
  periods=(g->>'period')::int;
  for i in 1..periods loop
   part=case when i<5 then 'q'||i else 'ot'||(i-4) end;
