@@ -1,4 +1,5 @@
 "use client";
+import {MatchNav} from "@/components/cheat-sheets/matches";
 import { useEffect, useRef, useState } from "react";
 import {
   FilterGroup,
@@ -389,6 +390,7 @@ export default function Board({ report, initial, frozen }) {
           </p>
         </header>
         <JornadaControls state={state} games={report.fixtures}/>
+        <MatchNav/>
 
         <div className={s.controls}>
           <FilterGroup
