@@ -73,6 +73,7 @@ export function candidates(
   pairs,
   { window, market, band, period, game, conference, sort = "frequency", activeAt = Date.parse(report.readAt) },
   possessions = {},
+  limit = 10,
 ) {
   if (period !== "FT" || market === "TEAM" || !report.coverage.readComplete)
     return [];
@@ -279,7 +280,7 @@ export function candidates(
         a.q.sportsbook.localeCompare(b.q.sportsbook) ||
         a.side.side.localeCompare(b.side.side),
     )
-    .slice(0, 10);
+    .slice(0, limit);
 }
 
 export function compactRank({ f, q, side, team, form, conditions, frequency, gap, percent }) {
