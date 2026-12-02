@@ -1,4 +1,5 @@
 "use client";
+import {MatchNav} from "@/components/cheat-sheets/matches";
 import {useJornada,JornadaControls,useSheetFilter} from "@/components/cheat-sheets/jornada";
 import {eligible,labels,phase} from "@/lib/cheat-sheets/jornada.mjs";
 import { teamWindow, inBand, rankThresholds } from "./windows.mjs";
@@ -284,6 +285,7 @@ export default function Sheet({ date, cutoff, frozen, data }) {
     <main className={s.sheet}>
       <a href="/nhl">← Panel NHL</a>
       <JornadaControls state={state} games={data?.games??[]}/>
+        <MatchNav/>
       <header className={s.hero}>
         <b>NHL · {date}</b>
         <h1>Cheat Sheets</h1>
