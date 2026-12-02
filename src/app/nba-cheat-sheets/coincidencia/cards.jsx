@@ -7,6 +7,18 @@ import {marketLabels} from '@/lib/nba/sheet-lab/rank.mjs';
 
 const labels=['Contra el rival','Contra el rival esta temporada','Últimas 10 apariciones','Con él como defensor principal','Durante su marcaje'];
 const frequency=s=>s.n?(100*s.hits/s.n).toFixed(1)+'% · '+s.hits+'/'+s.n:'Sin evidencia';
+function explanation(row){
+ const [rival,,recent,principal,direct]=row.samples;
+ const opponent=row.context.find(t=>t.team!==row.team)?.team;
+ const against=opponent?'ante '+opponent:'ante el rival';
+ const count=s=>s.hits+' de '+s.n;
+ const parts=[rival.n?'Cumplió esta línea en '+count(rival)+' partidos '+against+'.':'Falta historial comparable '+against+'.'];
+ if(recent.n)parts.push('En sus apariciones recientes la cumplió en '+count(recent)+'.');
+ if(row.def&&principal.n)parts.push('Con '+row.def+' como defensor principal, la cumplió en '+count(principal)+' partidos completos.');
+ if(row.def&&direct.n)parts.push('Al contar solo la producción durante su marcaje, la cumplió en '+count(direct)+'.');
+ if(row.absent&&row.absence.n>=2)parts.push('Sin '+row.absent+', la cumplió en '+count(row.absence)+'.');
+ return parts.join(' ');
+}
 export default function Cards({rows,fixtures,day,asOf,frozen}){
  const state=useJornada(day,asOf,[...fixtures.map(g=>g.start),...rows.map(r=>r.expires)],frozen);
  const games=new Map(fixtures.map(g=>[g.id,g])),counts=new Map();
@@ -21,6 +33,7 @@ export default function Cards({rows,fixtures,day,asOf,frozen}){
  <h2>{r.player} · {r.team}</h2><p className={styles.line}>{r.side==='yes'?r.line+'+':(r.side==='under'?'Menos de ':'Más de ')+r.line} {marketLabels[r.market]} · {r.odds>0?'+':''}{r.odds}</p>
  <div className={styles.score}><b>{r.score.toFixed(1)}%</b> coincidencia</div>
  <p>{r.label} · Cumple favorable {r.label==='Favorables'?'100%':'0%'} · Cobertura {r.coverage}/5</p>
+ <section><h3>Por qué</h3><p>{explanation(r)}</p></section>
  <p>Defensor estimado · {r.def??'Sin evidencia'}</p>
  <dl>{r.samples.map((s,i)=><div key={i}><dt>{labels[i]}</dt><dd>{frequency(s)}</dd></div>)}</dl>
  <p>{r.status} · {r.origin}</p>{r.absent&&<p>Sin {r.absent} · {frequency(r.absence)}</p>}
