@@ -1,4 +1,5 @@
 'use client';
+import {useState} from 'react';
 import {useJornada,JornadaControls,ContextLink} from '@/components/cheat-sheets/jornada';
 import {eligible} from '@/lib/cheat-sheets/jornada.mjs';
 import {SheetCard} from '@/components/cheat-sheets/presentation';
@@ -23,13 +24,27 @@ export default function Cards({rows,fixtures,day,asOf,frozen}){
  const state=useJornada(day,asOf,[...fixtures.map(g=>g.start),...rows.map(r=>r.expires)],frozen);
  const games=new Map(fixtures.map(g=>[g.id,g])),counts=new Map();
  const visible=rows.filter(r=>eligible(games.get(String(r.gameId)),state.now,r.expires)&&state.visible(games.get(String(r.gameId))));
- const top=visible.map((r,i)=>{const rank=(counts.get(r.market)??0)+1;counts.set(r.market,rank);return {...r,rank,global:i+1};}).slice(0,20);
+ const [selected,setSelected]=useState('');
+ const options=fixtures.filter(g=>state.visible(g));
+ const gameId=options.some(g=>String(g.id)===selected)?selected:'';
+ const totals=new Map();
+ for(const row of visible){
+  const id=String(row.gameId);
+  totals.set(id,(totals.get(id)??0)+1);
+ }
+ const ranked=visible.map((r,i)=>{const rank=(counts.get(r.market)??0)+1;counts.set(r.market,rank);return {...r,rank,global:i+1};});
+ const filtered=gameId?ranked.filter(r=>String(r.gameId)===gameId):ranked;
+ const top=filtered.slice(0,20);
  return <main className={styles.sheet}><ContextLink href="/nba-cheat-sheets">← NBA Cheat Sheets</ContextLink>
  <header className={styles.hero}><p>NBA · {day}</p><h1>% de coincidencia Jugadores</h1></header>
  <JornadaControls state={state} games={fixtures} list/>
- <p>{top.length} jugadas de {visible.length} elegibles · Partido completo · FanDuel</p>
+ <label>Partido <select value={gameId} onChange={event=>setSelected(event.target.value)}>
+  <option value="">Todos ({visible.length} elegibles)</option>
+  {options.map(g=><option key={g.id} value={String(g.id)}>{g.name} ({totals.get(String(g.id))??0} elegibles)</option>)}
+ </select></label>
+ <p>{top.length} jugadas de {filtered.length} elegibles · Partido completo · FanDuel</p>
  <p>El porcentaje resume cinco historiales y las condiciones de hoy con igual peso. Cada historial sin evidencia aporta cero. Las muestras pueden coincidir. La probabilidad de ganar requiere una estimación independiente.</p>
- <div className={styles.grid}>{top.map(r=><SheetCard key={r.id}><header>#{r.global} global · #{r.rank} en {marketLabels[r.market]} · {r.game}</header>
+ <div className={styles.grid}>{top.map((r,i)=><SheetCard key={r.id}><header>{gameId&&<>#{i+1} del partido · </>}#{r.global} global · #{r.rank} en {marketLabels[r.market]} · {r.game}</header>
  <h2>{r.player} · {r.team}</h2><p className={styles.line}>{r.side==='yes'?r.line+'+':(r.side==='under'?'Menos de ':'Más de ')+r.line} {marketLabels[r.market]} · {r.odds>0?'+':''}{r.odds}</p>
  <div className={styles.score}><b>{r.score.toFixed(1)}%</b> coincidencia</div>
  <p>{r.label} · Cumple favorable {r.label==='Favorables'?'100%':'0%'} · Cobertura {r.coverage}/5</p>
