@@ -1,5 +1,13 @@
 # NBA Cheat Sheets · control de publicación en producción
 
+## 33 DNP de New York–Chicago · 2 de diciembre de 2026
+
+El ciclo natural de las 4:30 a. m. de Puerto Rico (`2m2pm-1796200225169-6f51f35b03d7`) registró 33 DNP de partido completo para el mismo jugador (ID 202, partido 21718229). El box normalizado contiene una fila del jugador, con cero minutos y cero puntos, rebotes, asistencias y triples. El box se archivó a las 12:00:42 a. m. PR con SHA-256 `2b94c80c94106010d50e295be5fb8c510c034440528b2634f6e7963237ddccc3`. Los dos últimos recibos de calendario anteriores a la liquidación coinciden en el marcador final, New York 117–123 Chicago. El más reciente es `fb440897b8274831f2e1e3f720bfcc4e06be4b2f1eabbb44ae23258404dbc095`.
+
+Las 33 inscripciones corresponden a nueve cotizaciones, ocho mercados y cuatro metodologías. Las tarjetas congeladas coinciden en partido, cotización, lado, línea y cuota. Todas estaban vigentes al inscribirse. La última inscripción fue a las 11:00:34 a. m. PR del 1 de diciembre, antes del inicio de las 9:00 p. m. Cada DNP conserva valor estadístico nulo. El siguiente ciclo natural, a las 5:00 a. m. PR (`km2tg-1796202025396-b56e89cd7b68`), terminó con cero intentos de liquidación. Ambos ciclos terminaron OK y reportaron cero llamadas del tracker a proveedores.
+
+Al corte del 2 de diciembre a las 5:03 a. m. PR había 11,264 inscripciones, 446 DNP y 10,818 pendientes. Cero inscripciones tardías o duplicadas por clave. El recálculo desde las posiciones originales 1–10 y los Top 1/3/5/7/10 coincidió en las 736 agrupaciones acumuladas de las seis metodologías. Hubo cero decisiones y cero pares decididos con Pick. Las unidades liquidadas, ganadas, perdidas y netas fueron cero. Accuracy y ROI siguen sin denominador. Queda pendiente el primer acierto o fallo contractual.
+
 ## 27 DNP de la jornada del 1 de diciembre de 2026
 
 El ciclo natural de las 11:00 p. m. PR (`jgw4k-1796180425089-d27bed060333`) procesó 27 inscripciones de partido completo del jugador 192 en el partido 21718226. El box normalizado contiene una fila del jugador con cero minutos y cero puntos, rebotes, asistencias y triples. La fuente se archivó a las 10:30:33 p. m. PR con SHA-256 `373bf1a9f8b0542e8c929b1f0650cdff1ab743548b01e334dcc373dc873518e2`. Las 27 liquidaciones tienen valor estadístico nulo. Son 11 cotizaciones, ocho mercados y cuatro metodologías. La última inscripción del grupo se registró a las 12:00:32 p. m. PR, antes del inicio archivado de las 8:00 p. m.
