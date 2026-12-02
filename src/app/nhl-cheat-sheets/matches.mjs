@@ -1,5 +1,5 @@
 import {rankThresholds} from './windows.mjs';
-import {fraction,playerRows} from '../../../lib/cheat-sheets/coincidencias.mjs';
+import {fraction,playerRows} from '@/lib/cheat-sheets/coincidencias.mjs';
 export function hockeyMatches(data,mode){
  const rows=[];
  for(const game of data.games){
