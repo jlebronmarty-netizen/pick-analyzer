@@ -1,5 +1,7 @@
 2 dic 2026 · En revisión privada: NBA Cheat Sheets → % de coincidencia Jugadores. Top 20 prepartido de FanDuel por cinco historiales y condiciones favorables con pesos iguales. Las fuentes son los archivos de Pick y los contratos conservan sus cuotas y posiciones independientes del tracker.
 
+**2 dic 2026 · NBA Cheat Sheets.** El PR #428 incorpora el Top 20 descriptivo de coincidencias de mercados con frecuencias por período, muestras y condiciones visibles.
+
 1-dic-2026 · NCAAB Cheat Sheets en revisión. Cada tarjeta desglosa L5, L10 y hasta diez enfrentamientos directos con el denominador observado al corte.
 
 30-nov-2026 · NHL Cheat Sheets: corrección en revisión para conciliar cuotas, calendario y box por evento, inicio e IDs NHL de local y visitante.
