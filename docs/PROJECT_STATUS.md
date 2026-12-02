@@ -1,3 +1,5 @@
+1-dic-2026 · NCAAB Cheat Sheets en revisión. Cada tarjeta desglosa L5, L10 y hasta diez enfrentamientos directos con el denominador observado al corte.
+
 30-nov-2026 · NHL Cheat Sheets: corrección en revisión para conciliar cuotas, calendario y box por evento, inicio e IDs NHL de local y visitante.
 
 ## NHL: captura temprana de equipos

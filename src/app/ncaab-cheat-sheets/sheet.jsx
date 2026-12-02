@@ -508,7 +508,7 @@ export default function Board({ report, initial, frozen }) {
                 referencias
               </p>
               <div className={s.grid}>
-                {rank.map(({ f, q, side, team, frequency, conditions, gap, percent }, i) => {
+                {rank.map(({ f, q, side, team, form, frequency, conditions, gap, percent }, i) => {
                   const evaluated = conditions.filter((c) => c.ok !== null);
                   return (
                     <SheetCard
@@ -532,11 +532,19 @@ export default function Board({ report, initial, frozen }) {
                         <b>
                           {frequency.wins}/{frequency.n}
                         </b>{" "}
-                        juegos favorables
+                        juegos favorables · {windows[window]}
                       </div>
                       <div className={s.footer}>
                         {q.sportsbook} {side.americanOdds > 0 ? "+" : ""}
                         {side.americanOdds} · {clock(f.markets.capturedAt)} PR
+                      </div>
+                      <div className={s.footer}>
+                        <strong>{q.market === "MONEYLINE" ? "Victorias del equipo" : "Cumplimiento de la línea actual"}</strong>
+                        {q.market === "TOTAL" && <div>Partidos únicos de ambos equipos</div>}
+                        {[["L5", "Últimos 5"], ["L10", "Últimos 10"], ["H10", "Contra el rival · hasta 10"]].map(([key, label]) => {
+                          const record = form?.[key];
+                          return <div key={key}>{label} · {record ? record.wins + "/" + record.n : "Sin muestra verificable"}</div>;
+                        })}
                       </div>
                       <details className={s.analysis}>
                         <summary>
