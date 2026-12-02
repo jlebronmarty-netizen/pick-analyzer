@@ -1,5 +1,9 @@
 # NBA Cheat Sheets · control de publicación en producción
 
+## Recuperación de la captura · 2 de diciembre de 2026
+
+El ciclo natural de las 12:30 p. m. PR (`ddl6l-1796229025132-786ff75ce412`) terminó OK a las 12:30:36. Vercel registró 54 intentos de captura, cero tarjetas vencidas y cero llamadas del tracker a proveedores. En la ventana de 12:30 a 12:35 p. m. PR, Supabase registró 54 capturas y nueve inscripciones nuevas. El ciclo informó 40 partidos pendientes y cero intentos de liquidación. Se confirma la recuperación para ese corte. El número de selecciones omitidas al mediodía sigue siendo desconocido.
+
 ## Falta de captura al mediodía del 2 de diciembre de 2026
 
 A las 11:30 a. m. PR, el ciclo natural `z4j4s-1796225425189-dee82073308f` terminó OK. Supabase registró 54 capturas y siete inscripciones en ese minuto. El ciclo del mediodía, solicitud `5sgkh-1796227225111-93b658fa566e` del despliegue `dpl_8xLCntzwKrHK2brZ5YXgs8hZws4R`, informó `PARTIAL_FAILURE` y `freeze: FAILED` a las 12:02:46 p. m. PR. En la ventana del mediodía hasta el corte de las 12:09 p. m. faltan capturas e inscripciones nuevas. El log no especifica la causa del fallo de captura. El número de posibles selecciones omitidas es desconocido. Ambos ciclos informaron 40 partidos pendientes, cero intentos de liquidación y cero llamadas del tracker a proveedores.
