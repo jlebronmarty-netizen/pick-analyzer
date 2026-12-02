@@ -32,7 +32,7 @@ function accuracy(rows:any[],asOf:string){
  result.periods={...result.props};
  return result;
 }
-async function marketReceipt(game:any,lane:'main'|'props',asOf:string,since:string,db:typeof supabaseAdmin,withCoverage:boolean){
+async function marketReceipt(game:any,lane:'main'|'props',asOf:string,since:string,db:typeof supabaseAdmin,withCoverage:boolean,withMatches=false){
  const query=(fields:string)=>{
    const q=db.from('nba_market_snapshots_v1').select(fields).eq('provider_game_id',game.id)
      .gte('source_received_at',since).lte('source_received_at',asOf).lte('recorded_at',asOf);
@@ -53,12 +53,13 @@ async function marketReceipt(game:any,lane:'main'|'props',asOf:string,since:stri
  const result=await query(fields).eq('source_received_at',at).order('snapshot_id').limit(33).abortSignal(AbortSignal.timeout(10000));
  const batches=check(result,'NBA_DECISION_MARKET_CAPTURE_FAILED');
  const receipt=readMarketBatches(batches,game,lane,asOf);
+ if(withMatches && lane==='props' && !receipt.reason)return {id:game.id,lane,...receipt,matchMenu:batches.flatMap((b:any)=>b.quotes.map((q:any)=>({...q,source_received_at:b.source_received_at})))};
  if(withCoverage && lane==='props' && !receipt.reason){
    return {id:game.id,lane,...receipt,...describeMenu(batches)};
  }
  return {id:game.id,lane,...receipt};
 }
-export async function readNbaDecisionBoard({now=new Date(),db=supabaseAdmin,forDisplay=false,withCheatSheets=false,withSheetLab=false,withTeamSheets=false}={}){
+export async function readNbaDecisionBoard({now=new Date(),db=supabaseAdmin,forDisplay=false,withCheatSheets=false,withSheetLab=false,withMatches=false,withTeamSheets=false}={}){
  const asOf=now.toISOString(),day=prDate(now),threeHours=new Date(now.getTime()-3*3600000).toISOString();
  const [slate,archived,hoops,settlementRows,contextResult,pregameResult]=await Promise.all([
   db.from('nba_market_schedules_v1').select('source_received_at,payload,date_local').eq('date_local',day).lte('recorded_at',asOf).lte('source_received_at',asOf)
@@ -98,7 +99,7 @@ export async function readNbaDecisionBoard({now=new Date(),db=supabaseAdmin,forD
  }));
  const calendar=archivedCalendar(historicalCapture,snapshots,asOf);
  const captures=await Promise.all(games.flatMap((game:any)=>(['main','props'] as const).map(async lane=>{
-   try{return await marketReceipt(game,lane,asOf,threeHours,db,withCheatSheets && forDisplay);}
+   try{return await marketReceipt(game,lane,asOf,threeHours,db,withCheatSheets && forDisplay,withMatches);}
    catch{return {id:game.id,lane,quotes:[],reason:'SOURCE_UNAVAILABLE'};}
  })));
  const recentMain=captures.filter(c=>c.lane==='main').flatMap(c=>c.quotes);
@@ -200,7 +201,8 @@ export async function readNbaDecisionBoard({now=new Date(),db=supabaseAdmin,forD
    console.info('NBA_DECISION_DATA_QUALITY',{day,counts:result.summary.qualityCounts,calendarIssues:calendar.issues});
  const lab=withSheetLab?await (await import('@/lib/nba/sheet-lab/build.mjs')).buildSheetLab(inputs,db):null;
  const teamSheets=withTeamSheets?await (await import('@/lib/nba/team-sheets/board.mjs')).buildTeamSheets(inputs,result,(g:any,cut:string)=>marketReceipt(g,'main',cut,new Date(stamp(cut)-3*3600000).toISOString(),db,false)):null;
- return {...result,teamSheets,...(forDisplay && (withSheetLab || withCheatSheets) ? {displayFixtures:games.map((g:any)=>({id:String(g.id), start:g.datetime,state:g.postponed?'POSTPONED':g.status_state,name:[g.visitor_team?.abbreviation,g.home_team?.abbreviation].join(' @ ')}))}:{}),...(withSheetLab?{lab}:{}),...(withCheatSheets && forDisplay ? {projectionHistories:projectionHistories(result,inputs),sheetMilestones:pregameMenus.flatMap(c=>'milestones' in c ? c.milestones??[] : []),menuCoverage:{menus:reviewedMenus,expected:pregameMenus.length}} : {}),...(withCheatSheets ? {cheatSheets:buildCheatCandidates(inputs)} : {}),accuracy:accuracy(settled,asOf),evidence:{
+ const matches=withMatches?await (await import('@/lib/nba/coincidencia.mjs')).playerMatches(inputs,pregameMenus,result.rows.props,db):[];
+ return {...result,matches,teamSheets,...(forDisplay && (withSheetLab || withCheatSheets || withMatches) ? {displayFixtures:games.map((g:any)=>({id:String(g.id), start:g.datetime,state:g.postponed?'POSTPONED':g.status_state,name:[g.visitor_team?.abbreviation,g.home_team?.abbreviation].join(' @ ')}))}:{}),...(withSheetLab?{lab}:{}),...(withCheatSheets && forDisplay ? {projectionHistories:projectionHistories(result,inputs),sheetMilestones:pregameMenus.flatMap(c=>'milestones' in c ? c.milestones??[] : []),menuCoverage:{menus:reviewedMenus,expected:pregameMenus.length}} : {}),...(withCheatSheets ? {cheatSheets:buildCheatCandidates(inputs)} : {}),accuracy:accuracy(settled,asOf),evidence:{
    scheduleCapturedAt:schedule?.source_received_at??null,
    historyCaptureAt:archive?.started_at??null,
    historyRunId:archive?.run_id??null,
