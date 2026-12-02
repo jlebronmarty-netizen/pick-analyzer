@@ -161,6 +161,16 @@ export function candidates(
         compareSamples(total ? "Totales en sede neutral o con localía" : "Rendimiento en la sede",
           venueSample(recent, venue), venueSample(opponentRecent, opposite));
         threshold("Ante el rival", sample(team, pair, "H10", isAway));
+        const form = {};
+        for (const key of ["L5", "L10", "H10"]) {
+          const n = key === "L5" ? 5 : 10;
+          const direct = key === "H10";
+          const first = direct ? sample(team, pair, key, isAway) : recent.slice(0, n);
+          const second = opponentRecent.slice(0, n);
+          const complete = direct || (first.length === n && (!total || second.length === n));
+          const games = total && !direct ? unique([...first, ...second]) : first;
+          form[key] = complete && games.length ? rate(games, q.market, side) : null;
+        }
         const gap =
           rows.reduce((s, g) => s + margin(g, q.market, side), 0) / rows.length;
         add(
@@ -254,7 +264,7 @@ export function candidates(
         const percent = total && side.line > 0 ? 100 * gap / side.line : null;
         if (sort === "percent" && percent === null) continue;
         const fulfilled = conditions.filter(c => c.ok === true).length;
-        result.push({ f, q, side, team, frequency, conditions, rows, gap, percent, fulfilled });
+        result.push({ f, q, side, team, form, frequency, conditions, rows, gap, percent, fulfilled });
       }
     }
   }
@@ -272,7 +282,7 @@ export function candidates(
     .slice(0, 10);
 }
 
-export function compactRank({ f, q, side, team, conditions, frequency, gap, percent }) {
+export function compactRank({ f, q, side, team, form, conditions, frequency, gap, percent }) {
   return {
     f: {
       eventId: f.eventId, state:f.state, scheduledAt:f.scheduledAt,
@@ -283,7 +293,7 @@ export function compactRank({ f, q, side, team, conditions, frequency, gap, perc
     q: { market: q.market, sportsbook: q.sportsbook, expiresAt:q.expiresAt??null },
     side,
     team: { name: team.name },
-    conditions,
+    conditions, form,
     frequency, gap, percent,
   };
 }
