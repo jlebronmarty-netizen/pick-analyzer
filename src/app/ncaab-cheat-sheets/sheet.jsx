@@ -509,6 +509,8 @@ export default function Board({ report, initial, frozen }) {
               </p>
               <div className={s.grid}>
                 {rank.map(({ f, q, side, team, form, frequency, conditions, gap, percent }, i) => {
+                  const rivalLabel = q.market === "TOTAL" ? "Entre ambos equipos" :
+                    "Contra " + (side.side === "AWAY" ? f.homeName : f.awayName);
                   const evaluated = conditions.filter((c) => c.ok !== null);
                   return (
                     <SheetCard
@@ -541,9 +543,12 @@ export default function Board({ report, initial, frozen }) {
                       <div className={s.footer}>
                         <strong>{q.market === "MONEYLINE" ? "Victorias del equipo" : "Cumplimiento de la línea actual"}</strong>
                         {q.market === "TOTAL" && <div>Partidos únicos de ambos equipos</div>}
-                        {[["L5", "Últimos 5"], ["L10", "Últimos 10"], ["H10", "Contra el rival · hasta 10"]].map(([key, label]) => {
+                        {[["L5", "Últimos 5"], ["L10", "Últimos 10"], ["H10", rivalLabel]].map(([key, label]) => {
                           const record = form?.[key];
-                          return <div key={key}>{label} · {record ? record.wins + "/" + record.n : "Sin muestra verificable"}</div>;
+                          if (key === "H10" && form && !record) {
+                            return <div key={key}>{label} · 0 partidos archivados esta temporada</div>;
+                          }
+                          return <div key={key}>{label} · {record ? record.wins + "/" + record.n : "Sin muestra verificable"}{key === "H10" && record && " (hasta 10 esta temporada)"}</div>;
                         })}
                       </div>
                       <details className={s.analysis}>
