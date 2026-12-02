@@ -1,5 +1,11 @@
 # NBA Cheat Sheets · control de publicación en producción
 
+## Falta de captura al mediodía del 2 de diciembre de 2026
+
+A las 11:30 a. m. PR, el ciclo natural `z4j4s-1796225425189-dee82073308f` terminó OK. Supabase registró 54 capturas y siete inscripciones en ese minuto. El ciclo del mediodía, solicitud `5sgkh-1796227225111-93b658fa566e` del despliegue `dpl_8xLCntzwKrHK2brZ5YXgs8hZws4R`, informó `PARTIAL_FAILURE` y `freeze: FAILED` a las 12:02:46 p. m. PR. En la ventana del mediodía hasta el corte de las 12:09 p. m. faltan capturas e inscripciones nuevas. El log no especifica la causa del fallo de captura. El número de posibles selecciones omitidas es desconocido. Ambos ciclos informaron 40 partidos pendientes, cero intentos de liquidación y cero llamadas del tracker a proveedores.
+
+Al corte había 11,551 inscripciones, 446 DNP y 11,105 pendientes con prórroga sin verificar. Hubo cero inscripciones tardías y cero duplicados por clave. La conciliación de posiciones y Tops de las seis metodologías coincidió en las 772 agrupaciones. Hubo cero decisiones, pares decididos con Pick y unidades liquidadas, ganadas, perdidas o netas. Accuracy y ROI siguen sin denominador. Queda pendiente verificar la recuperación en un ciclo natural posterior y el primer acierto o fallo contractual.
+
 ## 33 DNP de New York–Chicago · 2 de diciembre de 2026
 
 El ciclo natural de las 4:30 a. m. de Puerto Rico (`2m2pm-1796200225169-6f51f35b03d7`) registró 33 DNP de partido completo para el mismo jugador (ID 202, partido 21718229). El box normalizado contiene una fila del jugador, con cero minutos y cero puntos, rebotes, asistencias y triples. El box se archivó a las 12:00:42 a. m. PR con SHA-256 `2b94c80c94106010d50e295be5fb8c510c034440528b2634f6e7963237ddccc3`. Los dos últimos recibos de calendario anteriores a la liquidación coinciden en el marcador final, New York 117–123 Chicago. El más reciente es `fb440897b8274831f2e1e3f720bfcc4e06be4b2f1eabbb44ae23258404dbc095`.
