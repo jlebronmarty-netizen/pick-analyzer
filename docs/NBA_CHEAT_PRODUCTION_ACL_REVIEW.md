@@ -1,5 +1,11 @@
 # NBA Cheat Sheets · control de publicación en producción
 
+## 27 DNP de la jornada del 1 de diciembre de 2026
+
+El ciclo natural de las 11:00 p. m. PR (`jgw4k-1796180425089-d27bed060333`) procesó 27 inscripciones de partido completo del jugador 192 en el partido 21718226. El box normalizado contiene una fila del jugador con cero minutos y cero puntos, rebotes, asistencias y triples. La fuente se archivó a las 10:30:33 p. m. PR con SHA-256 `373bf1a9f8b0542e8c929b1f0650cdff1ab743548b01e334dcc373dc873518e2`. Las 27 liquidaciones tienen valor estadístico nulo. Son 11 cotizaciones, ocho mercados y cuatro metodologías. La última inscripción del grupo se registró a las 12:00:32 p. m. PR, antes del inicio archivado de las 8:00 p. m.
+
+A las 11:08 p. m. PR había 10,325 inscripciones, 413 DNP y 9,912 pendientes. El recálculo desde las posiciones originales coincidió en los 736 grupos acumulados de las seis metodologías. Cero inscripciones tardías o duplicadas por clave de inscripción, cero decisiones, cero pares decididos con Pick y cero unidades liquidadas. Las ganancias, pérdidas y unidades netas carecen de movimientos. Accuracy y ROI siguen sin denominador. Los ciclos de las 10:30 y 11:00 p. m. terminaron OK con cero llamadas del tracker a proveedores. Sigue pendiente el primer acierto o fallo contractual.
+
 ## Nueve DNP de Sacramento–Minnesota · 30 de noviembre de 2026
 
 El ciclo natural de las 5:30 a. m. PR (`8hm69-1796031025363-b61321335612`) registró nueve DNP del jugador 268, de Sacramento, en el partido 21718218 del 29 de noviembre. El box normalizado contiene una sola fila del jugador con cero minutos. La fuente se archivó a las 2:00:40 a. m. PR con SHA-256 `3be556e65ca02f8317753b2300b35b5e97f30ce880ec98e866cc828d89c1e862`. El calendario anterior a la liquidación confirma el final Sacramento 98–116 Minnesota (recibo `36fb587c8860fc1f5774d7c9741df13a05755cf18964d97cb21be3819d1547da`).
