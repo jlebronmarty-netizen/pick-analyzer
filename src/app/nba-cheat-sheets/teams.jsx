@@ -51,3 +51,36 @@ export default function TeamSheet({fixtures,state,floor,setFloor}){
  <p className={styles.note}>Las frecuencias usan la línea actual. El ATS y el Over/Under original requieren el recibo de aquel partido. La segunda mitad descriptiva comprende Q3 y Q4. La certificación regional sigue pendiente.</p>
  <Link href="/nba-cheat-sheets/tracker?category=teams">Seguimiento de mercados de equipos →</Link></>;
 }
+
+export function MarketMatches({fixtures,state}){
+ const rows=new Map();
+ for(const f of fixtures){
+  if(!f.valid||f.state!=='scheduled'||!(Date.parse(f.start)>state.now)||!state.visible(f))continue;
+  for(const q of f.quotes){
+   if(!['moneyline','spread','total','team_total_home','team_total_away'].includes(q.market)||!periods[q.period]||!(Date.parse(q.expires)>state.now)||!(Date.parse(q.captured)<=state.now)||!(Math.abs(q.odds)>=100&&q.odds>=-650))continue;
+   const a=assess(f,q);
+   if(a.rate==null||!a.ev)continue;
+   const id=q.side==='away'||q.market==='team_total_away'?f.away:f.home,other=id===f.home?f.away:f.home;
+   const involves=(g,t)=>g.home===t||g.away===t;
+   const own=f.history.filter(g=>involves(g,id)),rival=f.history.filter(g=>involves(g,other));
+   const unique=games=>Array.from(new Map(games.map(g=>[g.id,g])).values());
+   const recent=n=>q.market==='total'?unique([...own.slice(0,n),...rival.slice(0,n)]):own.slice(0,n);
+   const venue=(games,t)=>games.filter(g=>(g.home===t)===(f.home===t)).slice(0,10);
+   const windows=[['Forma L5',recent(5)],['Forma L10',recent(10)],['Localía',q.market==='total'?unique([...venue(own,id),...venue(rival,other)]):venue(own,id)],['Contra el rival',own.filter(g=>involves(g,other)).slice(0,10)],['Contra el rival · temporada anterior',(f.previous??[]).filter(g=>involves(g,id)&&involves(g,other)).slice(0,10)]];
+   const samples=windows.map(([label,games])=>{
+    const outcomes=games.map(g=>valueOf(g,id,q)).filter(Number.isFinite).map(v=>reference(v,q)).filter(v=>v!=='push');
+    return {label,n:outcomes.length,hits:outcomes.filter(v=>v==='win').length};
+   });
+   const yes=Object.values(a.conditions).filter(Boolean).length;
+   const index=100*(samples.reduce((s,v)=>s+(v.n?v.hits/v.n:0),0)+yes/a.ev)/6;
+   const key=JSON.stringify([f.id,q.period,q.market,q.side,q.line]);
+   if(!rows.has(key)||rows.get(key).q.odds<q.odds)rows.set(key,{f,q,a,yes,index,samples,key});
+  }
+ }
+ const top=[...rows.values()].sort((x,y)=>y.index-x.index||y.a.ev-x.a.ev||x.key.localeCompare(y.key)).slice(0,20);
+ return <section><h2>Top 20 · % de coincidencias mercados</h2><p>Índice descriptivo frente a la línea actual. Las cinco frecuencias y la proporción de condiciones favorables pesan un sexto cada una. Las ventanas sin muestra aportan cero. Los empates se excluyen.</p>
+ {!top.length&&<p>Sin mercados vigentes con historial suficiente para esta vista.</p>}
+ <div className={styles.grid}>{top.map(({f,q,a,yes,index,samples,key},i)=><SheetCard key={key}><header>#{i+1} · {f.awayName} @ {f.homeName}</header><h2>{selection(q,f)} {q.line??''} {q.market.startsWith('team_total')?(q.market==='team_total_home'?f.homeName:f.awayName):''}</h2><div className={styles.score}><b>{fmt(index)} %</b><span>{markets[q.market]} · {periods[q.period]}<small>{q.book} · {q.odds>0?'+':''}{q.odds}</small></span></div>
+ <p><strong>Por qué</strong> · {samples.map(s=>s.label+' '+(s.n?s.hits+'/'+s.n+' ('+fmt(100*s.hits/s.n)+' %)':'sin muestra')).join(' · ')}. Cumple {yes}/{a.ev} condiciones evaluables.</p>
+ <details><summary>Condiciones y contexto</summary>{Object.entries(a.conditions).map(([k,v])=><p key={k}>{k} · {v==null?'Sin evidencia':v?'Cumple':'No cumple'}</p>)}<p>Descanso visitante/local · {fmt(f.rest[f.away])} / {fmt(f.rest[f.home])} días. Captura {local(q.captured)} PR · {q.source}.</p></details></SheetCard>)}</div></section>;
+}
