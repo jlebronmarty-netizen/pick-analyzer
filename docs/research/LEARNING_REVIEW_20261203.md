@@ -66,3 +66,5 @@ select event_id,probability from edge_lab_multi_forecasts_v1 where sport='TT' an
 
 with x as (select distinct f.id,f.record->>'period' p,j.record->>'result' r,(f.record->>'probability')::numeric v,f.record->>'gameDay'>='2026-11-27' late from nba_v2_shadow.forecasts f join nba_v2_shadow.judgments j on f.id=j.forecast_id) select p,late,count(*),array_agg(distinct r),sum((v=.5)::int) ties,sum(((r='win')=(v>=.5))::int) hits,sum((r='loss')::int) unders from x group by 1,2 order by 1,2;
 ```
+
+[Análisis NBA de primera mitad y Q4 con cuotas, ROI y validación propuesta](NBA_H1_Q4_20261203.md)
