@@ -364,7 +364,10 @@ export default function Sheet({ date, cutoff, frozen, data }) {
                         <b>
                           {hits}/{n}
                         </b>
-                        <span>veces sobre el umbral</span>
+                        <span style={{minWidth:0,whiteSpace:"normal",lineHeight:1.4}}>
+                          {Math.round(100*hits/n)}% de cumplimiento histórico
+                          <br/><RivalRate game={g} quote={q}/>
+                        </span>
                         <i>#{i + 1}</i>
                       </div>
                       <div className={s.footer}>
@@ -589,7 +592,7 @@ function QuickMatch({game,quote}) {
       <tbody>{rows.map(([label,get])=><tr key={label}><th scope="row" style={{textAlign:"left",fontWeight:400}}>{label}</th>{pair.map((t,i)=><td key={i}>{get(t,i)??"—"}</td>)}</tr>)}</tbody>
     </table>
     <small>¹ Visitante / local. Forma y cruces en victorias–derrotas, incluido desempate. — Sin dato verificable.</small>
-    <h4>Goles entre ambos · {direct.length}/5 disponibles</h4>
+    <h4>Goles entre ambos · temporada 2026–27 · {direct.length} de hasta 5 cruces</h4>
     {totals.length>0 && <>
       <strong>Promedio {(totals.reduce((a,b)=>a+b,0)/totals.length).toFixed(1)}</strong>
       {line!==null && <> · {quote.side==="under"?"Menos":"Más"} de {line} en {totals.filter(win).length}/{totals.length} · {totals.filter(n=>n===line).length} iguales</>}
@@ -600,11 +603,27 @@ function QuickMatch({game,quote}) {
       <div style={{display:"flex",gap:8}}>{direct.map((r,i)=><small key={i} style={{flex:1,textAlign:"center"}}>{r.score}–{r.against}</small>)}</div>
       <small>Más reciente primero · {game.away}–{game.home} · marcador final con desempate. Referencia de partido completo.</small>
     </>}
-    <h4>Disponibilidad al corte</h4>
-    {pair.map((t,i)=><div key={i}><strong>{i?game.home:game.away}</strong> · {!t.injuries?"Parte no disponible":!t.injuries.length?"Sin bajas registradas en el parte parcial":t.injuries.map((r,j)=>{
+    <h4>Lesiones y bajas al momento de la captura</h4>
+    {pair.map((t,i)=><div key={i}><strong>{i?game.home:game.away}</strong> · {!t.injuries?"Sin reporte disponible. No se puede confirmar si hay bajas.":!t.injuries.length?"Sin bajas registradas en el parte parcial":t.injuries.map((r,j)=>{
       const pos=String(r.position??"").toUpperCase();
       const impact=pos==="G"?"cambiaría la referencia de atajadas del titular":pos==="D"?"podría afectar la defensa y el control de tiros":["C","LW","RW","F"].includes(pos)?"podría reducir la producción ofensiva de su línea":"impacto sin cuantificar por falta de rol verificado";
       return <p key={j}>{r.player} · {[r.status,r.availability_status].filter(Boolean).join(" / ")||"Estado sin confirmar"} · Si falta, {impact}.</p>
     })}</div>)}
   </section>
+}
+
+function RivalRate({game,quote}) {
+  const total=quote.market==="total";
+  const team=game.fixture?.teams?.[total?"away":quote.side];
+  const rows=teamWindow(team,"direct5");
+  if(!rows.length || rows.some(r=>!Number.isFinite(r.score)||!Number.isFinite(r.against)) ||
+    (quote.market!=="ml"&&!Number.isFinite(quote.line))) return <>Vs. rival · sin muestra comparable</>;
+  const margins=rows.map(r=>total
+    ? (r.score+r.against-quote.line)*(quote.side==="under"?-1:1)
+    : r.score-r.against+(quote.market==="spread"?quote.line:0));
+  const hits=margins.filter(x=>x>0).length;
+  const ties=margins.filter(x=>x===0).length;
+  return <>Vs. rival 26–27 · {hits}/{rows.length} ({Math.round(100*hits/rows.length)}%)
+    {ties>0 && " · Iguales a la línea: "+ties}
+    {rows.length<5 && " · Muestra pequeña"}</>;
 }
