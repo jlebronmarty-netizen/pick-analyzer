@@ -270,7 +270,7 @@ export default function Sheet({ date, cutoff, frozen, data }) {
   const state=useJornada(date,cutoff,[...(data?.games??[]).map(g=>g.time),...(data?.prices??[]).map(p=>p.expiresAt)],frozen);
   const visible =
     data?.games.filter((g) => state.visible(g) && (game === "all" || game === g.id)) ?? [];
-  const ranks = (band === "all" ? ["standard", "heavy"] : [band]).map((b) => ({
+  const ranks = [band].map((b) => ({
     band: b,
     entries: rankThresholds(
       visible.filter(g=>eligible(g,state.now)),
@@ -279,6 +279,7 @@ export default function Sheet({ date, cutoff, frozen, data }) {
       b,
       window,
       order,
+      true,
     ),
   }));
   return (
@@ -341,7 +342,7 @@ export default function Sheet({ date, cutoff, frozen, data }) {
             {r.entries.length ? (
               <div className={s.grid}>
                 {r.entries.map(
-                  ({ game: g, quote: q, hits, n, ties, conditions }, i) => (
+                  ({ game: g, quote: q, hits, n, ties, conditions, sharedLead }, i) => (
                     <SheetCard key={g.id + q.side}>
                       <header>
                         <span>
@@ -379,8 +380,8 @@ export default function Sheet({ date, cutoff, frozen, data }) {
                           {ties} empates · {prTime(q.captured)} PR
                         </span>
                       </div>
-                      <Signals tests={conditions}/>
-                      <Analysis label="Comparar equipos, goles y bajas"><QuickMatch game={g} quote={q}/></Analysis>
+                      {sharedLead && <p>Empate entre lados según el orden elegido. Sin ventaja clara.</p>}<Signals tests={conditions}/>
+                      <QuickMatch game={g} quote={q} reference={data.prices.find(p=>p.id===g.id && p.market==="total" && Number.isFinite(p.line) && (p.expiresAt==null || Date.parse(p.expiresAt)>state.now))}/>
                       <Analysis
                         label={
                           "Condiciones favorables · " +
@@ -554,15 +555,16 @@ function Signals({tests}) {
   </section>
 }
 
-function QuickMatch({game,quote}) {
+function QuickMatch({game,quote,reference}) {
   const teams=game.fixture?.teams;
   if(!teams?.away || !teams.home) return <p>Sin comparativa archivada.</p>;
   const pair=[teams.away,teams.home];
   const valid=r=>Number.isFinite(r.score)&&Number.isFinite(r.against);
   const direct=teamWindow(pair[0],"direct5").filter(valid);
   const totals=direct.map(r=>r.score+r.against);
-  const line=quote?.market==="total" && Number.isFinite(quote.line)?quote.line:null;
-  const win=n=>quote?.side==="under"?n<line:n>line;
+  const totalQuote=quote?.market==="total"?quote:reference;
+  const line=totalQuote?.line??null;
+  const win=n=>(quote?.market==="total" && quote.side==="under")?n<line:n>line;
   const max=Math.max(1,line??0,...totals);
   function record(rows){
     if(!rows.length || !rows.every(valid) || rows.some(r=>r.score===r.against)) return "—";
@@ -593,6 +595,8 @@ function QuickMatch({game,quote}) {
     </table>
     <small>¹ Visitante / local. Forma y cruces en victorias–derrotas, incluido desempate. — Sin dato verificable.</small>
     <h4>Goles entre ambos · temporada 2026–27 · {direct.length} de hasta 5 cruces</h4>
+    {!totals.length && <p>Sin cruces verificables en el archivo de esta temporada. No hay promedio disponible.</p>}
+    {line!==null && quote?.market!=="total" && totals.length>0 && <small>Total de referencia del partido · independiente de la selección</small>}
     {totals.length>0 && <>
       <strong>Promedio {(totals.reduce((a,b)=>a+b,0)/totals.length).toFixed(1)}</strong>
       {line!==null && <> · {quote.side==="under"?"Menos":"Más"} de {line} en {totals.filter(win).length}/{totals.length} · {totals.filter(n=>n===line).length} iguales</>}
