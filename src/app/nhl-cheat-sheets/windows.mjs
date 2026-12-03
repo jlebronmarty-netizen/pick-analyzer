@@ -24,6 +24,7 @@ export function rankThresholds(
   band,
   window,
   order = "frequency",
+  uniqueGames = false,
 ) {
   const entries = [];
   for (const quote of prices.filter(
@@ -67,7 +68,7 @@ export function rankThresholds(
       n: sample.size,
     });
   }
-  return entries
+  const sorted = entries
     .sort(
       (a, b) =>
         (order === "conditions"
@@ -78,8 +79,18 @@ export function rankThresholds(
         b.n - a.n ||
         a.game.id.localeCompare(b.game.id) ||
         a.quote.side.localeCompare(b.quote.side),
-    )
-    .slice(0, 10);
+    );
+  if (!uniqueGames) return sorted.slice(0,10);
+  const best = new Map();
+  for (const entry of sorted) {
+    const current = best.get(entry.game.id);
+    if (!current) best.set(entry.game.id, entry);
+    else if (entry.quote.side !== current.quote.side &&
+      entry.hits === current.hits && entry.n === current.n &&
+      (order !== "conditions" || entry.conditions.filter(c=>c.pass).length === current.conditions.filter(c=>c.pass).length))
+      current.sharedLead = true;
+  }
+  return [...best.values()].slice(0,10);
 }
 
 export function conditions(game, quote) {
