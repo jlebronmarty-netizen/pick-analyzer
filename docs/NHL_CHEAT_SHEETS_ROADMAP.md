@@ -1,5 +1,9 @@
 # NHL Cheat Sheets · inventario y roadmap condicionado
 
+## Control operativo del 26 de noviembre de 2026
+
+El roadmap se incorporó a main en el PR #411. Las dos ejecuciones naturales NBA ya están acreditadas. Quedan pendientes la primera inscripción prepartido elegible, su liquidación real y la conciliación contable por estrategia y posición. Presentar la propuesta definitiva tras verificar esos tres puntos. [Acta de validación operativa](NBA_CHEAT_PRODUCTION_ACL_REVIEW.md).
+
 **27 nov 2026 · Publicación.** [NHL descriptivo en producción y comprobaciones](NHL_CHEAT_SHEETS_RELEASE.md) · [Inventario y plan NCAAB](NCAAB_CHEAT_SHEETS_ROADMAP.md).
 
 **27 nov 2026 · NHL.** [Fase descriptiva en revisión, fuentes archivadas y cotejo con V13](NHL_CHEAT_SHEETS_PHASE_1.md). La autorización de Preview permite avanzar mientras continúa el seguimiento prospectivo de NBA.

@@ -1,5 +1,134 @@
 # NBA Cheat Sheets · control de publicación en producción
 
+## Recuperación de la captura · 2 de diciembre de 2026
+
+El ciclo natural de las 12:30 p. m. PR (`ddl6l-1796229025132-786ff75ce412`) terminó OK a las 12:30:36. Vercel registró 54 intentos de captura, cero tarjetas vencidas y cero llamadas del tracker a proveedores. En la ventana de 12:30 a 12:35 p. m. PR, Supabase registró 54 capturas y nueve inscripciones nuevas. El ciclo informó 40 partidos pendientes y cero intentos de liquidación. Se confirma la recuperación para ese corte. El número de selecciones omitidas al mediodía sigue siendo desconocido.
+
+## Falta de captura al mediodía del 2 de diciembre de 2026
+
+A las 11:30 a. m. PR, el ciclo natural `z4j4s-1796225425189-dee82073308f` terminó OK. Supabase registró 54 capturas y siete inscripciones en ese minuto. El ciclo del mediodía, solicitud `5sgkh-1796227225111-93b658fa566e` del despliegue `dpl_8xLCntzwKrHK2brZ5YXgs8hZws4R`, informó `PARTIAL_FAILURE` y `freeze: FAILED` a las 12:02:46 p. m. PR. En la ventana del mediodía hasta el corte de las 12:09 p. m. faltan capturas e inscripciones nuevas. El log no especifica la causa del fallo de captura. El número de posibles selecciones omitidas es desconocido. Ambos ciclos informaron 40 partidos pendientes, cero intentos de liquidación y cero llamadas del tracker a proveedores.
+
+La investigación posterior identificó la lectura que detuvo la captura. A las 12:01:16.714 p. m. PR, la API de Supabase devolvió HTTP 522 en la primera página de `nba_decision_shadow_forecasts_v1` para los 11 partidos del corte de las 12:00:25.173 p. m. El filtro, el orden y las columnas coinciden con `readSheetOriginals` en el código desplegado. Si esa lectura falla, la función interrumpe la captura antes de escribir los snapshots. Vercel conserva el estado `FAILED` sin el detalle de la excepción. En la misma ventana hubo errores 5xx en otras rutas de Supabase. Los registros permiten atribuir la interrupción inmediata al tiempo de espera en la lectura del archivo, pero no identificar la causa interna del problema de conectividad.
+
+Al corte había 11,551 inscripciones, 446 DNP y 11,105 pendientes con prórroga sin verificar. Hubo cero inscripciones tardías y cero duplicados por clave. La conciliación de posiciones y Tops de las seis metodologías coincidió en las 772 agrupaciones. Hubo cero decisiones, pares decididos con Pick y unidades liquidadas, ganadas, perdidas o netas. Accuracy y ROI siguen sin denominador. Queda pendiente verificar la recuperación en un ciclo natural posterior y el primer acierto o fallo contractual.
+
+## 33 DNP de New York–Chicago · 2 de diciembre de 2026
+
+El ciclo natural de las 4:30 a. m. de Puerto Rico (`2m2pm-1796200225169-6f51f35b03d7`) registró 33 DNP de partido completo para el mismo jugador (ID 202, partido 21718229). El box normalizado contiene una fila del jugador, con cero minutos y cero puntos, rebotes, asistencias y triples. El box se archivó a las 12:00:42 a. m. PR con SHA-256 `2b94c80c94106010d50e295be5fb8c510c034440528b2634f6e7963237ddccc3`. Los dos últimos recibos de calendario anteriores a la liquidación coinciden en el marcador final, New York 117–123 Chicago. El más reciente es `fb440897b8274831f2e1e3f720bfcc4e06be4b2f1eabbb44ae23258404dbc095`.
+
+Las 33 inscripciones corresponden a nueve cotizaciones, ocho mercados y cuatro metodologías. Las tarjetas congeladas coinciden en partido, cotización, lado, línea y cuota. Todas estaban vigentes al inscribirse. La última inscripción fue a las 11:00:34 a. m. PR del 1 de diciembre, antes del inicio de las 9:00 p. m. Cada DNP conserva valor estadístico nulo. El siguiente ciclo natural, a las 5:00 a. m. PR (`km2tg-1796202025396-b56e89cd7b68`), terminó con cero intentos de liquidación. Ambos ciclos terminaron OK y reportaron cero llamadas del tracker a proveedores.
+
+Al corte del 2 de diciembre a las 5:03 a. m. PR había 11,264 inscripciones, 446 DNP y 10,818 pendientes. Cero inscripciones tardías o duplicadas por clave. El recálculo desde las posiciones originales 1–10 y los Top 1/3/5/7/10 coincidió en las 736 agrupaciones acumuladas de las seis metodologías. Hubo cero decisiones y cero pares decididos con Pick. Las unidades liquidadas, ganadas, perdidas y netas fueron cero. Accuracy y ROI siguen sin denominador. Queda pendiente el primer acierto o fallo contractual.
+
+## 27 DNP de la jornada del 1 de diciembre de 2026
+
+El ciclo natural de las 11:00 p. m. PR (`jgw4k-1796180425089-d27bed060333`) procesó 27 inscripciones de partido completo del jugador 192 en el partido 21718226. El box normalizado contiene una fila del jugador con cero minutos y cero puntos, rebotes, asistencias y triples. La fuente se archivó a las 10:30:33 p. m. PR con SHA-256 `373bf1a9f8b0542e8c929b1f0650cdff1ab743548b01e334dcc373dc873518e2`. Las 27 liquidaciones tienen valor estadístico nulo. Son 11 cotizaciones, ocho mercados y cuatro metodologías. La última inscripción del grupo se registró a las 12:00:32 p. m. PR, antes del inicio archivado de las 8:00 p. m.
+
+A las 11:08 p. m. PR había 10,325 inscripciones, 413 DNP y 9,912 pendientes. El recálculo desde las posiciones originales coincidió en los 736 grupos acumulados de las seis metodologías. Cero inscripciones tardías o duplicadas por clave de inscripción, cero decisiones, cero pares decididos con Pick y cero unidades liquidadas. Las ganancias, pérdidas y unidades netas carecen de movimientos. Accuracy y ROI siguen sin denominador. Los ciclos de las 10:30 y 11:00 p. m. terminaron OK con cero llamadas del tracker a proveedores. Sigue pendiente el primer acierto o fallo contractual.
+
+## Nueve DNP de Sacramento–Minnesota · 30 de noviembre de 2026
+
+El ciclo natural de las 5:30 a. m. PR (`8hm69-1796031025363-b61321335612`) registró nueve DNP del jugador 268, de Sacramento, en el partido 21718218 del 29 de noviembre. El box normalizado contiene una sola fila del jugador con cero minutos. La fuente se archivó a las 2:00:40 a. m. PR con SHA-256 `3be556e65ca02f8317753b2300b35b5e97f30ce880ec98e866cc828d89c1e862`. El calendario anterior a la liquidación confirma el final Sacramento 98–116 Minnesota (recibo `36fb587c8860fc1f5774d7c9741df13a05755cf18964d97cb21be3819d1547da`).
+
+Las nueve inscripciones conservaron posición, metodología, línea y cuota prepartido vigentes en su captura. Corresponden a seis cotizaciones repartidas entre rebotes (2 inscripciones), puntos + asistencias (2), puntos + rebotes (1), PRA (2) y rebotes + asistencias (2). Los nueve valores liquidados son nulos por falta de participación.
+
+Al corte de las 6:05 a. m. PR había 7,065 inscripciones, 210 DNP y 6,855 pendientes. El recálculo de posiciones y Tops coincidió en las 736 agrupaciones de las seis metodologías. Las unidades liquidadas, ganadas, perdidas y netas sumaron cero, al igual que los pares decididos con Pick. Accuracy y ROI siguen sin denominador. El siguiente ciclo natural, a las 6:00 a. m., terminó OK con cero intentos de liquidación. Sigue pendiente el primer acierto o fallo contractual.
+
+## Primeros DNP de la jornada del 29 de noviembre de 2026
+
+El box archivado a las 8:30:36 p. m. de Puerto Rico para Utah 112–105 Phoenix (21718211) contiene 35 filas y una sola de Svi Mykhailiuk (338), con cero minutos explícitos. Dos recibos de calendario anteriores a la liquidación coinciden en el marcador final. El más reciente fue `3856a34c9f44ed4f50419801af13cc6e95b8645ad1b1b8143d803bbb373199d4`. El ciclo natural de las 9:30 p. m. (`gjz6r-1796002225190-5e4fa2bc22e3`) registró cinco DNP con valor estadístico nulo.
+
+Las cinco inscripciones conservan su tarjeta y posición originales. Se registraron a las 2:30 a. m. con cuota vigente, antes del inicio de las 6:00 p. m. Cuatro corresponden a más de 1.5 triples a −194 (posición 3 en gap/triples y pct/triples, 9 en projection_five/triples y pct/general). Una corresponde a más de 9.5 puntos a −118 (posición 7 en projection_five/puntos). Son dos cotizaciones de partido completo y un solo jugador.
+
+Al corte de las 10:01 p. m. PR, las 5,926 inscripciones acumulaban 201 DNP y 5,725 pendientes. Hubo cero inscripciones tardías o duplicadas dentro de su estrategia. El recálculo coincidió en las 736 agrupaciones de posiciones y Tops de las seis metodologías. Hubo cero pares decididos con Pick y cero unidades liquidadas, ganadas, perdidas o netas. Accuracy y ROI siguen sin denominador. Continúa pendiente la primera decisión contractual con exposición.
+
+## Recuperación del box de LaMelo Ball · 29 de noviembre, 3:08 p. m. PR
+
+El box del partido 21718198 del 27 de noviembre, archivado el 29 a las 2:00:57 p. m. PR, contiene una sola fila de LaMelo Ball (3547239). Registra cero minutos y marcador final de 109 local y 114 visitante. El registro normalizado confirma cero minutos (SHA-256 de la fuente `ebff787bd78a6f7e1b63c06947339e0f2074c7e72fc7dfa363c9594cb4fa1d0a`). La ejecución natural de las 2:30 p. m. PR (`vnqgd-1795977025131-99ed90cf96ad`) registró 11 DNP del jugador, diez de partido completo y uno de primer cuarto. La ausencia durante todo el encuentro acredita también la ausencia en Q1. Las once liquidaciones conservan un valor estadístico nulo.
+
+Al corte había 5,205 inscripciones prepartido, 196 DNP y 5,009 pendientes. Los pendientes eran 1,971 del día 27, 1,923 del 28 y 1,115 del 29. El recálculo a partir de las posiciones originales coincidió en las 736 agrupaciones de posiciones y Tops de las seis metodologías. Hubo cero decisiones, unidades liquidadas, ganadas, perdidas o netas y pares con Pick. Accuracy y ROI siguen sin denominador. El siguiente ciclo de las 3:00 p. m. PR terminó OK con cero intentos de liquidación. Sigue pendiente el primer acierto o fallo con exposición real.
+
+## DNP de Moussa Diabaté · corte del 29 de noviembre a las 12:08 a. m. PR
+
+La ejecución natural del 28 a las 11:30:29 p. m. PR (solicitud `v7wzp-1795923025386-1b614b13c55d`) registró 23 inscripciones sin acción del partido Brooklyn 118–116 Charlotte (21718205). Corresponden a un solo jugador, Moussa Diabaté (38017725), en 11 combinaciones de mercado, lado y línea de partido completo. El box archivado a las 10:00:30 p. m. PR del 28 identifica una sola fila del jugador con cero minutos. Se reprodujeron los 23 DNP sobre las tarjetas prepartido originales con el box y el calendario disponibles antes de la liquidación (recibo `d3e273ea082e3536bf6dea9982ee7f3b65230f03c67a0776abbaa94b08a5f3eb`).
+
+Las 4,090 inscripciones se registraron antes del inicio. Acumulan 138 DNP y 3,952 pendientes. Las 736 agrupaciones por posiciones y Tops de las seis metodologías coincidieron con el recálculo independiente. Hay cero unidades liquidadas, ganadas, perdidas o netas y cero pares con Pick. Accuracy y ROI siguen sin denominador. Continúa pendiente el primer acierto o fallo.
+
+## Primer lote de DNP de la jornada del 28 de noviembre
+
+A las 11:00:27 p. m. PR del 28, la ejecución natural `8cjfz-1795921225071-6bab1de97bd1` registró 99 liquidaciones DNP de partido completo para Orlando 116–91 Washington (21718204). El box individual archivado a las 8:30:32 p. m. PR contiene una sola fila por jugador y cero minutos explícitos para Anthony Davis y Anthony Black. Se reprodujo el resultado DNP de las 99 inscripciones con el verificador y el calendario disponibles antes de la primera liquidación del lote (recibo `d3e273ea082e3536bf6dea9982ee7f3b65230f03c67a0776abbaa94b08a5f3eb`). El valor de liquidación está vacío en las 99 filas.
+
+Al corte de las 11:01 p. m. PR, las 4,090 inscripciones acumulaban 115 DNP y 3,975 pendientes. Todas se registraron antes del inicio. Las seis metodologías coincidieron con el recálculo independiente de las 736 agrupaciones por posición y Tops acumulados. Cero decisiones, unidades liquidadas, ganadas, perdidas o netas y pares con Pick. Accuracy y ROI siguen sin denominador. Continúa pendiente el primer acierto o fallo conciliado.
+
+## Recuperación del box de New Orleans–LA Clippers · 28 de noviembre, 8:10 p. m. PR
+
+El box individual del partido 21718202 se archivó a las 8:00:41 p. m. PR del 28. El verificador de producción aceptó el box de 36 participaciones y el final de New Orleans 105–104 LA Clippers (recibo de calendario `e47f4549c6ab335da5cc6284d6a5cbe60a34ba2d1aa10b808186ab4edb335628`). De las 82 inscripciones del partido, 80 de partido completo ya tienen todos sus componentes estadísticos verificados. Las otras dos corresponden a puntos de Q1 y requieren jugada a jugada. El cotejo utilizó la identidad del jugador y el mercado congelado, sin comparar el valor final con la línea.
+
+De las 1,986 pendientes del día 27, ahora 1,593 tienen evidencia deportiva suficiente (1,574 de partido completo y 19 de Q1). Las 393 restantes se reparten entre 378 sin box y 15 sin jugada a jugada de Q1. Sigue pendiente acreditar la equivalencia contractual regional. A este corte, las únicas 16 liquidaciones del tracker eran DNP. Las 736 agrupaciones acumuladas por metodología, alcance, banda y posición o Top coincidieron con el recálculo independiente. Cero inscripciones tardías, decisiones, unidades liquidadas o pares con Pick. Las ejecuciones naturales de las 7:30 y 8:00 p. m. PR terminaron en estado OK.
+
+## Cobertura de estadísticas finales del 27 de noviembre
+
+El cotejo del 28 a las 4:05 p. m. PR separó la regla contractual del resultado deportivo. Para las 1,986 inscripciones pendientes del 27 se releyeron los dos últimos recibos de calendario disponibles al corte de las 3:35 p. m., los boxes por partido y el PBP por período. Se aplicaron latestArchivedFinal, verifiedArchivedPlayerFinal y reconcilePeriods. La comprobación contó estadísticas disponibles sin comparar sus valores con las líneas.
+
+| Evidencia deportiva | Inscripciones pendientes |
+|---|---:|
+| Estadística de partido completo verificada | 1,494 |
+| Puntos de Q1 y participación en el período conciliados | 19 |
+| Falta el box individual | 460 |
+| Hay box, falta el PBP requerido para Q1 | 13 |
+| Total | 1,986 |
+
+Las 460 sin box corresponden a los partidos 21718198 (204), 21718202 (82) y 21718203 (174). Las 13 con box pero sin PBP corresponden a 21718200 (6) y 21718201 (7). Las 1,513 con estadística suficiente conservan el bloqueo contractual. El proveedor identifica a FanDuel y conserva la cuota, pero falta demostrar la oferta específica de Puerto Rico y las reglas vigentes al corte.
+
+A las 4:05 p. m. había 3,592 capturas y 3,346 inscripciones. Las 16 liquidaciones DNP seguían siendo las únicas. Permanecían 3,330 pendientes, 1,986 del 27 y 1,344 del 28. Todas tenían OT sin verificar. Cero inscripciones tardías y cero originales de Pick emparejados. En 46,474 grupos de rendimiento se comprobaron cero decisiones, unidades liquidadas, ganancias, pérdidas, unidades netas o pares. Accuracy y ROI carecían de denominador. El recibo natural de las 4:00 p. m., xfjww-1795896025107-4134d4e37221, registró estado OK, 52 capturas intentadas, once partidos pendientes y cero liquidaciones intentadas. Continúa pendiente la primera decisión real con exposición.
+
+## Auditoría del 28 de noviembre, corte de las 3:35 p. m. PR
+
+3,540 capturas y 3,300 inscripciones en el corte comunicado. El cruce independiente encontró 2,002 inscripciones del 27 y 1,298 del 28, cero inscripciones tardías y cero aciertos o fallos. El 27 tiene 16 DNP y 1,986 pendientes. Las dos liquidaciones posteriores al primer lote corresponden a Kyrie Irving (228), partido 21718199, una de triples y otra de rebotes. El box final recibido a las 02:00:39 PR registra cero minutos y cero en ambas estadísticas. El primer registro de este segundo lote es de las 02:30:26 PR. Las 16 filas DNP se excluyen del denominador y de las unidades liquidadas.
+
+Las 1,986 pendientes remiten a 1,053 cuotas FanDuel en el archivo de BALLDONTLIE. Todas tienen precio regional sin verificar y OT sin verificar. Corresponden a 1,942 inscripciones FT y 44 Q1. En 460 falta una fila coincidente de box de jugador/partido. La certificación posterior requiere demostrar la oferta regional exacta y sus reglas vigentes con evidencia independiente del desenlace. Conservamos la inscripción y su posición. Continúa el seguimiento de la primera decisión con estadística final.
+
+## Primeras liquidaciones por falta de participación · 28 de noviembre de 2026
+
+Horas de Puerto Rico. El ciclo natural de las 00:30, solicitud Vercel `p49dw-1795840225169-007fc79d9474`, registró 14 liquidaciones por DNP. Corresponden a tres contratos de Dean Wade (jugador 666940) en Philadelphia–Indiana (21718195). El calendario archivado a las 00:30:26 del día 28 confirmó el final 111–87. El box final capturado el 27 a las 23:00:38 contiene una única fila del jugador (49658871), con minutos explícitos «0» y contadores individuales en cero. No consta un motivo clínico o técnico. El PBP archivado contiene 485 jugadas, 115 del primer cuarto, sin mención de Wade. La evidencia de participación procede del box final.
+
+La primera liquidación se registró a las 00:30:27.508452 del día 28. El contrato era menos de 1.5 triples de partido completo a −275, posición original 3 del ranking general por brecha porcentual (`pct`), inscrito el día 27 a las 05:00:32.163422 antes del inicio de las 20:30. Su recibo de cuota es `aa460df96b5a12625288f52a8aaf16d3ba8b9caf78a64f452e67debbeeb23779`. Se verificaron los 14 recibos en la posición de su captura original. Diez inscripciones corresponden a ese contrato de triples, dos a más de 4.5 rebotes de partido completo a −106 y dos a más de 0.5 puntos del primer cuarto a +100. En los 14 casos el valor liquidado es nulo. El DNP abarca la participación en el partido completo, incluido el contrato del primer cuarto.
+
+| Metodología | Inscripciones | DNP | Posiciones originales con DNP |
+|---|---:|---:|---|
+| Frecuencia (`rate`) | 516 | 2 | 3 |
+| Brecha (`gap`) | 521 | 2 | 3 |
+| Brecha porcentual (`pct`) | 478 | 4 | 1, 3 |
+| Condiciones (`conditions`) | 574 | 2 | 3 |
+| Proyección L5 | 172 | 2 | 1, 9 |
+| Proyección L10 | 174 | 2 | 1, 10 |
+
+Al revisar el ciclo de la 01:00, las 2,435 inscripciones incluían 2,421 pendientes. El recálculo desde inscripciones y liquidaciones coincidió con las 736 agrupaciones acumuladas por metodología, alcance, banda y posición individual o Top 1/3/5/7/10. Las 42,833 filas de rendimiento presentaron cero decisiones, cero unidades ganadas, perdidas, netas y liquidadas, y cero pares con Pick. Accuracy y ROI carecen de denominador en cada metodología. Las inscripciones repetidas entre estrategias corresponden a muestras separadas.
+
+Sigue pendiente la primera decisión con estadística individual verificable para comprobar un acierto o fallo, su exposición y el ROI. La comparación monetaria con Pick requiere además un original prepartido equivalente y con cuota. El seguimiento automático sigue abierto.
+
+## Primera inscripción prepartido · 27 de noviembre de 2026
+
+Horas de Puerto Rico. El primer lote se registró a las 02:30:34.558323 con diez posiciones simultáneas del ranking general por frecuencia (`rate`, banda −250 o mejor). La primera tarjeta del lote fue el jugador ID 15 de MIA–NYK, partido 21718193, más de 11.5 rebotes a −132 en FanDuel. El calendario archivado a las 02:30:26 fijaba el inicio para las 20:00 del mismo día. La cuota prepartido se recibió a las 02:00:34 y seguía vigente durante la inscripción. El archivo confirma el identificador, el lado y la línea. La cotización carece de nombre, verificación regional de precio y regla confirmada de prórroga.
+
+- Captura `36357af502691236f6793c86825752695df18a6fd80b0794fd0d5558cf96c995`. Cotización `99175d991ee42938f04b279ea931b0bb7f3293d8494324583308bbef7e054403`. Calendario `ceeff56975b5e5abf3d8c7a96245f96b76835355c069295e1cb7e0c39ab6c794`.
+- Vercel registró `OK` a las 02:30:34 (`q8q67-1795761025231-258200da8476`) y 03:00:31 (`6s2jl-1795762825620-5824dde2f6c0`). Cada ejecución informó 52 intentos de captura, cero vencimientos y cero llamadas del tracker a proveedores.
+- Al corte de las 03:04, Supabase contenía 104 capturas, 725 inscripciones de cuatro partidos y 232 identificadores de cuota distintos. Las 725 coincidieron con la cuota archivada en jugador, partido, mercado, lado, línea y precio, y con la tarjeta en su posición y metodología originales. Todas entraron antes del inicio y dentro de la vigencia de la cuota. Hubo cero contratos repetidos dentro de la misma jornada, metodología, alcance y banda.
+- Inscripciones por metodología: `rate` 158, `gap` 151, `pct` 154, `conditions` 159, `projection_five` 52 y `projection_ten` 51. Los alcances y métodos pueden compartir contratos. La posición pertenece al primer ingreso de cada contrato dentro de su estrategia y puede repetirse durante la jornada.
+- Las 725 inscripciones seguían pendientes. La vista de la cola de liquidación, que exige que haya pasado la hora de inicio, tenía cero filas. En las 29 540 filas de rendimiento, todos los contratos estaban pendientes, con cero decisiones, pares liquidados y unidades ganadas, perdidas, netas o liquidadas. Accuracy y ROI eran nulos en todas las posiciones y Tops. Sigue pendiente la conciliación de la primera liquidación real, así como el recálculo con resultados y la comparación con Pick cuando existan pares equivalentes.
+
+## Control operativo del 26 de noviembre de 2026
+
+| Hora de Puerto Rico | Solicitud de Vercel | Resultado |
+|---|---|---|
+| 25-nov 23:30:32 | fg4dg-1795663825792-b607478655a9 | NBA_SHEET_TICK OK |
+| 26-nov 00:00:26 | pnwcg-1795665625360-b2d90f9181ec | NBA_SHEET_TICK OK |
+
+En ambas ejecuciones naturales del GET de producción hubo cero contratos intentados o vencidos, cero partidos pendientes, cero liquidaciones intentadas y cero llamadas del tracker a proveedores. El segundo recibo procede del despliegue dpl_2PNU6pnFaUWde87WWJcP2RavxYcA. Supabase a las 00:04:12 PR tenía cero capturas, inscripciones, liquidaciones y filas de rendimiento.
+
+El seguimiento permanece abierto. Para cerrarlo, cotejar la primera captura elegible con su inicio, primera posición, metodología y precio; la primera liquidación con la estadística individual verificada; y las vistas de posiciones y Top acumulados con una recomputación de unidades, ROI, accuracy y denominadores por estrategia. Una muestra vacía no permite validar esa contabilidad prospectiva. El [roadmap NHL](NHL_CHEAT_SHEETS_ROADMAP.md) ya está en main; la propuesta definitiva aguarda ese cierre.
+
+
 ## Publicación y activación · 25 de noviembre, después de las 11 p. m. de Puerto Rico
 
 PR #408 fusionado en `5410211f38edb007ce5cf7a5ce4e1738fcc6217c`. Ocho controles pasaron en el candidato `c1b603375ba8a84ebd05ff0f53819f2f23d1983b`. La única migración ejecutada durante la reanudación fue 202611260903_nba_sheet_view_acl.sql, registrada en producción como nba_sheet_view_acl, versión 20261126030845. El catálogo confirmó exclusivamente SELECT sin grant option para service_role en las cuatro vistas, security_invoker=true y ausencia de acceso para PUBLIC, anon y authenticated. La migración también comprueba privilegios por columna. En PostgreSQL aislado se reprodujeron los defaults de producción y una membresía con TRIGGER que la migración rechazó. Pasaron las suites de inscripción, liquidación, reintento, unidades, pares y ACL.
