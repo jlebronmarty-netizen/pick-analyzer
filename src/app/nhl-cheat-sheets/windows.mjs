@@ -1,3 +1,8 @@
+export function meetings(t,n=5){
+  const recent=(t?.direct??[]).slice(0,n);
+  if(!recent.every(Boolean)) return [];
+  return [...recent,...(t?.priorMeetings??[])].slice(0,n);
+}
 export function teamWindow(team, window, opponent) {
   if (window === "direct5" || window === "direct10") {
     const sample = team?.direct?.slice(0, window === "direct5" ? 5 : 10) ?? [];
@@ -37,7 +42,7 @@ export function rankThresholds(
     const sides = market === "total" ? ["home", "away"] : [quote.side];
     let comparable = true;
     for (const side of sides) {
-      const history = teamWindow(
+      const history = uniqueGames && (window==="direct5" || window==="direct10") ? meetings(teams[side],window==="direct5"?5:10) : teamWindow(
         teams[side],
         window,
         teams[side === "away" ? "home" : "away"].abbrev,

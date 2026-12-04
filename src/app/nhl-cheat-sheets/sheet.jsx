@@ -2,7 +2,7 @@
 import {MatchNav} from "@/components/cheat-sheets/matches";
 import {useJornada,JornadaControls,useSheetFilter} from "@/components/cheat-sheets/jornada";
 import {eligible,labels,phase} from "@/lib/cheat-sheets/jornada.mjs";
-import { teamWindow, inBand, rankThresholds } from "./windows.mjs";
+import { meetings, teamWindow, inBand, rankThresholds } from "./windows.mjs";
 import { GoalieComparison, PlayerCard } from "./players";
 import { useState } from "react";
 import {
@@ -410,7 +410,7 @@ export default function Sheet({ date, cutoff, frozen, data }) {
                       </Analysis>
                       <Analysis
                         className={s.analysis}
-                        label="Historial del mercado"
+                        label={window.startsWith("direct") ? "Detalle de la temporada actual · solo actas disponibles" : "Historial del mercado"}
                       >
                         {(market === "total" ? ["away", "home"] : [q.side]).map(
                           (side) => (
@@ -561,11 +561,6 @@ function Signals({tests}) {
   </section>
 }
 
-function meetings(t,n=5){
-  const recent=(t?.direct??[]).slice(0,n);
-  if(!recent.every(Boolean)) return [];
-  return [...recent,...(t?.priorMeetings??[])].slice(0,n);
-}
 function QuickMatch({game,quote,reference}) {
   const [limit,setLimit]=useState(5);
   const teams=game.fixture?.teams;
