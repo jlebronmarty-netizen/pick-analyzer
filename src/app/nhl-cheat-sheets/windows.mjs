@@ -30,10 +30,11 @@ export function rankThresholds(
   window,
   order = "frequency",
   uniqueGames = false,
+  allowUnpriced = false,
 ) {
   const entries = [];
   for (const quote of prices.filter(
-    (p) => p.market === market && inBand(p.price, band),
+    (p) => p.market === market && (inBand(p.price, band) || (allowUnpriced && p.price === null)),
   )) {
     const game = games.find((g) => g.id === quote.id);
     if (!game?.fixture) continue;
@@ -229,14 +230,15 @@ export function alternativeMarkets(game, quote, prices, now) {
   const active = prices.filter(p => same(p) && inBand(p.price,"all") &&
     (!p.expiresAt || Date.parse(p.expiresAt)>now) &&
     (!p.captured || Date.parse(p.captured)<=now));
-  const candidates = [quote,...active].filter(p => p.market==="ml" || Number.isFinite(p.line));
+  const reference = quote.market==="total" ? [{...quote,line:quote.line+(quote.side==="over"?-1:1),price:null}] : [{...quote,market:"ml",line:null,price:null},{...quote,market:"spread",line:1.5,price:null},{...quote,market:"spread",line:-1.5,price:null}];
+  const candidates = [quote,...active,...reference].filter(p => p.market==="ml" || Number.isFinite(p.line));
   const seen = new Set();
   return candidates.filter(p=>{
     const key=[p.market,p.market==="ml"?null:p.line,p.side].join("|");
     if(seen.has(key))return false;
     seen.add(key);return true;
   }).map(p=>({quote:p,windows:["5","10","direct10"].map(w=>{
-    const entry=rankThresholds([game],[p],p.market,"all",w,"frequency",true)[0];
+    const entry=rankThresholds([game],[p],p.market,"all",w,"frequency",true, true)[0];
     return entry ? {hits:entry.hits,n:entry.n,ties:entry.ties} : null;
   })}));
 }
