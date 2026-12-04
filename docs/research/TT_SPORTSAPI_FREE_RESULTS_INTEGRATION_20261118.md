@@ -1,3 +1,5 @@
+[Seguimiento de liquidaciones y aprendizaje TT al 3 dic 2026](TT_LEARNING_20261203.md) · [Revisión de nueve deportes](LEARNING_REVIEW_20261203.md)
+
 # SportsAPI.app FREE TT Elite Series — results-only adapter (2026-11-18)
 
 **Scope:** Pick Analyzer only. Research/SHADOW first, then optionally ACTIVE after real cross-provider evidence. Does not alter original Table Tennis model, premiums, FanDuel, source quotas, existing historical finals, or future prediction creation. No source key exists in Vercel yet.
