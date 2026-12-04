@@ -584,7 +584,7 @@ function QuickMatch({game,quote,reference}) {
   }
   const rows=[
     ["Temporada",t=>t.season?.record],
-    ["En esta sede¹",(t,i)=>i?t.homeRecord:t.awayRecord],
+    ["Visitante / local",(t,i)=>i?t.homeRecord:t.awayRecord],
     ["Últimos 5",t=>record(teamWindow(t,"5"))],
     ["Últimos 10",t=>record(teamWindow(t,"10"))],
     ["Entre ambos",(t,i)=>record(i?direct.map(r=>({score:r.against,against:r.score})):direct)],
@@ -599,13 +599,13 @@ function QuickMatch({game,quote,reference}) {
       <thead><tr><th>Comparativa</th><th>{game.away}</th><th>{game.home}</th></tr></thead>
       <tbody>{rows.map(([label,get])=><tr key={label}><th scope="row" style={{textAlign:"left",fontWeight:400}}>{label}</th>{pair.map((t,i)=><td key={i}>{get(t,i)??"—"}</td>)}</tr>)}</tbody>
     </table>
-    <small>¹ Visitante / local. Forma y cruces en victorias–derrotas, incluido desempate. — Sin dato verificable.</small>
-    <h4>Goles entre ambos · {direct.length} de hasta {limit} cruces</h4><label>Historial descriptivo <select value={limit} onChange={e=>setLimit(Number(e.target.value))}><option value={5}>Últimos 5</option><option value={10}>Últimos 10</option></select></label><p>{pair[0].priorMeetings?"Temporada regular desde 2022–23. Historial ampliado solo para comparar.":"Historial anterior no disponible."}</p>
-    {!totals.length && <p>Sin cruces verificables en el archivo disponible. No hay promedio disponible.</p>}
-    {line!==null && quote?.market!=="total" && totals.length>0 && <small>Total de referencia del partido · independiente de la selección</small>}
+    <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",flexWrap:"wrap",gap:12,marginTop:18}}>
+      <select aria-label="Últimos enfrentamientos directos" value={limit} onChange={e=>setLimit(Number(e.target.value))} style={{minHeight:42,padding:"6px 12px"}}>
+        <option value={5}>L5</option><option value={10}>L10</option>
+      </select>
+      <strong aria-live="polite" title={totals.length+" enfrentamientos disponibles"}>Promedio de goles {totals.length?(totals.reduce((a,b)=>a+b,0)/totals.length).toFixed(1):"—"}</strong>
+    </div>
     {totals.length>0 && <>
-      <strong>Promedio {(totals.reduce((a,b)=>a+b,0)/totals.length).toFixed(1)}</strong>
-      {line!==null && <> · {quote.side==="under"?"Menos":"Más"} de {line} en {totals.filter(win).length}/{totals.length} · {totals.filter(n=>n===line).length} iguales</>}
       <div style={{display:"flex",position:"relative",height:115,gap:8,marginTop:28,alignItems:"end"}}>
         {totals.map((n,i)=><div key={i} style={{flex:1,textAlign:"center",height:(100*n/max)+"%",background:line===null?"#64899b":n===line?"#dab052":win(n)?"#26996b":"#949da7",borderRadius:5}}><b style={{position:"relative",top:-24}}>{n}</b></div>)}
         {line!==null && <div style={{position:"absolute",width:"100%",bottom:(100*line/max)+"%",borderTop:"2px dashed #cb781b"}}/>}
