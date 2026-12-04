@@ -645,14 +645,14 @@ function AlternativeMarkets({game,quote,prices,now}) {
   const rows=alternativeMarkets(game,quote,prices,now);
   if (!rows.length) return null;
   return <Analysis label="Mercados alternativos">
-    <p>Frecuencia histórica descriptiva · no es una probabilidad predictiva.</p>
+    <p>Frecuencia histórica descriptiva · no es una probabilidad predictiva. Sin cuota = referencia estadística, no disponibilidad confirmada.</p>
     {rows.length===1 && <p>Sin otras líneas comparables con cuota vigente en este corte.</p>}
     <div style={{overflowX:"auto"}}><table style={{width:"100%",textAlign:"center"}}>
       <thead><tr><th>Mercado</th><th>L5</th><th>L10</th><th>H2H</th><th>Circa</th></tr></thead>
       <tbody>{rows.map(({quote:q,windows},i)=><tr key={[q.market,q.line,q.side].join("|")}>
         <td>{i===0?"Actual · ":""}{q.market==="ml"?"ML":q.market==="spread"?"Puck line "+displayLine(q):(q.side==="over"?"Over ":"Under ")+displayLine(q)}</td>
         {windows.map((w,j)=><td key={j}>{w?Math.round(100*w.hits/w.n)+"% ("+w.hits+"/"+w.n+")":"—"}</td>)}
-        <td>{q.price>0?"+":""}{q.price}</td>
+        <td>{q.price==null?"Sin cuota":(q.price>0?"+":"")+q.price}</td>
       </tr>)}</tbody>
     </table></div>
   </Analysis>;
