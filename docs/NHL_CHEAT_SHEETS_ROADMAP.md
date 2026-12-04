@@ -1,5 +1,7 @@
 # NHL Cheat Sheets · inventario y roadmap condicionado
 
+**4 dic 2026 · NHL Cheat Sheets · PR #433 (borrador, no publicado).** Signos explícitos de puck line en coincidencias; comparación descriptiva por mercado con L5/L10 y hasta diez H2H, mismo universo de partidos, cuotas Circa archivadas con corte/expiración y referencias sin cuota fuera del ranking. Marcador final incluido OT/SO; no es certificación contractual ni predicción. Sin nuevos proveedores, migraciones, escritores, cron o tracker. Auditoría inicial: 225/225 pruebas NHL en `d895b710`; se añadieron regresiones de timestamps numéricos/ISO, signos, cobertura H2H y marcadores ausentes. Pendiente verificar el commit final, build y vista previa protegida antes de autorización de publicación.
+
 **27 nov 2026 · Publicación.** [NHL descriptivo en producción y comprobaciones](NHL_CHEAT_SHEETS_RELEASE.md) · [Inventario y plan NCAAB](NCAAB_CHEAT_SHEETS_ROADMAP.md).
 
 **27 nov 2026 · NHL.** [Fase descriptiva en revisión, fuentes archivadas y cotejo con V13](NHL_CHEAT_SHEETS_PHASE_1.md). La autorización de Preview permite avanzar mientras continúa el seguimiento prospectivo de NBA.
