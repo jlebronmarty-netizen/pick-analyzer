@@ -220,3 +220,23 @@ export function conditions(game, quote) {
   );
   return tests;
 }
+
+ // Descriptive comparison only: identical windows, no synthetic prices.
+export function alternativeMarkets(game, quote, prices, now) {
+  if (!game?.fixture || !["ml","spread","total"].includes(quote.market)) return [];
+  const same = p => p.id === game.id && p.side === quote.side &&
+    (p.market === quote.market || (quote.market !== "total" && ["ml","spread"].includes(p.market)));
+  const active = prices.filter(p => same(p) && inBand(p.price,"all") &&
+    (!p.expiresAt || Date.parse(p.expiresAt)>now) &&
+    (!p.captured || Date.parse(p.captured)<=now));
+  const candidates = [quote,...active].filter(p => p.market==="ml" || Number.isFinite(p.line));
+  const seen = new Set();
+  return candidates.filter(p=>{
+    const key=[p.market,p.market==="ml"?null:p.line,p.side].join("|");
+    if(seen.has(key))return false;
+    seen.add(key);return true;
+  }).map(p=>({quote:p,windows:["5","10","direct10"].map(w=>{
+    const entry=rankThresholds([game],[p],p.market,"all",w,"frequency",true)[0];
+    return entry ? {hits:entry.hits,n:entry.n,ties:entry.ties} : null;
+  })}));
+}
