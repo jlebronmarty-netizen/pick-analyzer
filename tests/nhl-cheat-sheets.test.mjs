@@ -133,3 +133,12 @@ test("total alternatives retain direction and monotonic frequency",()=>{
  const rows=alternativeMarkets(fixtures[0],base,[{...base,line:4.5},{...base,side:"under"}],Date.parse("2026-12-04T00:00:00Z"));
  assert.deepEqual(rows.map(r=>r.windows[1].hits),[0,10]);
 });
+
+test("unpriced reference has no invented price and remains outside normal ranking",()=>{
+ const base={...quote,market:"spread",side:"home",line:-1.5};
+ const rows=alternativeMarkets(fixtures[0],base,[base],Date.parse("2026-12-04T00:00:00Z"));
+ const ml=rows.find(r=>r.quote.market==="ml");
+ assert.equal(ml.quote.price,null);
+ assert.equal(ml.windows[1].hits,10);
+ assert.equal(rankThresholds(fixtures,[ml.quote],"ml","all","10").length,0);
+});
