@@ -11,6 +11,12 @@ import {
   TrendBars,
 } from "@/components/cheat-sheets/presentation";
 import s from "@/components/cheat-sheets/sheet.module.css";
+function displayLine({market, line}) {
+  return (market === "spread" || market === "periodSpread") && line > 0
+    ? "+" + line
+    : (line ?? "");
+}
+
 const markets = {
   ml: "Moneyline",
   spread: "Puck line",
@@ -359,7 +365,7 @@ export default function Sheet({ date, cutoff, frozen, data }) {
                             under: "Menos de",
                           }[q.side]
                         }{" "}
-                        {q.line ?? ""}
+                        {displayLine(q)}
                       </h2>
                       <div className={s.score}>
                         <b>
@@ -479,7 +485,7 @@ export default function Sheet({ date, cutoff, frozen, data }) {
                               under: "Menos de",
                             }[p.side]
                           }{" "}
-                          {p.line ?? ""} · Circa {p.price > 0 ? "+" : ""}
+                          {displayLine(p)} · Circa {p.price > 0 ? "+" : ""}
                           {p.price} · {prTime(p.captured)} PR
                         </p>
                       ))
