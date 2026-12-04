@@ -556,6 +556,25 @@ export async function readSheet(date,cutoff=new Date().toISOString()) {
       g.stateAt=r.boxscore_captured_at;
     }
   }
+  // Retrospective context only. Never feed imported scores into ranking or settlement.
+  await Promise.all([...games.values()].map(async g=>{
+    const t=g.fixture?.teams;
+    const home=Number(g.homeId), away=Number(g.awayId);
+    if(!t || !Number.isInteger(home) || !Number.isInteger(away)) return;
+    const {data,error}=await db.from("nhl_h2h_finals_v1")
+      .select("game_id,played,home_id,away_id,home_score,away_score,ending")
+      .in("home_id",[home,away]).in("away_id",[home,away])
+      .gte("season",2022).lt("season",2026).lt("played",date)
+      .order("played",{ascending:false}).limit(10);
+    if(error) return;
+    for(const [side,id] of [["home",home],["away",away]]){
+      t[side].priorMeetings=data.map(r=>({
+        id:String(r.game_id),date:r.played,ending:r.ending,
+        score:r.home_id===id?r.home_score:r.away_score,
+        against:r.home_id===id?r.away_score:r.home_score
+      }));
+    }
+  }));
   return {
     games: [...games.values()].sort(
       (a, b) => Date.parse(a.time) - Date.parse(b.time),

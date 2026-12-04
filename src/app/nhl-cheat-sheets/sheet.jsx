@@ -555,12 +555,18 @@ function Signals({tests}) {
   </section>
 }
 
+function meetings(t,n=5){
+  const recent=(t?.direct??[]).slice(0,n);
+  if(!recent.every(Boolean)) return [];
+  return [...recent,...(t?.priorMeetings??[])].slice(0,n);
+}
 function QuickMatch({game,quote,reference}) {
+  const [limit,setLimit]=useState(5);
   const teams=game.fixture?.teams;
   if(!teams?.away || !teams.home) return <p>Sin comparativa archivada.</p>;
   const pair=[teams.away,teams.home];
   const valid=r=>Number.isFinite(r.score)&&Number.isFinite(r.against);
-  const direct=teamWindow(pair[0],"direct5").filter(valid);
+  const direct=meetings(pair[0],limit).filter(valid);
   const totals=direct.map(r=>r.score+r.against);
   const totalQuote=quote?.market==="total"?quote:reference;
   const line=totalQuote?.line??null;
@@ -594,8 +600,8 @@ function QuickMatch({game,quote,reference}) {
       <tbody>{rows.map(([label,get])=><tr key={label}><th scope="row" style={{textAlign:"left",fontWeight:400}}>{label}</th>{pair.map((t,i)=><td key={i}>{get(t,i)??"—"}</td>)}</tr>)}</tbody>
     </table>
     <small>¹ Visitante / local. Forma y cruces en victorias–derrotas, incluido desempate. — Sin dato verificable.</small>
-    <h4>Goles entre ambos · temporada 2026–27 · {direct.length} de hasta 5 cruces</h4>
-    {!totals.length && <p>Sin cruces verificables en el archivo de esta temporada. No hay promedio disponible.</p>}
+    <h4>Goles entre ambos · {direct.length} de hasta {limit} cruces</h4><label>Historial descriptivo <select value={limit} onChange={e=>setLimit(Number(e.target.value))}><option value={5}>Últimos 5</option><option value={10}>Últimos 10</option></select></label><p>{pair[0].priorMeetings?"Temporada regular desde 2022–23. Historial ampliado solo para comparar.":"Historial anterior no disponible."}</p>
+    {!totals.length && <p>Sin cruces verificables en el archivo disponible. No hay promedio disponible.</p>}
     {line!==null && quote?.market!=="total" && totals.length>0 && <small>Total de referencia del partido · independiente de la selección</small>}
     {totals.length>0 && <>
       <strong>Promedio {(totals.reduce((a,b)=>a+b,0)/totals.length).toFixed(1)}</strong>
@@ -606,6 +612,7 @@ function QuickMatch({game,quote,reference}) {
       </div>
       <div style={{display:"flex",gap:8}}>{direct.map((r,i)=><small key={i} style={{flex:1,textAlign:"center"}}>{r.score}–{r.against}</small>)}</div>
       <small>Más reciente primero · {game.away}–{game.home} · marcador final con desempate. Referencia de partido completo.</small>
+      <details><summary>Fechas y marcadores</summary>{direct.map(r=><p key={r.id}>{r.date??"Fecha no disponible"} · {game.away} {r.score}–{r.against} {game.home} {r.ending??""}</p>)}</details>
     </>}
     <h4>Lesiones y bajas al momento de la captura</h4>
     {pair.map((t,i)=><div key={i}><strong>{i?game.home:game.away}</strong> · {!t.injuries?"Sin reporte disponible. No se puede confirmar si hay bajas.":!t.injuries.length?"Sin bajas registradas en el parte parcial":t.injuries.map((r,j)=>{
@@ -619,7 +626,7 @@ function QuickMatch({game,quote,reference}) {
 function RivalRate({game,quote}) {
   const total=quote.market==="total";
   const team=game.fixture?.teams?.[total?"away":quote.side];
-  const rows=teamWindow(team,"direct5");
+  const rows=meetings(team);
   if(!rows.length || rows.some(r=>!Number.isFinite(r.score)||!Number.isFinite(r.against)) ||
     (quote.market!=="ml"&&!Number.isFinite(quote.line))) return <>Vs. rival · sin muestra comparable</>;
   const margins=rows.map(r=>total
@@ -627,7 +634,7 @@ function RivalRate({game,quote}) {
     : r.score-r.against+(quote.market==="spread"?quote.line:0));
   const hits=margins.filter(x=>x>0).length;
   const ties=margins.filter(x=>x===0).length;
-  return <>Vs. rival 26–27 · {hits}/{rows.length} ({Math.round(100*hits/rows.length)}%)
+  return <>Vs. rival · últimos 5 · {hits}/{rows.length} ({Math.round(100*hits/rows.length)}%)
     {ties>0 && " · Iguales a la línea: "+ties}
     {rows.length<5 && " · Muestra pequeña"}</>;
 }
