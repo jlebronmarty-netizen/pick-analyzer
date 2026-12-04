@@ -222,16 +222,22 @@ export function conditions(game, quote) {
   return tests;
 }
 
- // Descriptive comparison only: identical windows, no synthetic prices.
+// Archive stores captured as epoch milliseconds; accept ISO strings too.
+export function quoteVisibleAt(p, now) {
+  const time = v => typeof v === "number" ? v : Date.parse(v);
+  return Number.isFinite(now) && (p.captured == null || time(p.captured) <= now) &&
+    (p.expiresAt == null || time(p.expiresAt) > now);
+}
+
+// Descriptive comparison only: identical windows, no synthetic prices.
 export function alternativeMarkets(game, quote, prices, now) {
   if (!game?.fixture || !["ml","spread","total"].includes(quote.market)) return [];
   const same = p => p.id === game.id && p.side === quote.side &&
     (p.market === quote.market || (quote.market !== "total" && ["ml","spread"].includes(p.market)));
-  const active = prices.filter(p => same(p) && inBand(p.price,"all") &&
-    (!p.expiresAt || Date.parse(p.expiresAt)>now) &&
-    (!p.captured || Date.parse(p.captured)<=now));
+  if (!quoteVisibleAt(quote, now)) return [];
+  const active = prices.filter(p => same(p) && inBand(p.price,"all") && quoteVisibleAt(p,now));
   const reference = quote.market==="total" ? [{...quote,line:quote.line+(quote.side==="over"?-1:1),price:null}] : [{...quote,market:"ml",line:null,price:null},{...quote,market:"spread",line:1.5,price:null},{...quote,market:"spread",line:-1.5,price:null}];
-  const candidates = [quote,...active,...reference].filter(p => p.market==="ml" || Number.isFinite(p.line));
+  const candidates = [quote,...active,...reference].filter(p => p.market==="ml" || (Number.isFinite(p.line) && (p.market!=="total" || p.line>0)));
   const seen = new Set();
   return candidates.filter(p=>{
     const key=[p.market,p.market==="ml"?null:p.line,p.side].join("|");
