@@ -14,6 +14,10 @@ export function teamWindow(team, window, opponent) {
   return series.filter((game) => window !== "h2h" || game.opp === opponent);
 }
 
+export function displayLine({market,line}) {
+  return (market==="spread" || market==="periodSpread") && line>0 ? "+"+line : (line??"");
+}
+
 export function inBand(price, band) {
   if (!Number.isInteger(price) || Math.abs(price) < 100 || price < -650)
     return false;
@@ -30,10 +34,11 @@ export function rankThresholds(
   window,
   order = "frequency",
   uniqueGames = false,
+  allowUnpriced = false,
 ) {
   const entries = [];
   for (const quote of prices.filter(
-    (p) => p.market === market && inBand(p.price, band),
+    (p) => p.market === market && (inBand(p.price, band) || (allowUnpriced && p.price === null)),
   )) {
     const game = games.find((g) => g.id === quote.id);
     if (!game?.fixture) continue;
@@ -49,6 +54,7 @@ export function rankThresholds(
       );
       if (!history.length) comparable = false;
       for (const g of history) {
+        if (!Number.isFinite(g.score) || !Number.isFinite(g.against) || g.id == null) { comparable=false; continue; }
         const margin =
           market === "total"
             ? (g.score + g.against - quote.line) *
@@ -65,7 +71,7 @@ export function rankThresholds(
     if (!comparable || sample.size < 5) continue;
     const margins = [...sample.values()];
     entries.push({
-      conditions: conditions(game, quote),
+      conditions: conditions(game, quote, uniqueGames),
       game,
       quote,
       hits: margins.filter((x) => x > 0).length,
@@ -98,7 +104,7 @@ export function rankThresholds(
   return [...best.values()].slice(0,10);
 }
 
-export function conditions(game, quote) {
+export function conditions(game, quote, expandedH2H=false) {
   const teams = game.fixture.teams;
   const selected = quote.side === "away" ? "away" : "home",
     other = selected === "home" ? "away" : "home";
@@ -121,7 +127,7 @@ export function conditions(game, quote) {
     const sample = new Map();
     let valid = true;
     for (const t of total ? [a, b] : [a]) {
-      let rows = name === "H2H" ? (t.direct ?? []) : teamWindow(t, String(n));
+      let rows = name === "H2H" ? (expandedH2H ? meetings(t,10) : (t.direct ?? [])) : teamWindow(t, String(n));
       if (!rows.every(Boolean)) {
         valid = false;
         break;
@@ -132,9 +138,11 @@ export function conditions(game, quote) {
         );
       if (rows.length < 5) valid = false;
       for (const g of rows) {
+        if (!Number.isFinite(g.score) || !Number.isFinite(g.against) || g.id == null) { valid=false; continue; }
         const margin = total
           ? dir * (g.score + g.against - quote.line)
           : g.score - g.against + (quote.market === "spread" ? quote.line : 0);
+        if (!Number.isFinite(margin) || (sample.has(g.id) && sample.get(g.id)!==margin)) valid=false;
         sample.set(g.id, margin);
       }
     }
@@ -219,4 +227,31 @@ export function conditions(game, quote) {
     total ? 0.5 : 1,
   );
   return tests;
+}
+
+// Archive stores captured as epoch milliseconds; accept ISO strings too.
+export function quoteVisibleAt(p, now) {
+  const time = v => typeof v === "number" ? v : Date.parse(v);
+  return Number.isFinite(now) && (p.captured == null || time(p.captured) <= now) &&
+    (p.expiresAt == null || time(p.expiresAt) > now);
+}
+
+// Descriptive comparison only: identical windows, no synthetic prices.
+export function alternativeMarkets(game, quote, prices, now) {
+  if (!game?.fixture || !["ml","spread","total"].includes(quote.market)) return [];
+  const same = p => p.id === game.id && p.side === quote.side &&
+    (p.market === quote.market || (quote.market !== "total" && ["ml","spread"].includes(p.market)));
+  if (!quoteVisibleAt(quote, now)) return [];
+  const active = prices.filter(p => same(p) && inBand(p.price,"all") && quoteVisibleAt(p,now));
+  const reference = quote.market==="total" ? [{...quote,line:quote.line+(quote.side==="over"?-1:1),price:null}] : [{...quote,market:"ml",line:null,price:null},{...quote,market:"spread",line:1.5,price:null},{...quote,market:"spread",line:-1.5,price:null}];
+  const candidates = [quote,...active,...reference].filter(p => p.market==="ml" || (Number.isFinite(p.line) && (p.market!=="total" || p.line>0)));
+  const seen = new Set();
+  return candidates.filter(p=>{
+    const key=[p.market,p.market==="ml"?null:p.line,p.side].join("|");
+    if(seen.has(key))return false;
+    seen.add(key);return true;
+  }).map(p=>({quote:p,windows:["5","10","direct10"].map(w=>{
+    const entry=rankThresholds([game],[p],p.market,"all",w,"frequency",true, true)[0];
+    return entry ? {hits:entry.hits,n:entry.n,ties:entry.ties} : null;
+  })}));
 }

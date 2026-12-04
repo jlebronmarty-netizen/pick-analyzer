@@ -2,7 +2,7 @@
 import {MatchNav} from "@/components/cheat-sheets/matches";
 import {useJornada,JornadaControls,useSheetFilter} from "@/components/cheat-sheets/jornada";
 import {eligible,labels,phase} from "@/lib/cheat-sheets/jornada.mjs";
-import { meetings, teamWindow, inBand, rankThresholds } from "./windows.mjs";
+import { meetings, teamWindow, inBand, rankThresholds, alternativeMarkets, displayLine, quoteVisibleAt } from "./windows.mjs";
 import { GoalieComparison, PlayerCard } from "./players";
 import { useState } from "react";
 import {
@@ -11,11 +11,7 @@ import {
   TrendBars,
 } from "@/components/cheat-sheets/presentation";
 import s from "@/components/cheat-sheets/sheet.module.css";
-function displayLine({market, line}) {
-  return (market === "spread" || market === "periodSpread") && line > 0
-    ? "+" + line
-    : (line ?? "");
-}
+
 
 const markets = {
   ml: "Moneyline",
@@ -280,7 +276,7 @@ export default function Sheet({ date, cutoff, frozen, data }) {
     band: b,
     entries: rankThresholds(
       visible.filter(g=>eligible(g,state.now)),
-      (data?.prices??[]).filter(p=>p.expiresAt==null || Date.parse(p.expiresAt)>state.now),
+      (data?.prices??[]).filter(p=>quoteVisibleAt(p,state.now)),
       market,
       b,
       window,
@@ -387,6 +383,7 @@ export default function Sheet({ date, cutoff, frozen, data }) {
                         </span>
                       </div>
                       {sharedLead && <p>Empate entre lados según el orden elegido. Sin ventaja clara.</p>}<Signals tests={conditions}/>
+                      <AlternativeMarkets game={g} quote={q} prices={data.prices} now={state.now}/>
                       <QuickMatch game={g} quote={q} reference={data.prices.find(p=>p.id===g.id && p.market==="total" && Number.isFinite(p.line) && (p.expiresAt==null || Date.parse(p.expiresAt)>state.now))}/>
                       <Analysis
                         label={
@@ -638,4 +635,21 @@ function RivalRate({game,quote}) {
   return <>Vs. rival · últimos 5 · {hits}/{rows.length} ({Math.round(100*hits/rows.length)}%)
     {ties>0 && " · Iguales a la línea: "+ties}
     {rows.length<5 && " · Muestra pequeña"}</>;
+}
+
+function AlternativeMarkets({game,quote,prices,now}) {
+  const rows=alternativeMarkets(game,quote,prices,now);
+  if (!rows.length) return null;
+  return <Analysis label="Mercados alternativos">
+    <p>Frecuencia histórica descriptiva · no es una probabilidad predictiva. Sin cuota = referencia estadística, no disponibilidad confirmada dentro del rango mostrado. En totales, L5/L10 combina los partidos únicos de ambos equipos. H2H: hasta 10 cruces; los iguales a la línea no suman aciertos.</p>
+    {rows.length===1 && <p>Sin otras líneas comparables con cuota vigente en este corte.</p>}
+    <div style={{overflowX:"auto"}}><table style={{width:"100%",textAlign:"center"}}>
+      <thead><tr><th>Mercado</th><th>L5</th><th>L10</th><th>H2H L10</th><th>Circa</th></tr></thead>
+      <tbody>{rows.map(({quote:q,windows},i)=><tr key={[q.market,q.line,q.side].join("|")}>
+        <td>{i===0?"Actual · ":""}{q.market==="ml"?"ML":q.market==="spread"?"Puck line "+displayLine(q):(q.side==="over"?"Over ":"Under ")+displayLine(q)}</td>
+        {windows.map((w,j)=><td key={j}>{w?Math.round(100*w.hits/w.n)+"% ("+w.hits+"/"+w.n+")":"—"}</td>)}
+        <td>{q.price==null?"Sin cuota":(q.price>0?"+":"")+q.price}</td>
+      </tr>)}</tbody>
+    </table></div>
+  </Analysis>;
 }
