@@ -2,7 +2,7 @@
 import {MatchNav} from "@/components/cheat-sheets/matches";
 import {useJornada,JornadaControls,useSheetFilter} from "@/components/cheat-sheets/jornada";
 import {eligible,labels,phase} from "@/lib/cheat-sheets/jornada.mjs";
-import { teamWindow, inBand, rankThresholds } from "./windows.mjs";
+import { meetings, teamWindow, inBand, rankThresholds } from "./windows.mjs";
 import { GoalieComparison, PlayerCard } from "./players";
 import { useState } from "react";
 import {
@@ -11,6 +11,12 @@ import {
   TrendBars,
 } from "@/components/cheat-sheets/presentation";
 import s from "@/components/cheat-sheets/sheet.module.css";
+function displayLine({market, line}) {
+  return (market === "spread" || market === "periodSpread") && line > 0
+    ? "+" + line
+    : (line ?? "");
+}
+
 const markets = {
   ml: "Moneyline",
   spread: "Puck line",
@@ -270,7 +276,7 @@ export default function Sheet({ date, cutoff, frozen, data }) {
   const state=useJornada(date,cutoff,[...(data?.games??[]).map(g=>g.time),...(data?.prices??[]).map(p=>p.expiresAt)],frozen);
   const visible =
     data?.games.filter((g) => state.visible(g) && (game === "all" || game === g.id)) ?? [];
-  const ranks = (band === "all" ? ["standard", "heavy"] : [band]).map((b) => ({
+  const ranks = [band].map((b) => ({
     band: b,
     entries: rankThresholds(
       visible.filter(g=>eligible(g,state.now)),
@@ -279,6 +285,7 @@ export default function Sheet({ date, cutoff, frozen, data }) {
       b,
       window,
       order,
+      true,
     ),
   }));
   return (
@@ -341,7 +348,7 @@ export default function Sheet({ date, cutoff, frozen, data }) {
             {r.entries.length ? (
               <div className={s.grid}>
                 {r.entries.map(
-                  ({ game: g, quote: q, hits, n, ties, conditions }, i) => (
+                  ({ game: g, quote: q, hits, n, ties, conditions, sharedLead }, i) => (
                     <SheetCard key={g.id + q.side}>
                       <header>
                         <span>
@@ -358,13 +365,16 @@ export default function Sheet({ date, cutoff, frozen, data }) {
                             under: "Menos de",
                           }[q.side]
                         }{" "}
-                        {q.line ?? ""}
+                        {displayLine(q)}
                       </h2>
                       <div className={s.score}>
                         <b>
                           {hits}/{n}
                         </b>
-                        <span>veces sobre el umbral</span>
+                        <span style={{minWidth:0,whiteSpace:"normal",lineHeight:1.4}}>
+                          {Math.round(100*hits/n)}% de cumplimiento histórico
+                          <br/><RivalRate game={g} quote={q}/>
+                        </span>
                         <i>#{i + 1}</i>
                       </div>
                       <div className={s.footer}>
@@ -376,6 +386,8 @@ export default function Sheet({ date, cutoff, frozen, data }) {
                           {ties} empates · {prTime(q.captured)} PR
                         </span>
                       </div>
+                      {sharedLead && <p>Empate entre lados según el orden elegido. Sin ventaja clara.</p>}<Signals tests={conditions}/>
+                      <QuickMatch game={g} quote={q} reference={data.prices.find(p=>p.id===g.id && p.market==="total" && Number.isFinite(p.line) && (p.expiresAt==null || Date.parse(p.expiresAt)>state.now))}/>
                       <Analysis
                         label={
                           "Condiciones favorables · " +
@@ -398,7 +410,7 @@ export default function Sheet({ date, cutoff, frozen, data }) {
                       </Analysis>
                       <Analysis
                         className={s.analysis}
-                        label="Historial del mercado"
+                        label={window.startsWith("direct") ? "Detalle de la temporada actual · solo actas disponibles" : "Historial del mercado"}
                       >
                         {(market === "total" ? ["away", "home"] : [q.side]).map(
                           (side) => (
@@ -473,14 +485,14 @@ export default function Sheet({ date, cutoff, frozen, data }) {
                               under: "Menos de",
                             }[p.side]
                           }{" "}
-                          {p.line ?? ""} · Circa {p.price > 0 ? "+" : ""}
+                          {displayLine(p)} · Circa {p.price > 0 ? "+" : ""}
                           {p.price} · {prTime(p.captured)} PR
                         </p>
                       ))
                     ) : (
                       <p>Sin cuota comparable en este rango.</p>
                     )}
-                    <Analysis label="Análisis del partido">
+                    <QuickMatch game={g}/><Analysis label="Análisis del partido">
                       {g.fixture && (
                         <GoalieComparison
                           teams={g.fixture.teams}
@@ -531,4 +543,99 @@ export default function Sheet({ date, cutoff, frozen, data }) {
       )}
     </main>
   );
+}
+
+function Signals({tests}) {
+  const known = tests.filter(x => typeof x.pass === "boolean");
+  const yes = known.filter(x => x.pass);
+  const pct = known.length ? Math.round(100 * yes.length / known.length) : null;
+  return <section style={{padding:"1rem",background:"rgba(127,145,135,.12)",borderRadius:12}}>
+    <strong>{pct == null ? "Sin coincidencia evaluable" : pct+"% de coincidencia de condiciones"}</strong>
+    <div style={{display:"flex",gap:4,margin:"10px 0"}} aria-hidden="true">
+      {tests.map(x=><span key={x.name} style={{flex:1,height:8,borderRadius:5,background:x.pass===true?"#24996b":x.pass===false?"#d59c38":"#939ca5"}}/>)}
+    </div>
+    <div>{yes.length} favorables · {known.length-yes.length} no cumplen · {tests.length-known.length} sin datos</div>
+    <small>Igual peso entre condiciones evaluables. No estima la probabilidad de ganar.</small>
+    {yes.length>0 && <p>A favor · {yes.map(x=>x.name).join(", ")}</p>}
+    {known.length>yes.length && <p>Revisar · {known.filter(x=>!x.pass).map(x=>x.name).join(", ")}</p>}
+  </section>
+}
+
+function QuickMatch({game,quote,reference}) {
+  const [limit,setLimit]=useState(5);
+  const teams=game.fixture?.teams;
+  if(!teams?.away || !teams.home) return <p>Sin comparativa archivada.</p>;
+  const pair=[teams.away,teams.home];
+  const valid=r=>Number.isFinite(r.score)&&Number.isFinite(r.against);
+  const direct=meetings(pair[0],limit).filter(valid);
+  const totals=direct.map(r=>r.score+r.against);
+  const totalQuote=quote?.market==="total"?quote:reference;
+  const line=totalQuote?.line??null;
+  const win=n=>(quote?.market==="total" && quote.side==="under")?n<line:n>line;
+  const max=Math.max(1,line??0,...totals);
+  function record(rows){
+    if(!rows.length || !rows.every(valid) || rows.some(r=>r.score===r.against)) return "—";
+    const w=rows.filter(r=>r.score>r.against).length;
+    return w+"–"+(rows.length-w);
+  }
+  function average(t,key){
+    const rows=teamWindow(t,"10");
+    return rows.length && rows.every(r=>Number.isFinite(r[key])) ?
+      (rows.reduce((a,r)=>a+r[key],0)/rows.length).toFixed(2):"—";
+  }
+  const rows=[
+    ["Temporada",t=>t.season?.record],
+    ["Visitante / local",(t,i)=>i?t.homeRecord:t.awayRecord],
+    ["Últimos 5",t=>record(teamWindow(t,"5"))],
+    ["Últimos 10",t=>record(teamWindow(t,"10"))],
+    ["Entre ambos",(t,i)=>record(i?direct.map(r=>({score:r.against,against:r.score})):direct)],
+    ["Anota / juego · L10",t=>average(t,"goals")],
+    ["Permite / juego · L10",t=>average(t,"allowed")],
+    ["Portero",t=>t.goalie?.name],
+    ["Estado",t=>t.goalie?.status],
+    ["Días libres",t=>t.rest?.verified?t.rest.daysOff:null]
+  ];
+  return <section style={{padding:"1rem 0",overflowWrap:"anywhere"}}>
+    <table style={{width:"100%",tableLayout:"fixed",textAlign:"center",lineHeight:1.6}}>
+      <thead><tr><th>Comparativa</th><th>{game.away}</th><th>{game.home}</th></tr></thead>
+      <tbody>{rows.map(([label,get])=><tr key={label}><th scope="row" style={{textAlign:"left",fontWeight:400}}>{label}</th>{pair.map((t,i)=><td key={i}>{get(t,i)??"—"}</td>)}</tr>)}</tbody>
+    </table>
+    <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",flexWrap:"wrap",gap:12,marginTop:18}}>
+      <select aria-label="Últimos enfrentamientos directos" value={limit} onChange={e=>setLimit(Number(e.target.value))} style={{minHeight:42,padding:"6px 12px"}}>
+        <option value={5}>L5</option><option value={10}>L10</option>
+      </select>
+      <strong aria-live="polite" title={totals.length+" enfrentamientos disponibles"}>Promedio de goles {totals.length?(totals.reduce((a,b)=>a+b,0)/totals.length).toFixed(1):"—"}</strong>
+    </div>
+    {totals.length>0 && <>
+      <div style={{display:"flex",position:"relative",height:115,gap:8,marginTop:28,alignItems:"end"}}>
+        {totals.map((n,i)=><div key={i} style={{flex:1,textAlign:"center",height:(100*n/max)+"%",background:line===null?"#64899b":n===line?"#dab052":win(n)?"#26996b":"#949da7",borderRadius:5}}><b style={{position:"relative",top:-24}}>{n}</b></div>)}
+        {line!==null && <div style={{position:"absolute",width:"100%",bottom:(100*line/max)+"%",borderTop:"2px dashed #cb781b"}}/>}
+      </div>
+      <div style={{display:"flex",gap:8}}>{direct.map((r,i)=><small key={i} style={{flex:1,textAlign:"center"}}>{r.score}–{r.against}</small>)}</div>
+      <small>Más reciente primero · {game.away}–{game.home} · marcador final con desempate. Referencia de partido completo.</small>
+      <details><summary>Fechas y marcadores</summary>{direct.map(r=><p key={r.id}>{r.date??"Fecha no disponible"} · {game.away} {r.score}–{r.against} {game.home} {r.ending??""}</p>)}</details>
+    </>}
+    <h4>Lesiones y bajas al momento de la captura</h4>
+    {pair.map((t,i)=><div key={i}><strong>{i?game.home:game.away}</strong> · {!t.injuries?"Sin reporte disponible. No se puede confirmar si hay bajas.":!t.injuries.length?"Sin bajas registradas en el parte parcial":t.injuries.map((r,j)=>{
+      const pos=String(r.position??"").toUpperCase();
+      const impact=pos==="G"?"cambiaría la referencia de atajadas del titular":pos==="D"?"podría afectar la defensa y el control de tiros":["C","LW","RW","F"].includes(pos)?"podría reducir la producción ofensiva de su línea":"impacto sin cuantificar por falta de rol verificado";
+      return <p key={j}>{r.player} · {[r.status,r.availability_status].filter(Boolean).join(" / ")||"Estado sin confirmar"} · Si falta, {impact}.</p>
+    })}</div>)}
+  </section>
+}
+
+function RivalRate({game,quote}) {
+  const total=quote.market==="total";
+  const team=game.fixture?.teams?.[total?"away":quote.side];
+  const rows=meetings(team);
+  if(!rows.length || rows.some(r=>!Number.isFinite(r.score)||!Number.isFinite(r.against)) ||
+    (quote.market!=="ml"&&!Number.isFinite(quote.line))) return <>Vs. rival · sin muestra comparable</>;
+  const margins=rows.map(r=>total
+    ? (r.score+r.against-quote.line)*(quote.side==="under"?-1:1)
+    : r.score-r.against+(quote.market==="spread"?quote.line:0));
+  const hits=margins.filter(x=>x>0).length;
+  const ties=margins.filter(x=>x===0).length;
+  return <>Vs. rival · últimos 5 · {hits}/{rows.length} ({Math.round(100*hits/rows.length)}%)
+    {ties>0 && " · Iguales a la línea: "+ties}
+    {rows.length<5 && " · Muestra pequeña"}</>;
 }
