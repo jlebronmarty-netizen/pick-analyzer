@@ -14,6 +14,10 @@ export function teamWindow(team, window, opponent) {
   return series.filter((game) => window !== "h2h" || game.opp === opponent);
 }
 
+export function displayLine({market,line}) {
+  return (market==="spread" || market==="periodSpread") && line>0 ? "+"+line : (line??"");
+}
+
 export function inBand(price, band) {
   if (!Number.isInteger(price) || Math.abs(price) < 100 || price < -650)
     return false;
@@ -50,6 +54,7 @@ export function rankThresholds(
       );
       if (!history.length) comparable = false;
       for (const g of history) {
+        if (!Number.isFinite(g.score) || !Number.isFinite(g.against) || g.id == null) { comparable=false; continue; }
         const margin =
           market === "total"
             ? (g.score + g.against - quote.line) *
@@ -66,7 +71,7 @@ export function rankThresholds(
     if (!comparable || sample.size < 5) continue;
     const margins = [...sample.values()];
     entries.push({
-      conditions: conditions(game, quote),
+      conditions: conditions(game, quote, uniqueGames),
       game,
       quote,
       hits: margins.filter((x) => x > 0).length,
@@ -99,7 +104,7 @@ export function rankThresholds(
   return [...best.values()].slice(0,10);
 }
 
-export function conditions(game, quote) {
+export function conditions(game, quote, expandedH2H=false) {
   const teams = game.fixture.teams;
   const selected = quote.side === "away" ? "away" : "home",
     other = selected === "home" ? "away" : "home";
@@ -122,7 +127,7 @@ export function conditions(game, quote) {
     const sample = new Map();
     let valid = true;
     for (const t of total ? [a, b] : [a]) {
-      let rows = name === "H2H" ? (t.direct ?? []) : teamWindow(t, String(n));
+      let rows = name === "H2H" ? (expandedH2H ? meetings(t,10) : (t.direct ?? [])) : teamWindow(t, String(n));
       if (!rows.every(Boolean)) {
         valid = false;
         break;
@@ -133,9 +138,11 @@ export function conditions(game, quote) {
         );
       if (rows.length < 5) valid = false;
       for (const g of rows) {
+        if (!Number.isFinite(g.score) || !Number.isFinite(g.against) || g.id == null) { valid=false; continue; }
         const margin = total
           ? dir * (g.score + g.against - quote.line)
           : g.score - g.against + (quote.market === "spread" ? quote.line : 0);
+        if (!Number.isFinite(margin) || (sample.has(g.id) && sample.get(g.id)!==margin)) valid=false;
         sample.set(g.id, margin);
       }
     }
