@@ -117,3 +117,19 @@ test("market criteria keep unsupported factors unknown and pushes outside hits",
   );
   assert.equal(r.conditions.find((c) => c.name === "H2H").pass, null);
 });
+
+import { alternativeMarkets } from "../src/app/nhl-cheat-sheets/windows.mjs";
+test("alternatives use the same sample and exclude expired and opposite-side quotes",()=>{
+ const base={...quote,market:"spread",side:"home",line:-1.5};
+ const ml={...base,market:"ml",line:null};
+ const plus={...base,line:1.5};
+ const rows=alternativeMarkets(fixtures[0],base,[base,ml,plus,{...plus,line:2.5,expiresAt:"2026-12-01T00:00:00Z"},{...plus,side:"away"}],Date.parse("2026-12-04T00:00:00Z"));
+ assert.equal(rows.length,3);
+ assert.deepEqual(rows.map(r=>r.windows[1].hits),[0,10,10]);
+ assert.deepEqual(rows.map(r=>r.windows[1].n),[10,10,10]);
+});
+test("total alternatives retain direction and monotonic frequency",()=>{
+ const base={...quote,line:5.5};
+ const rows=alternativeMarkets(fixtures[0],base,[{...base,line:4.5},{...base,side:"under"}],Date.parse("2026-12-04T00:00:00Z"));
+ assert.deepEqual(rows.map(r=>r.windows[1].hits),[0,10]);
+});
