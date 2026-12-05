@@ -177,3 +177,18 @@ test("missing scores are not silently converted to zero",()=>{
  const g={...fixtures[0],fixture:{teams:{home:bad,away}}};
  assert.equal(rankThresholds([g],[quote],"total","all","10").length,0);
 });
+
+import {rivalEvidence,thresholdEvidence} from "../src/app/nhl-cheat-sheets/windows.mjs";
+test("single Winnipeg-Vegas shootout is visible without changing the five-game ranking gate",()=>{
+ const latest={id:"nhl:2026020369",score:4,against:5,finish:"SO"};
+ const g={...fixtures[0],fixture:{teams:{home:{...home,direct:[latest]},away:{...away,direct:[{...latest,score:5,against:4}]}}}};
+ const q={...quote,market:"spread",side:"home",line:1.5,price:-180};
+ const evidence=rivalEvidence(g,q);
+ assert.deepEqual(evidence.map(r=>r.stats?.hits),[1,1,1]);
+ assert.deepEqual(evidence.map(r=>r.stats?.n),[1,1,1]);
+ assert.equal(rankThresholds([g],[q],"spread","all","direct10","frequency",true).length,0);
+ assert.equal(alternativeMarkets(g,q,[q],Date.parse("2026-12-05T12:00Z"))[0].rival[0].stats.hits,1);
+ const missing={...g,fixture:{teams:{home:{...g.fixture.teams.home,direct:[latest,null]},away:g.fixture.teams.away}}};
+ assert.equal(rivalEvidence(missing,q)[0].stats.incomplete,true);
+ assert.equal(rivalEvidence(missing,q)[1].stats,null);
+});

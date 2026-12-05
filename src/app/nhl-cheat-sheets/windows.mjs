@@ -26,6 +26,49 @@ export function inBand(price, band) {
 
 // Compare the recorded final scoreboard, including the shootout decision.
 // This is a historical threshold frequency, independent of book settlement.
+export function thresholdEvidence(game,quote,window,expanded=false,minimum=1,observed=false) {
+  if(!game?.fixture)return null;
+  const market=quote.market;
+  const teams = game.fixture.teams;
+  const sample = new Map();
+  const sides = market === "total" ? ["home", "away"] : [quote.side];
+  let comparable = true, incomplete=false;
+  for (const side of sides) {
+    const history = window==="current" ? (teams[side]?.direct??[]).slice(0,10) : expanded && (window==="direct5" || window==="direct10") ? meetings(teams[side],window==="direct5"?5:10) : teamWindow(
+      teams[side],
+      window,
+      teams[side === "away" ? "home" : "away"].abbrev,
+    );
+    if (!history.length) comparable = false;
+    for (const g of history) {
+      if (!g || !Number.isFinite(g.score) || !Number.isFinite(g.against) || g.id == null) { if(observed) incomplete=true; else comparable=false; continue; }
+      const margin =
+        market === "total"
+          ? (g.score + g.against - quote.line) *
+            (quote.side === "over" ? 1 : -1)
+          : g.score - g.against + (market === "spread" ? quote.line : 0);
+      if (
+        !Number.isFinite(margin) ||
+        (sample.has(g.id) && sample.get(g.id) !== margin)
+      )
+        comparable = false;
+      sample.set(g.id, margin);
+    }
+  }
+  if (!comparable || sample.size < minimum) return null;
+  const margins = [...sample.values()];
+  return {hits:margins.filter(x=>x>0).length,ties:margins.filter(x=>x===0).length,n:sample.size,...(incomplete?{incomplete:true}:{})};
+
+}
+
+export function rivalEvidence(game,quote) {
+  return [
+    {label:"Temporada actual",stats:thresholdEvidence(game,quote,"current",false,1,true)},
+    {label:"H2H L5",stats:thresholdEvidence(game,quote,"direct5",true,1)},
+    {label:"H2H L10",stats:thresholdEvidence(game,quote,"direct10",true,1)}
+  ];
+}
+
 export function rankThresholds(
   games,
   prices,
@@ -42,41 +85,13 @@ export function rankThresholds(
   )) {
     const game = games.find((g) => g.id === quote.id);
     if (!game?.fixture) continue;
-    const teams = game.fixture.teams;
-    const sample = new Map();
-    const sides = market === "total" ? ["home", "away"] : [quote.side];
-    let comparable = true;
-    for (const side of sides) {
-      const history = uniqueGames && (window==="direct5" || window==="direct10") ? meetings(teams[side],window==="direct5"?5:10) : teamWindow(
-        teams[side],
-        window,
-        teams[side === "away" ? "home" : "away"].abbrev,
-      );
-      if (!history.length) comparable = false;
-      for (const g of history) {
-        if (!Number.isFinite(g.score) || !Number.isFinite(g.against) || g.id == null) { comparable=false; continue; }
-        const margin =
-          market === "total"
-            ? (g.score + g.against - quote.line) *
-              (quote.side === "over" ? 1 : -1)
-            : g.score - g.against + (market === "spread" ? quote.line : 0);
-        if (
-          !Number.isFinite(margin) ||
-          (sample.has(g.id) && sample.get(g.id) !== margin)
-        )
-          comparable = false;
-        sample.set(g.id, margin);
-      }
-    }
-    if (!comparable || sample.size < 5) continue;
-    const margins = [...sample.values()];
+    const evidence=thresholdEvidence(game,quote,window,uniqueGames,5);
+    if(!evidence)continue;
     entries.push({
       conditions: conditions(game, quote, uniqueGames),
       game,
       quote,
-      hits: margins.filter((x) => x > 0).length,
-      ties: margins.filter((x) => x === 0).length,
-      n: sample.size,
+      ...evidence,
     });
   }
   const sorted = entries
@@ -251,7 +266,6 @@ export function alternativeMarkets(game, quote, prices, now) {
     if(seen.has(key))return false;
     seen.add(key);return true;
   }).map(p=>({quote:p,windows:["5","10","direct10"].map(w=>{
-    const entry=rankThresholds([game],[p],p.market,"all",w,"frequency",true, true)[0];
-    return entry ? {hits:entry.hits,n:entry.n,ties:entry.ties} : null;
-  })}));
+    return thresholdEvidence(game,p,w,true,w.startsWith("direct")?1:5);
+  }),rival:rivalEvidence(game,p)}));
 }
