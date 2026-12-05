@@ -1,5 +1,7 @@
 # NCAAB Cheat Sheets · inventario y plan de desarrollo
 
+**4 dic 2026 · NCAAB Cheat Sheets · PR #434 (borrador).** Paridad descriptiva con NBA/NHL: signo explícito de spread, una tarjeta por partido en el Top 10 de cada rango (general o mercado seleccionado), resumen de equipos con récord publicado/observado, sede, puntos, descanso y eficiencia, gráfico H2H de la temporada actual con L5/L10 y antecedentes anteriores separados; comparación de alternativas del mismo evento, lado, período y casa cuando hay cuota archivada vigente, o referencia histórica sin cuota. Referencias nuevas: spread cinco puntos más permisivo, ML, spread ±5.5 desde ML y total cinco puntos más permisivo. No se utilizan para rankings ni picks. H2H previo permanece parcial, sin alimentar frecuencia ni condiciones. Sin cambios de cron, tracker, Supabase o proveedores. Pendiente CI, Preview y verificación funcional; no autorizado para producción.
+
 ## Fuentes que ya comparten Pick y V13
 
 El contrato NCAAB_MANUAL_DATA_V1 de /api/ncaab/manual-data combina ncaab_daily_source_v1 (scoreboards archivados), ncaab_game_context_v2 (resúmenes de equipo) y ncaab_daily_predictions_v1 (emisiones originales). En V13, src/ncaab-panel-service.mjs valida, lee y conserva la respuesta. src/ncaab-ui.js presenta los datos. Reutilizar en Pick los lectores y las validaciones de identidad. La copia privada conserva procedencia y hora de lectura, pero por sí sola no acredita disponibilidad prepartido. Ver [contrato existente](ncaab-manual-data-v1.md).

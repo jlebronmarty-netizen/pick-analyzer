@@ -237,9 +237,9 @@ const divisions = {
   UNKNOWN: "División sin verificar",CONFLICT:"División contradictoria",
 };
 function CardMatchup({matchup}) {
+  const [n,setN]=useState(5);
   if(!matchup)return null;
   const {home,away,neutralSite,currentH2H,priorH2H}=matchup;
-  const [n,setN]=useState(5);
   const recent=currentH2H.slice(0,n);
   const old=priorH2H.flatMap(g=>g.games);
   const bars=recent.toReversed().map(g=>({id:g.id,value:g.homePoints+g.awayPoints,hit:null,title:g.date+" · "+g.awayPoints+"–"+g.homePoints,label:g.date+" · "+(g.homePoints+g.awayPoints)+" puntos"}));

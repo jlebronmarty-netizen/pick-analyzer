@@ -62,7 +62,7 @@ export function displayLine(market, line) {
 }
 
 function validScores(rows) {
-  return rows.every(g=>g.eventId != null && [g.pointsFor,g.pointsAgainst].every(v=>Number.isInteger(v)&&v>=0));
+  return rows.every(g=>g?.eventId != null && [g.pointsFor,g.pointsAgainst].every(v=>Number.isInteger(v)&&v>=0));
 }
 function uniqueTotals(rows) {
   const games=new Map();
