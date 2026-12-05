@@ -246,10 +246,14 @@ function CardMatchup({matchup}) {
   const rec=a=>a?.games?a.wins+"–"+a.losses+" (n="+a.games+")":"—";
   const rows=[
     ["Conferencia",t=>t.conference??"—"],
+    ["Ranking ESPN publicado",t=>t.rank??"—"],
     ["Récord publicado",t=>t.reported??"—"],
     ["Récord archivado",t=>rec(t.observed)],
     ["Local / visita / neutral",t=>[t.home,t.away,t.neutral].map(rec).join(" / ")],
     ["PF / PC",t=>fmt(t.pointsFor)+" / "+fmt(t.pointsAgainst)],
+    ...Object.entries({fieldGoalPct:"TC%",threePointPct:"3P%",freeThrowPct:"TL%",rebounds:"Rebotes",assists:"Asistencias",turnovers:"Pérdidas"}).map(([k,label])=>[label,t=>{
+      const m=t.stats?.[k];return m?.value!=null?fmt(m.value*(k.endsWith("Pct")?100:1))+" (n="+m.games+")":"—";
+    }]),
     ["Descanso",t=>t.rest?.verified?t.rest.daysOff+" días":"Sin verificar"],
     ["Ritmo / 40 min",t=>fmt(t.efficiency.pace)+" (n="+t.efficiency.n+")"],
     ["Ofensiva / defensiva por 100 posesiones",t=>fmt(t.efficiency.offense)+" / "+fmt(t.efficiency.defense)]
@@ -257,7 +261,20 @@ function CardMatchup({matchup}) {
   return <details className={s.analysis}>
     <summary>Resumen del partido · {neutralSite===true?"sede neutral":neutralSite===false?"localía registrada":"sede sin verificar"}</summary>
     <div style={{overflowX:"auto"}}><table><thead><tr><th>Dato</th><th>{away.name}</th><th>{home.name}</th></tr></thead><tbody>{rows.map(([label,read])=><tr key={label}><th>{label}</th><td>{read(away)}</td><td>{read(home)}</td></tr>)}</tbody></table></div>
-    <FilterGroup label="Enfrentamientos directos" options={{5:"L5",10:"L10"}} value={String(n)} onChange={v=>setN(Number(v))}/>
+    <FilterGroup label="Ventana de análisis" options={{5:"L5",10:"L10"}} value={String(n)} onChange={v=>setN(Number(v))}/>
+    <h3>Calidad observada de los rivales · L{n}</h3>
+    {[away,home].map(t=>{
+      const quality=t.quality?.["L"+n];
+      if(!quality)return <p key={t.name}>{t.name} · Sin secuencia verificada para L{n}.</p>;
+      const split=quality.split;
+      return <div key={t.name}>
+        <p><strong>{t.name}</strong> · Récord de los rivales al corte: {quality.average==null?"Sin muestra suficiente":fmt(100*quality.average)+"% de victorias"} ({quality.covered}/{quality.opponents} rivales evaluables)</p>
+        <p>DI vs DI {split.DI.wins}/{split.DI.n} · Participa otra división {split.OTHER.wins}/{split.OTHER.n} · División no verificada {split.UNKNOWN.n+split.CONFLICT.n}/{quality.window}</p>
+        <details><summary>Ver rivales evaluados</summary>{quality.samples.length?quality.samples.map((x,i)=><p key={i}>{x.name} · {x.wins}/{x.n} ({fmt(100*x.rate)}%)</p>):<p>Sin rivales con cinco finales válidos.</p>}</details>
+      </div>;
+    })}
+    <small>Indicador descriptivo del archivo actual, no SOS oficial. Promedio de porcentajes de rivales distintos con cinco finales observados como mínimo, excluyendo sus partidos contra el equipo evaluado. Se requieren tres rivales evaluables; la cobertura puede ser parcial. No modifica el ranking.</small>
+    <h3>Enfrentamientos directos · L{n}</h3>
     <p>{recent.length} cruces archivados esta temporada{recent.length?" · Promedio total "+fmt(recent.reduce((sum,g)=>sum+g.homePoints+g.awayPoints,0)/recent.length):""}</p>
     {bars.length>0&&<TrendBars bars={bars} scale={Math.max(1,...bars.map(b=>b.value))}/>}
     {recent.map(g=><p key={g.id}>{g.date} · {away.name} {g.awayPoints}–{g.homePoints} {home.name}</p>)}

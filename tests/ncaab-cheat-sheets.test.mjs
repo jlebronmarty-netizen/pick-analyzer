@@ -181,3 +181,23 @@ test("NCAAB total alternatives deduplicate and missing scores fail closed",()=>{
  r.teams[0].recentGames=[{...games[0],pointsFor:null},...games.slice(1)];
  assert.equal(marketForm(...r.teams,[],"TOTAL",q.first).L5,null);
 });
+
+import {opponentQuality} from "../src/app/ncaab-cheat-sheets/evidence.mjs";
+test("opponent quality excludes focal games, future captures, duplicates and unverified divisions",()=>{
+ const cut="2026-12-04T17:00:00Z";
+ const recent=Array.from({length:5},(_,i)=>({eventId:"focus"+i,opponentId:"r"+(i%3),opponentName:"R"+(i%3),scheduledAt:"2026-11-26T00:00:00Z",capturedAt:"2026-11-26T03:00:00Z",pointsFor:80,pointsAgainst:70}));
+ const focal={id:"f",last10:{sequenceVerified:true},recentGames:recent};
+ const hist=new Map();
+ for(let i=0;i<3;i++){
+   const rows=Array.from({length:5},(_,j)=>({eventId:i+"-"+j,opponentId:"x"+j,scheduledAt:"2026-11-20T00:00:00Z",capturedAt:"2026-11-20T03:00:00Z",pointsFor:j<3?80:70,pointsAgainst:j<3?70:80}));
+   hist.set("r"+i,[...rows,rows[0],{...rows[0],eventId:"future"+i,capturedAt:"2026-12-05T00:00:00Z"},{...rows[0],eventId:"focal"+i,opponentId:"f"}]);
+ }
+ const division=new Map([["focus0","DI"],["focus1","OTHER"]]);
+ const q=opponentQuality(focal,hist,division,new Map(),cut,5);
+ assert.equal(q.opponents,3);assert.equal(q.covered,3);assert.equal(q.average,0.6);
+ assert.deepEqual(q.split.DI,{wins:1,n:1});assert.equal(q.split.UNKNOWN.n,3);
+ assert.ok(q.samples.every(x=>x.n===5));
+ const missing=opponentQuality(focal,hist,division,new Map([["r2",["identity_conflict"]]]),cut,5);
+ assert.equal(missing.covered,2);assert.equal(missing.average,null);
+ assert.equal(opponentQuality(focal,hist,division,new Map(),cut,10),null);
+});

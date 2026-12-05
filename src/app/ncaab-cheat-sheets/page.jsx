@@ -68,7 +68,7 @@ async function buildBoard(date, cut) {
           teams,
          l10Audit:counts, causes, divisionEvidence:Object.fromEntries(data.divisionEvidenceCounts) }, initial, profile };
 }
-const cachedBoard = unstable_cache(buildBoard, ["ncaab-sheet-compact-v7-card-parity"], {revalidate:180});
+const cachedBoard = unstable_cache(buildBoard, ["ncaab-sheet-compact-v8-opponent-quality"], {revalidate:180});
 
 const cachedMatches=unstable_cache(async(date,cut,mode)=>{
  const data=await archive(date,cut);

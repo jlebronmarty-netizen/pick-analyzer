@@ -136,6 +136,41 @@ export function uniqueRankedGames(rows,market,limit=10) {
   }
   return result;
 }
+// Descriptive opponent-quality proxy, not an official SOS or predictive signal.
+// All opponent results are restricted to the card cutoff, excluding games vs the focal team.
+// Count each distinct opponent equally. Show denominator and reject conflicted identities.
+export function opponentQuality(team,histories,divisions,audit,readAt,window=5) {
+  const cut=Date.parse(readAt);
+  const recent=team.last10.sequenceVerified?team.recentGames.slice(0,window):[];
+  if(!Number.isFinite(cut)||recent.length!==window||!validScores(recent)||
+    recent.some(g=>!(Date.parse(g.scheduledAt)<cut&&Date.parse(g.capturedAt)<=cut)||!g.opponentId||g.opponentId===team.id))return null;
+  const split={DI:{wins:0,n:0},OTHER:{wins:0,n:0},UNKNOWN:{wins:0,n:0},CONFLICT:{wins:0,n:0}};
+  for(const g of recent){
+    const group=split[divisions.get(g.eventId)]??split.UNKNOWN;
+    group.n++;group.wins+=Number(g.pointsFor>g.pointsAgainst);
+  }
+  const opponents=new Map();
+  for(const g of recent)opponents.set(g.opponentId,g.opponentName);
+  const samples=[];
+  for(const [id,name] of opponents){
+    const flags=audit.get(id)??[];
+    if(flags.some(v=>["identity_conflict","result_or_version_conflict","invalid_observation"].includes(v)))continue;
+    const raw=(histories.get(id)??[]).filter(g=>g.opponentId!==team.id&&g.opponentId!==id&&Date.parse(g.scheduledAt)<cut&&Date.parse(g.capturedAt)<=cut);
+    if(!validScores(raw)||raw.some(g=>g.pointsFor===g.pointsAgainst))continue;
+    const unique=new Map();let conflict=false;
+    for(const g of raw){
+      const old=unique.get(g.eventId);
+      if(old&&(old.pointsFor!==g.pointsFor||old.pointsAgainst!==g.pointsAgainst||old.opponentId!==g.opponentId))conflict=true;
+      unique.set(g.eventId,g);
+    }
+    const rows=[...unique.values()];
+    if(conflict||rows.length<5)continue;
+    const wins=rows.filter(g=>g.pointsFor>g.pointsAgainst).length;
+    samples.push({name,wins,n:rows.length,rate:wins/rows.length});
+  }
+  return {window,split,opponents:opponents.size,covered:samples.length,
+    average:samples.length>=3?samples.reduce((n,r)=>n+r.rate,0)/samples.length:null,samples};
+}
 export function efficiency(games, samples) {
   const rows = games.map((g) => samples?.[g.eventId]).filter(Boolean);
   const sum = (key) => rows.reduce((n, r) => n + r[key], 0);
