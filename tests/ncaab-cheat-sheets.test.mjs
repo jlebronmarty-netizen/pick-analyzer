@@ -151,3 +151,33 @@ test("the selected odds band refills its top ten after tip and quote expiry", ()
     assert.deepEqual(rankAt(boundary), report.fixtures.slice(2).map(f => f.eventId));
   }
 });
+
+import {displayLine,marketForm,alternativeMarkets,uniqueRankedGames} from "../src/app/ncaab-cheat-sheets/evidence.mjs";
+test("NCAAB spread signs and unique top ten retain all coincidence candidates",()=>{
+ assert.equal(displayLine("SPREAD",5.5),"+5.5");
+ assert.equal(displayLine("SPREAD",-5.5),-5.5);
+ assert.equal(displayLine("TOTAL",140.5),140.5);
+ assert.equal(displayLine("MONEYLINE",null),"");
+ const r=setup();
+ const rows=candidates(r,{}, {...opts,band:"both"}, {},Infinity);
+ assert.equal(rows.length,2);
+ assert.equal(uniqueRankedGames(rows,"ALL").length,1);
+});
+test("NCAAB alternatives share verified samples, preserve quotes and do not invent odds",()=>{
+ const r=setup(),f=r.fixtures[0],q=f.markets.quotes[0];
+ f.markets.quotes.push({...quote,market:"MONEYLINE",first:{side:"HOME",line:null,americanOdds:-180},second:{side:"AWAY",line:null,americanOdds:150}});
+ const rows=alternativeMarkets(f,...r.teams,[],q,q.first,r.readAt);
+ assert.deepEqual(rows.map(x=>[x.market,x.line,x.americanOdds,x.form.L5.wins,x.form.L5.n]),[["SPREAD",-6,-250,0,5],["MONEYLINE",null,-180,5,5],["SPREAD",-1,null,5,5]]);
+ f.markets.quotes[1].expiresAt=r.readAt;
+ assert.equal(alternativeMarkets(f,...r.teams,[],q,q.first,r.readAt).find(x=>x.market==="MONEYLINE").americanOdds,null);
+ assert.equal(alternativeMarkets(f,...r.teams,[],q,q.first,r.readAt,Date.parse(f.scheduledAt)).length,0);
+});
+test("NCAAB total alternatives deduplicate and missing scores fail closed",()=>{
+ const r=setup(),f=r.fixtures[0];
+ const q={...quote,market:"TOTAL",first:{side:"OVER",line:150,americanOdds:-110},second:{side:"UNDER",line:150,americanOdds:-110}};
+ f.markets.quotes=[q];
+ const rows=alternativeMarkets(f,...r.teams,[],q,q.first,r.readAt);
+ assert.deepEqual(rows.map(x=>[x.line,x.form.L5.wins,x.form.L5.n]),[[150,0,5],[145,5,5]]);
+ r.teams[0].recentGames=[{...games[0],pointsFor:null},...games.slice(1)];
+ assert.equal(marketForm(...r.teams,[],"TOTAL",q.first).L5,null);
+});

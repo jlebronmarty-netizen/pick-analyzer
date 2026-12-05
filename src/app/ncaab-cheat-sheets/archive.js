@@ -2,7 +2,7 @@ import "server-only";
 import {priorSeasons} from "../../../research/ncaab-sheet-history/read.mjs";
 import { supabaseAdmin } from "@/lib/supabase-admin";
 import { loadNcaabManualData } from "@/services/ncaab-manual-data.service";
-import { candidates,compactRank } from "./evidence.mjs";
+import { candidates,compactRank,uniqueRankedGames,alternativeMarkets,efficiency } from "./evidence.mjs";
 
 export {allowed} from "./access.mjs";
 const cache = new Map();
@@ -80,12 +80,28 @@ export function ranking(data, filters) {
       (!filters.team || [f.homeId, f.awayId].includes(filters.team)) &&
       (!filters.division || data.divisions.get(f.eventId) === filters.division),
   );
-  return candidates(
+  const ranked=uniqueRankedGames(candidates(
     { ...data.report, fixtures },
     data.pairs,
     filters,
     data.possessions,
-  ).map(compactRank);
+    Infinity,
+  ),filters.market);
+  const teams=new Map(data.report.teams.map(t=>[t.id,t]));
+  const brief=t=>{
+    const record=a=>a?{wins:a.wins,losses:a.losses,games:a.games}:null;
+    return {name:t.name,conference:t.conference,reported:t.reportedRecord?.overall??null,
+      observed:record(t.archive),home:record(t.archive.home),away:record(t.archive.away),neutral:record(t.archive.neutral),
+      pointsFor:t.archive.pointsFor,pointsAgainst:t.archive.pointsAgainst,rest:t.rest,
+      efficiency:efficiency(t.last10.sequenceVerified?t.recentGames.slice(0,10):[],data.possessions[t.id])};
+  };
+  return ranked.map(row=>{
+    const {f,q,side}=row,home=teams.get(f.homeId),away=teams.get(f.awayId),pair=data.pairs[f.eventId]??[];
+    return {...compactRank(row),alternatives:alternativeMarkets(f,home,away,pair,q,side,data.report.readAt,filters.activeAt),
+      matchup:{home:brief(home),away:brief(away),neutralSite:f.neutralSite,
+        currentH2H:pair.slice(0,10).map(g=>({id:g.eventId,date:g.date,homePoints:g.pointsFor,awayPoints:g.pointsAgainst})),
+        priorH2H:priorSeasons(f,data.report.seasonEndingYear,data.report.readAt)}};
+  });
 }
 export function detail(data, id) {
   const f = data.report.fixtures.find((f) => f.eventId === id);

@@ -68,13 +68,13 @@ async function buildBoard(date, cut) {
           teams,
          l10Audit:counts, causes, divisionEvidence:Object.fromEntries(data.divisionEvidenceCounts) }, initial, profile };
 }
-const cachedBoard = unstable_cache(buildBoard, ["ncaab-sheet-compact-v6-card-form"], {revalidate:180});
+const cachedBoard = unstable_cache(buildBoard, ["ncaab-sheet-compact-v7-card-parity"], {revalidate:180});
 
 const cachedMatches=unstable_cache(async(date,cut,mode)=>{
  const data=await archive(date,cut);
  const rows=await collegeMatches(data,mode);
  return {rows,games:data.report.fixtures.map(({eventId,scheduledAt,state,homeName,awayName})=>({eventId,scheduledAt,state,homeName,awayName}))};
-},['ncaab-coincidencias-v1'],{revalidate:180});
+},['ncaab-coincidencias-v2-signs'],{revalidate:180});
 export default async function Page({ searchParams }) {
   const start=performance.now();
   const h = await headers();
