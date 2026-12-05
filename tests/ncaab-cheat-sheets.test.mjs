@@ -151,3 +151,53 @@ test("the selected odds band refills its top ten after tip and quote expiry", ()
     assert.deepEqual(rankAt(boundary), report.fixtures.slice(2).map(f => f.eventId));
   }
 });
+
+import {displayLine,marketForm,alternativeMarkets,uniqueRankedGames} from "../src/app/ncaab-cheat-sheets/evidence.mjs";
+test("NCAAB spread signs and unique top ten retain all coincidence candidates",()=>{
+ assert.equal(displayLine("SPREAD",5.5),"+5.5");
+ assert.equal(displayLine("SPREAD",-5.5),-5.5);
+ assert.equal(displayLine("TOTAL",140.5),140.5);
+ assert.equal(displayLine("MONEYLINE",null),"");
+ const r=setup();
+ const rows=candidates(r,{}, {...opts,band:"both"}, {},Infinity);
+ assert.equal(rows.length,2);
+ assert.equal(uniqueRankedGames(rows,"ALL").length,1);
+});
+test("NCAAB alternatives share verified samples, preserve quotes and do not invent odds",()=>{
+ const r=setup(),f=r.fixtures[0],q=f.markets.quotes[0];
+ f.markets.quotes.push({...quote,market:"MONEYLINE",first:{side:"HOME",line:null,americanOdds:-180},second:{side:"AWAY",line:null,americanOdds:150}});
+ const rows=alternativeMarkets(f,...r.teams,[],q,q.first,r.readAt);
+ assert.deepEqual(rows.map(x=>[x.market,x.line,x.americanOdds,x.form.L5.wins,x.form.L5.n]),[["SPREAD",-6,-250,0,5],["MONEYLINE",null,-180,5,5],["SPREAD",-1,null,5,5]]);
+ f.markets.quotes[1].expiresAt=r.readAt;
+ assert.equal(alternativeMarkets(f,...r.teams,[],q,q.first,r.readAt).find(x=>x.market==="MONEYLINE").americanOdds,null);
+ assert.equal(alternativeMarkets(f,...r.teams,[],q,q.first,r.readAt,Date.parse(f.scheduledAt)).length,0);
+});
+test("NCAAB total alternatives deduplicate and missing scores fail closed",()=>{
+ const r=setup(),f=r.fixtures[0];
+ const q={...quote,market:"TOTAL",first:{side:"OVER",line:150,americanOdds:-110},second:{side:"UNDER",line:150,americanOdds:-110}};
+ f.markets.quotes=[q];
+ const rows=alternativeMarkets(f,...r.teams,[],q,q.first,r.readAt);
+ assert.deepEqual(rows.map(x=>[x.line,x.form.L5.wins,x.form.L5.n]),[[150,0,5],[145,5,5]]);
+ r.teams[0].recentGames=[{...games[0],pointsFor:null},...games.slice(1)];
+ assert.equal(marketForm(...r.teams,[],"TOTAL",q.first).L5,null);
+});
+
+import {opponentQuality} from "../src/app/ncaab-cheat-sheets/evidence.mjs";
+test("opponent quality excludes focal games, future captures, duplicates and unverified divisions",()=>{
+ const cut="2026-12-04T17:00:00Z";
+ const recent=Array.from({length:5},(_,i)=>({eventId:"focus"+i,opponentId:"r"+(i%3),opponentName:"R"+(i%3),scheduledAt:"2026-11-26T00:00:00Z",capturedAt:"2026-11-26T03:00:00Z",pointsFor:80,pointsAgainst:70}));
+ const focal={id:"f",last10:{sequenceVerified:true},recentGames:recent};
+ const hist=new Map();
+ for(let i=0;i<3;i++){
+   const rows=Array.from({length:5},(_,j)=>({eventId:i+"-"+j,opponentId:"x"+j,scheduledAt:"2026-11-20T00:00:00Z",capturedAt:"2026-11-20T03:00:00Z",pointsFor:j<3?80:70,pointsAgainst:j<3?70:80}));
+   hist.set("r"+i,[...rows,rows[0],{...rows[0],eventId:"future"+i,capturedAt:"2026-12-05T00:00:00Z"},{...rows[0],eventId:"focal"+i,opponentId:"f"}]);
+ }
+ const division=new Map([["focus0","DI"],["focus1","OTHER"]]);
+ const q=opponentQuality(focal,hist,division,new Map(),cut,5);
+ assert.equal(q.opponents,3);assert.equal(q.covered,3);assert.equal(q.average,0.6);
+ assert.deepEqual(q.split.DI,{wins:1,n:1});assert.equal(q.split.UNKNOWN.n,3);
+ assert.ok(q.samples.every(x=>x.n===5));
+ const missing=opponentQuality(focal,hist,division,new Map([["r2",["identity_conflict"]]]),cut,5);
+ assert.equal(missing.covered,2);assert.equal(missing.average,null);
+ assert.equal(opponentQuality(focal,hist,division,new Map(),cut,10),null);
+});

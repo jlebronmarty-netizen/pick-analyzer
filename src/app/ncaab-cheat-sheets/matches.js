@@ -1,6 +1,6 @@
 import 'server-only';
 import {supabaseAdmin} from '@/lib/supabase-admin';
-import {candidates,markets} from './evidence.mjs';
+import {candidates,markets,displayLine} from './evidence.mjs';
 import {fraction,playerRows} from '@/lib/cheat-sheets/coincidencias.mjs';
 import {eligible} from '@/lib/cheat-sheets/jornada.mjs';
 
@@ -14,7 +14,7 @@ export async function collegeMatches(data,mode){
    const parts=['L5','L10','H10'].map((k,i)=>fraction(['L5','L10','Contra el rival'][i],form[k]?.wins??0,form[k]?.n??0));
    parts.push(fraction('Condiciones',conditions.filter(c=>c.ok).length,conditions.filter(c=>c.ok!=null).length));
    const expiry=[f.markets.expiresAt,q.expiresAt,side.expiresAt].filter(Boolean).sort()[0];
-   return {fixture:compact(f),key:[f.eventId,q.market,side.side,side.line].join('|'),title:(q.market==='TOTAL'?(side.side==='OVER'?'Más de':'Menos de'):team.name)+' '+(side.line??''),context:markets[q.market]+' · Partido completo · '+q.sportsbook+' '+(side.americanOdds>0?'+':'')+side.americanOdds,parts,conditions,expires:expiry??null};
+   return {fixture:compact(f),key:[f.eventId,q.market,side.side,side.line].join('|'),title:(q.market==='TOTAL'?(side.side==='OVER'?'Más de':'Menos de'):team.name)+' '+displayLine(q.market,side.line),context:markets[q.market]+' · Partido completo · '+q.sportsbook+' '+(side.americanOdds>0?'+':'')+side.americanOdds,parts,conditions,expires:expiry??null};
   });
  }
  const lists=fixtures.flatMap(f=>[f.homeId,f.awayId].map(team=>{
