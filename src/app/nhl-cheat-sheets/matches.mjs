@@ -1,4 +1,4 @@
-import {rankThresholds,displayLine} from './windows.mjs';
+import {rankThresholds,displayLine,rivalEvidence} from './windows.mjs';
 import {fraction,playerRows} from '@/lib/cheat-sheets/coincidencias.mjs';
 export function hockeyMatches(data,mode){
  const rows=[];
@@ -19,6 +19,11 @@ export function hockeyMatches(data,mode){
    if(!windows[1])continue;
    const conditions=windows[1].conditions.map(c=>({label:c.name,ok:c.pass}));
    const parts=windows.map((r,i)=>fraction(['L5','L10','H2H L10 (índice, mínimo 5)'][i],r?.hits??0,r?.n??0));
+   if(!parts[2].n){
+    const [current,,expanded]=rivalEvidence(game,q);
+    if(expanded.stats?.n)parts[2].note=expanded.stats.hits+'/'+expanded.stats.n+' · muestra pequeña, no puntúa';
+    else if(current.stats?.n)parts[2].note='historial actual observado '+current.stats.hits+'/'+current.stats.n+' · ventana no verificable, no puntúa';
+   }
    parts.push(fraction('Condiciones',conditions.filter(c=>c.ok).length,conditions.filter(c=>c.ok!=null).length));
    rows.push({fixture,key:[game.id,q.market,q.line,q.side].join('|'),title:({home:game.home,away:game.away,over:'Más de',under:'Menos de'}[q.side])+' '+displayLine(q),context:({ml:'Moneyline',spread:'Puck line',total:'Total'}[q.market])+' · Partido completo · Circa '+(q.price>0?'+':'')+q.price,parts,conditions,quote:q,expires:q.expiresAt});
   }

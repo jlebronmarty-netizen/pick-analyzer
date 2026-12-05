@@ -2,7 +2,7 @@
 import {useEffect,useState} from "react";
 import {useRouter,useSearchParams,usePathname} from "next/navigation";
 import Link from "next/link";
-import {views,labels,phase,matches,instant,prDay,bands,windows,marketKeys} from "@/lib/cheat-sheets/jornada.mjs";
+import {views,labels,phase,matches,instant,prDay,bands,windows,marketKeys,sheetQuery} from "@/lib/cheat-sheets/jornada.mjs";
 import styles from "./sheet.module.css";
 import {FilterGroup} from "./presentation";
 
@@ -23,17 +23,21 @@ export function ContextLink({href,children}) {
   for(const key of ["date","snapshot","view","band","window","market"])if(params.has(key))q.set(key,params.get(key));
   return <Link href={path+(q.size?"?"+q:"")}>{children}</Link>;
 }
-export function Navigation({sport,enabled}) {
-  const params=useSearchParams();
+export function Navigation({sport,enabled,stable=false,version}) {
+  const params=useSearchParams(),path=usePathname();
+  const origin=stable?"https://pick-analyzer.vercel.app":"";
+  const suffix=sport==="nba"?path.slice("/nba-cheat-sheets".length):"";
+  const safe=new URLSearchParams(sheetQuery(Object.fromEntries(params),suffix));
+  const current=origin+path+(safe.size?"?"+safe:"");
   function href(target) {
     const q=new URLSearchParams();
     for(const key of ["date","snapshot","view","band","window","market"]) {
       const v=params.get(key);
       if(v && (key!=="window" || Object.hasOwn(windows[target],v)) && (key!=="market" || Object.hasOwn(marketKeys[target],v))) q.set(key,v);
     }
-    return "/"+target+"-cheat-sheets"+(q.size?"?"+q:"");
+    return origin+"/"+target+"-cheat-sheets"+(q.size?"?"+q:"");
   }
-  return <nav aria-label="Deporte" className={styles.sportNav}>{enabled.map(id=><Link key={id} href={href(id)} aria-current={sport===id?"page":undefined}>{id.toUpperCase()}</Link>)}</nav>;
+  return <><nav aria-label="Deporte" className={styles.sportNav}>{enabled.map(id=><Link key={id} href={href(id)} aria-current={sport===id?"page":undefined}>{id.toUpperCase()}</Link>)}</nav><p className={styles.note}>{stable?"Producción":"Vista previa"}{version?" · versión "+version:""}{stable&&<> · <a href={current}>Abrir versión vigente</a></>}</p></>;
 }
 
 export function useJornada(date,cut,deadlines=[],frozen=false) {

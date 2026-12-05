@@ -22,6 +22,7 @@ export default async function Page({ searchParams }) {
   try {
     data = await readSheet(date,cutoff);
   } catch {}
+  if(!data&&['players','matches'].includes(filters.category))return <div className={layout.surface}><NhlMatchView sport="NHL" mode={filters.category} date={date} cutoff={cutoff} frozen={day.frozen} games={[]} rows={[]} coverage="Lectura del archivo no disponible; vuelve a consultar la jornada."/></div>;
   if(data&&['players','matches'].includes(filters.category))return <div className={layout.surface}><NhlMatchView details={filters.category==='matches'?hockeyMarketDetails(data):null} sport="NHL" mode={filters.category} date={date} cutoff={cutoff} frozen={day.frozen} games={data.games.map(({fixture,...g})=>g)} rows={hockeyMatches(data,filters.category)} coverage={filters.category==='players'?'Umbrales descriptivos de tiros, goles, asistencias y atajadas. Jugadores observados en el último partido archivado, con cinco apariciones válidas como mínimo en L10. Participación futura y cuotas individuales pendientes.':'Moneyline, puck line y total sobre el marcador final con desempate. Las condiciones incluyen goles, tiros, descanso, porteros y PP/PK cuando hay evidencia. Los empates no suman aciertos. Cuotas por período pendientes.'}/></div>;
   return <div className={layout.surface}><Sheet frozen={day.frozen} cutoff={cutoff} date={typeof date === "string" ? date : ""} data={data} /></div>;
 }

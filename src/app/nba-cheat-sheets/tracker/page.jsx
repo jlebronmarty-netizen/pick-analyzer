@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import {headers} from 'next/headers';
-import {notFound} from 'next/navigation';
+import {notFound,redirect} from 'next/navigation';
+import {privateSheetUrl} from '@/lib/cheat-sheets/jornada.mjs';
 import {nbaManualAccess} from '@/lib/nba/manual-access.mjs';
 import {sorts,marketLabels} from '@/lib/nba/sheet-lab/rank.mjs';
 import {oddsBands} from '@/lib/nba/cheat-ranking.mjs';
@@ -24,9 +25,9 @@ function Curve({series,metric,label}){
  return <figure><figcaption>{label} · {fmt(vs.at(-1),metric==='roi')}</figcaption><svg role="img" aria-label={label} viewBox="0 0 320 85" width="100%" style={{maxWidth:560}}><line x1="8" x2="312" y1={y(0)} y2={y(0)} stroke="currentColor" opacity=".3"/><polyline points={vs.map((v,i)=>x(i)+','+y(v)).join(' ')} fill="none" stroke="#65c998" strokeWidth="3"/>{points.map((p,i)=><circle key={p.day} cx={x(i)} cy={y(p[metric])} r="3" fill="#65c998"><title>{p.day} · {fmt(p[metric],metric==='roi')}</title></circle>)}</svg><small>{points[0].day} — {points.at(-1).day}</small></figure>;
 }
 export default async function Page({searchParams}){
- const h=await headers();
- if(nbaManualAccess(new Request('https://'+h.get('host')+'/nba-cheat-sheets/tracker',{headers:h})))notFound();
- const raw=await searchParams;
+ const h=await headers(),host=h.get('host'),raw=await searchParams;
+ const target=privateSheetUrl('nba',host,raw,process.env,'/tracker');if(target)redirect(target);
+ if(nbaManualAccess(new Request('https://'+host+'/nba-cheat-sheets/tracker',{headers:h})))notFound();
  const category=raw.category==='teams'?'teams':'props';
  const controls=category==='teams'?{...options,scope:['Ranking por mercado',teamMarkets],market:['Mercado',{'':'Del ranking'}],period:['Período',teamPeriods],side:['Lado',{'':'Todos',home:'Local',away:'Visitante',over:'Over',under:'Under'}]}:options;
  const q=Object.fromEntries(Object.entries(controls).map(([k,[,choices]])=>[k,Object.hasOwn(choices,raw[k])?raw[k]:k==='rank'?'Top 10':Object.keys(choices)[0]]));
