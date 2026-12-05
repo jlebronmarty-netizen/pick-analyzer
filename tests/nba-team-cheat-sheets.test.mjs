@@ -36,3 +36,21 @@ test('overtime reconciles; H2 is Q3+Q4; decimal returns keep original precision;
 test('archive has unique final identities and separate quarantine',()=>{
  assert.equal(new Set(prior.games.map(g=>g[0])).size,1321);assert.equal(prior.games.length+prior.excluded.length,1322);
 });
+
+import {displayTeamLine,teamMatchSamples,teamRivalEvidence,teamMarketAlternatives} from '../src/lib/nba/team-sheets/analysis.mjs';
+test('NBA market views share H2H and alternatives without altering ranking or tracker',()=>{
+ const old={...history[0],id:99,h:[25,25,25,25],a:[25,25,25,25]};
+ const f2={...f,history:[history[0]],previous:[old]};
+ const q={...quote,market:'spread',line:1.5,side:'home',captured:new Date(now-60000).toISOString(),book:'Archive'};
+ const fx={...f2,quotes:[q]};
+ assert.equal(displayTeamLine('spread',1.5),'+1.5');
+ assert.equal(displayTeamLine('spread',-1.5),-1.5);
+ assert.equal(teamMatchSamples(fx,q)[3].hits,1);
+ assert.equal(teamRivalEvidence(fx,q)[0].stats.n,1);
+ assert.equal(teamRivalEvidence(fx,q)[2].stats.n,2);
+ const a=teamMarketAlternatives(fx,q,now);
+ assert.equal(a[0].price,-110);
+ assert.equal(a.find(x=>x.quote.market==='moneyline').price,null);
+ assert.equal(a.find(x=>x.quote.market==='moneyline').rival[2].stats.ties,1);
+ assert.equal(assess(fx,q).rate,null);
+});

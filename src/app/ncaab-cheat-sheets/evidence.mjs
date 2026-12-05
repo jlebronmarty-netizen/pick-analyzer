@@ -52,9 +52,132 @@ function rate(rows, market, side) {
   const wins = rows.filter((g) => margin(g, market, side) > 0).length;
   return {
     wins,
+    ties: rows.filter((g) => margin(g, market, side) === 0).length,
     n: rows.length,
     rate: rows.length ? wins / rows.length : null,
   };
+}
+export function displayLine(market, line) {
+  return market === "SPREAD" && line > 0 ? "+" + line : (line ?? "");
+}
+
+function validScores(rows) {
+  return rows.every(g=>g?.eventId != null && [g.pointsFor,g.pointsAgainst].every(v=>Number.isInteger(v)&&v>=0));
+}
+function uniqueTotals(rows) {
+  const games=new Map();
+  for(const g of rows) {
+    const old=games.get(g.eventId);
+    if(old && old.pointsFor+old.pointsAgainst!==g.pointsFor+g.pointsAgainst)return null;
+    games.set(g.eventId,g);
+  }
+  return [...games.values()];
+}
+
+// Same historical window and current threshold for the card and alternatives.
+export function marketForm(home,away,pair,market,side) {
+  const isAway=side.side==="AWAY",total=market==="TOTAL";
+  const team=isAway?away:home,other=isAway?home:away;
+  const form={};
+  for(const key of ["L5","L10","H5","H10"]) {
+    const n=key.endsWith("5")?5:10,direct=key.startsWith("H");
+    const first=direct?sample(team,pair,key,isAway):team.last10.sequenceVerified?team.recentGames.slice(0,n):[];
+    const second=other.last10.sequenceVerified?other.recentGames.slice(0,n):[];
+    const complete=direct||(first.length===n&&(!total||second.length===n));
+    const all=total&&!direct?[...first,...second]:first;
+    const rows=validScores(all)?(total&&!direct?uniqueTotals(all):all):null;
+    form[key]=complete&&rows?.length?rate(rows,market,side):null;
+  }
+  return form;
+}
+
+// Keep previous-season evidence separate: priorSeasons is explicitly a partial archive.
+export function collegeRivalEvidence(form,matchup,market,side) {
+  const old=(matchup?.priorH2H??[]).flatMap(y=>y.games).slice(0,10);
+  const away=side.side==="AWAY";
+  const prior=old.map(g=>({eventId:g.id,pointsFor:away?g.awayPoints:g.homePoints,pointsAgainst:away?g.homePoints:g.awayPoints}));
+  const previous=prior.length&&validScores(prior)?rate(prior,market,side):null;
+  return [{label:"Temporada actual (hasta 10)",stats:form?.H10??null},{label:"H2H L5 · actual",stats:form?.H5??null},{label:"H2H L10 · actual",stats:form?.H10??null},{label:"Temporadas anteriores · archivo parcial",stats:previous}];
+}
+export function alternativeMarkets(f,home,away,pair,q,side,readAt,activeAt=Date.parse(readAt)) {
+  const cut=Date.parse(readAt),captured=Date.parse(f.markets.capturedAt);
+  if(!Number.isFinite(cut)||!Number.isFinite(activeAt)||!(captured<=cut&&captured<=activeAt&&activeAt<Date.parse(f.scheduledAt))||f.state!=="PREGAME"||f.markets.status!=="REFERENCE_ONLY"||q.period!=="FULL_GAME")return [];
+  const total=q.market==="TOTAL";
+  const expiry=(quote,leg)=>[f.markets.expiresAt,quote.expiresAt,leg.expiresAt].filter(v=>v!=null);
+  const active=(quote,leg)=>expiry(quote,leg).every(v=>Date.parse(v)>activeAt)&&Number.isInteger(leg.americanOdds)&&Math.abs(leg.americanOdds)>=100;
+  const valid=(market,line)=>market==="MONEYLINE"?line==null:Number.isFinite(line)&&(market!=="TOTAL"||line>0);
+  if(!valid(q.market,side.line)||!active(q,side))return [];
+  const rows=[],seen=new Set();
+  const add=(market,leg,quote=null,original=false)=>{
+    const line=market==="MONEYLINE"?null:leg.line,key=market+"|"+line;
+    if(seen.has(key)||!valid(market,line))return;
+    seen.add(key);
+    rows.push({market,line,side:side.side,americanOdds:quote?leg.americanOdds:null,sportsbook:quote?quote.sportsbook:null,expiresAt:quote?expiry(quote,leg).sort((a,b)=>Date.parse(a)-Date.parse(b))[0]??null:null,original,form:marketForm(home,away,pair,market,{side:side.side,line})});
+  };
+  add(q.market,side,q,true);
+  for(const quote of f.markets.quotes) {
+    if(quote.sportsbook!==q.sportsbook||quote.period!=="FULL_GAME"||(total?quote.market!=="TOTAL":!["MONEYLINE","SPREAD"].includes(quote.market)))continue;
+    const leg=[quote.first,quote.second].find(x=>x.side===side.side);
+    if(leg&&active(quote,leg))add(quote.market,leg,quote);
+  }
+  if(total) {
+    add("TOTAL",{line:side.line+(side.side==="OVER"?-5:5)});
+  } else {
+    add("MONEYLINE",{line:null});
+    if(q.market==="SPREAD")add("SPREAD",{line:side.line+5});
+    else {
+      add("SPREAD",{line:5.5});
+      add("SPREAD",{line:-5.5});
+    }
+  }
+  return rows;
+}
+
+// Retain all legs for Coincidencias; only the Top 10 board is deduplicated.
+export function uniqueRankedGames(rows,market,limit=10) {
+  const seen=new Set(),result=[];
+  for(const row of rows) {
+    const key=row.f.eventId;
+    if(seen.has(key))continue;
+    seen.add(key);result.push(row);
+    if(result.length>=limit)break;
+  }
+  return result;
+}
+// Descriptive opponent-quality proxy, not an official SOS or predictive signal.
+// All opponent results are restricted to the card cutoff, excluding games vs the focal team.
+// Count each distinct opponent equally. Show denominator and reject conflicted identities.
+export function opponentQuality(team,histories,divisions,audit,readAt,window=5) {
+  const cut=Date.parse(readAt);
+  const recent=team.last10.sequenceVerified?team.recentGames.slice(0,window):[];
+  if(!Number.isFinite(cut)||recent.length!==window||!validScores(recent)||
+    recent.some(g=>!(Date.parse(g.scheduledAt)<cut&&Date.parse(g.capturedAt)<=cut)||!g.opponentId||g.opponentId===team.id))return null;
+  const split={DI:{wins:0,n:0},OTHER:{wins:0,n:0},UNKNOWN:{wins:0,n:0},CONFLICT:{wins:0,n:0}};
+  for(const g of recent){
+    const group=split[divisions.get(g.eventId)]??split.UNKNOWN;
+    group.n++;group.wins+=Number(g.pointsFor>g.pointsAgainst);
+  }
+  const opponents=new Map();
+  for(const g of recent)opponents.set(g.opponentId,g.opponentName);
+  const samples=[];
+  for(const [id,name] of opponents){
+    const flags=audit.get(id)??[];
+    if(flags.some(v=>["identity_conflict","result_or_version_conflict","invalid_observation"].includes(v)))continue;
+    const raw=(histories.get(id)??[]).filter(g=>g.opponentId!==team.id&&g.opponentId!==id&&Date.parse(g.scheduledAt)<cut&&Date.parse(g.capturedAt)<=cut);
+    if(!validScores(raw)||raw.some(g=>g.pointsFor===g.pointsAgainst))continue;
+    const unique=new Map();let conflict=false;
+    for(const g of raw){
+      const old=unique.get(g.eventId);
+      if(old&&(old.pointsFor!==g.pointsFor||old.pointsAgainst!==g.pointsAgainst||old.opponentId!==g.opponentId))conflict=true;
+      unique.set(g.eventId,g);
+    }
+    const rows=[...unique.values()];
+    if(conflict||rows.length<5)continue;
+    const wins=rows.filter(g=>g.pointsFor>g.pointsAgainst).length;
+    samples.push({name,wins,n:rows.length,rate:wins/rows.length});
+  }
+  return {window,split,opponents:opponents.size,covered:samples.length,
+    average:samples.length>=3?samples.reduce((n,r)=>n+r.rate,0)/samples.length:null,samples};
 }
 export function efficiency(games, samples) {
   const rows = games.map((g) => samples?.[g.eventId]).filter(Boolean);
@@ -135,6 +258,7 @@ export function candidates(
           total && !h2h
             ? unique([...hist, ...sample(other, pair, window)])
             : hist;
+        if (!validScores(rows) || (total && !h2h && !uniqueTotals([...hist,...sample(other,pair,window)]))) continue;
         const frequency = rate(rows, q.market, side);
         const conditions = [];
         function add(label, ok, n) {
@@ -162,16 +286,7 @@ export function candidates(
         compareSamples(total ? "Totales en sede neutral o con localía" : "Rendimiento en la sede",
           venueSample(recent, venue), venueSample(opponentRecent, opposite));
         threshold("Ante el rival", sample(team, pair, "H10", isAway));
-        const form = {};
-        for (const key of ["L5", "L10", "H10"]) {
-          const n = key === "L5" ? 5 : 10;
-          const direct = key === "H10";
-          const first = direct ? sample(team, pair, key, isAway) : recent.slice(0, n);
-          const second = opponentRecent.slice(0, n);
-          const complete = direct || (first.length === n && (!total || second.length === n));
-          const games = total && !direct ? unique([...first, ...second]) : first;
-          form[key] = complete && games.length ? rate(games, q.market, side) : null;
-        }
+        const form = marketForm(home,away,pair,q.market,side);
         const gap =
           rows.reduce((s, g) => s + margin(g, q.market, side), 0) / rows.length;
         add(

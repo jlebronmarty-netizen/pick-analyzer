@@ -1,8 +1,9 @@
 "use client";
 import {MatchNav} from "@/components/cheat-sheets/matches";
+import {RivalEvidence,rateText} from "@/components/cheat-sheets/market-evidence";
 import {useJornada,JornadaControls,useSheetFilter} from "@/components/cheat-sheets/jornada";
 import {eligible,labels,phase} from "@/lib/cheat-sheets/jornada.mjs";
-import { meetings, teamWindow, inBand, rankThresholds, alternativeMarkets, displayLine, quoteVisibleAt } from "./windows.mjs";
+import { meetings, teamWindow, inBand, rankThresholds, alternativeMarkets, displayLine, quoteVisibleAt, rivalEvidence } from "./windows.mjs";
 import { GoalieComparison, PlayerCard } from "./players";
 import { useState } from "react";
 import {
@@ -383,6 +384,7 @@ export default function Sheet({ date, cutoff, frozen, data }) {
                         </span>
                       </div>
                       {sharedLead && <p>Empate entre lados según el orden elegido. Sin ventaja clara.</p>}<Signals tests={conditions}/>
+                      <RivalEvidence rows={rivalEvidence(g,q)} note="Temporada actual y hasta 10 cruces archivados, incluidas temporadas anteriores. Una muestra inferior a cinco no entra en el índice H2H."/>
                       <AlternativeMarkets game={g} quote={q} prices={data.prices} now={state.now}/>
                       <QuickMatch game={g} quote={q} reference={data.prices.find(p=>p.id===g.id && p.market==="total" && Number.isFinite(p.line) && (p.expiresAt==null || Date.parse(p.expiresAt)>state.now))}/>
                       <Analysis
@@ -558,7 +560,7 @@ function Signals({tests}) {
   </section>
 }
 
-function QuickMatch({game,quote,reference}) {
+export function QuickMatch({game,quote,reference}) {
   const [limit,setLimit]=useState(5);
   const teams=game.fixture?.teams;
   if(!teams?.away || !teams.home) return <p>Sin comparativa archivada.</p>;
@@ -610,7 +612,7 @@ function QuickMatch({game,quote,reference}) {
       </div>
       <div style={{display:"flex",gap:8}}>{direct.map((r,i)=><small key={i} style={{flex:1,textAlign:"center"}}>{r.score}–{r.against}</small>)}</div>
       <small>Más reciente primero · {game.away}–{game.home} · marcador final con desempate. Referencia de partido completo.</small>
-      <details><summary>Fechas y marcadores</summary>{direct.map(r=><p key={r.id}>{r.date??"Fecha no disponible"} · {game.away} {r.score}–{r.against} {game.home} {r.ending??""}</p>)}</details>
+      <details><summary>Fechas y marcadores</summary>{direct.map(r=><p key={r.id}>{r.date??"Fecha no disponible"} · {game.away} {r.score}–{r.against} {game.home} {r.ending??r.finish??""}</p>)}</details>
     </>}
     <h4>Lesiones y bajas al momento de la captura</h4>
     {pair.map((t,i)=><div key={i}><strong>{i?game.home:game.away}</strong> · {!t.injuries?"Sin reporte disponible. No se puede confirmar si hay bajas.":!t.injuries.length?"Sin bajas registradas en el parte parcial":t.injuries.map((r,j)=>{
@@ -622,32 +624,21 @@ function QuickMatch({game,quote,reference}) {
 }
 
 function RivalRate({game,quote}) {
-  const total=quote.market==="total";
-  const team=game.fixture?.teams?.[total?"away":quote.side];
-  const rows=meetings(team);
-  if(!rows.length || rows.some(r=>!Number.isFinite(r.score)||!Number.isFinite(r.against)) ||
-    (quote.market!=="ml"&&!Number.isFinite(quote.line))) return <>Vs. rival · sin muestra comparable</>;
-  const margins=rows.map(r=>total
-    ? (r.score+r.against-quote.line)*(quote.side==="under"?-1:1)
-    : r.score-r.against+(quote.market==="spread"?quote.line:0));
-  const hits=margins.filter(x=>x>0).length;
-  const ties=margins.filter(x=>x===0).length;
-  return <>Vs. rival · últimos 5 · {hits}/{rows.length} ({Math.round(100*hits/rows.length)}%)
-    {ties>0 && " · Iguales a la línea: "+ties}
-    {rows.length<5 && " · Muestra pequeña"}</>;
+  const stats=rivalEvidence(game,quote)[1].stats;
+  return <>Vs. rival · H2H L5 · {rateText(stats)}</>;
 }
 
-function AlternativeMarkets({game,quote,prices,now}) {
+export function AlternativeMarkets({game,quote,prices,now}) {
   const rows=alternativeMarkets(game,quote,prices,now);
   if (!rows.length) return null;
   return <Analysis label="Mercados alternativos">
     <p>Frecuencia histórica descriptiva · no es una probabilidad predictiva. Sin cuota = referencia estadística, no disponibilidad confirmada dentro del rango mostrado. En totales, L5/L10 combina los partidos únicos de ambos equipos. H2H: hasta 10 cruces; los iguales a la línea no suman aciertos.</p>
     {rows.length===1 && <p>Sin otras líneas comparables con cuota vigente en este corte.</p>}
     <div style={{overflowX:"auto"}}><table style={{width:"100%",textAlign:"center"}}>
-      <thead><tr><th>Mercado</th><th>L5</th><th>L10</th><th>H2H L10</th><th>Circa</th></tr></thead>
-      <tbody>{rows.map(({quote:q,windows},i)=><tr key={[q.market,q.line,q.side].join("|")}>
+      <thead><tr><th>Mercado</th><th>L5</th><th>L10</th><th>H2H actual</th><th>H2H L5</th><th>H2H L10</th><th>Circa</th></tr></thead>
+      <tbody>{rows.map(({quote:q,windows,rival},i)=><tr key={[q.market,q.line,q.side].join("|")}>
         <td>{i===0?"Actual · ":""}{q.market==="ml"?"ML":q.market==="spread"?"Puck line "+displayLine(q):(q.side==="over"?"Over ":"Under ")+displayLine(q)}</td>
-        {windows.map((w,j)=><td key={j}>{w?Math.round(100*w.hits/w.n)+"% ("+w.hits+"/"+w.n+")":"—"}</td>)}
+        {[...windows.slice(0,2),...rival.map(r=>r.stats)].map((w,j)=><td key={j}>{rateText(w)}</td>)}
         <td>{q.price==null?"Sin cuota":(q.price>0?"+":"")+q.price}</td>
       </tr>)}</tbody>
     </table></div>

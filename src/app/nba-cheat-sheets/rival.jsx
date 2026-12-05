@@ -1,5 +1,6 @@
 import {useEffect,useState} from 'react';
 import styles from '@/components/cheat-sheets/sheet.module.css';
+import {RivalEvidence} from '@/components/cheat-sheets/market-evidence';
 
 const metrics={pts:'Puntos',reb:'Rebotes',ast:'Asistencias',fg3m:'Triples',min:'Minutos',pf:'Faltas personales'};
 const marketStat={points:'pts',rebounds:'reb',assists:'ast',threes:'fg3m'};
@@ -32,6 +33,7 @@ export function RivalBody({data:d,row}){
  <small>Entre paréntesis, juegos con dato. Las ventanas usan participaciones observadas. Las muestras pueden cubrir fechas distintas o faltar juegos.</small>
  <h3>Historial contra {d.rival.name}</h3>
  <p>Línea de referencia · {row.threshold!=null?row.threshold+'+':(row.side.toLowerCase()==='over'?'Más de ':'Menos de ')+row.line} {metrics[marketStat[row.market]]?.toLowerCase()}</p>
+ <RivalEvidence rows={[['Archivo consultado',d.meetings],['H2H L5 · apariciones',d.meetings.slice(0,5)],['H2H L10 · apariciones',d.meetings.slice(0,10)]].map(([label,games])=>{const grades=games.map(g=>result(row,g)).filter(v=>v!=='Sin dato');return {label,stats:{n:grades.length,hits:grades.filter(v=>v==='Cumplió'||v==='Alcanzó').length,ties:grades.filter(v=>v==='Empate').length}};})} note="Detalle individual del archivo consultado. La cobertura y las reglas de participación pueden diferir de las del índice de coincidencias."/>
  {d.meetings.length<5&&<small>{d.meetings.length? 'Muestra pequeña · '+d.meetings.length+' encuentro(s).':'Sin encuentros individuales en el archivo consultado.'}</small>}
  {d.meetings.map(g=><div className={styles.record} key={g.gameId}><b>{day(g.date)} · {result(row,g)}</b><p>{g.score??'Marcador sin verificar'}</p><p>{Object.entries(metrics).map(([k,v])=>number(g[k])+' '+v.toLowerCase()).join(' · ')}</p></div>)}
  <h3>Defensa directa observada</h3>

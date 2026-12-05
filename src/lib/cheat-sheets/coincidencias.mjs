@@ -12,7 +12,9 @@ export function playerRows(fixture,team,recent,direct,thresholds){
    return fraction(label,values.filter(v=>v>=line).length,values.length);
   });
   if(parts[1].n<5)continue;
-  rows.push({fixture,key:[fixture.id??fixture.eventId,team,id,field,line].join('|'),title:name+' · '+line+'+ '+label,context:team+' · referencia estadística por aparición',parts});
+  const directFive=direct.slice(0,5).flatMap(game=>{const found=(game??[]).filter(p=>p.id===id);const v=found.length===1?found[0][field]:null;return Number.isInteger(v)&&v>=0?[v]:[];});
+  const h5={hits:directFive.filter(v=>v>=line).length,n:directFive.length};
+  rows.push({fixture,key:[fixture.id??fixture.eventId,team,id,field,line].join('|'),title:name+' · '+line+'+ '+label,context:team+' · referencia estadística por aparición',parts,rival:[{label:'Temporada actual · apariciones',stats:parts[2]},{label:'Hasta 5 cruces archivados',stats:h5},{label:'Hasta 10 cruces archivados',stats:parts[2]}]});
  }
  return rows;
 }

@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import {headers} from 'next/headers';
-import {notFound} from 'next/navigation';
+import {notFound,redirect} from 'next/navigation';
+import {privateSheetUrl} from '@/lib/cheat-sheets/jornada.mjs';
 import {nbaManualAccess} from '@/lib/nba/manual-access.mjs';
 import {supabaseAdmin} from '@/lib/supabase-admin';
 import {marketLabels,sorts} from '@/lib/nba/sheet-lab/rank.mjs';
@@ -13,9 +14,10 @@ const options={method:['Metodología',methods],scope:['Ranking de origen',{gener
  grain:['Ventana',{all:'Acumulado',day:'Día',week:'Semana',month:'Mes'}],market:['Mercado analizado',{'':'Todos',...marketLabels}],period:['Período',{'':'Todos',FT:'Partido completo',Q1:'Q1',Q2:'Q2',Q3:'Q3',Q4:'Q4','1H':'Primera mitad','2H':'Segunda mitad',OT:'Prórroga'}],side:['Lado',{'':'Ambos',over:'Over',under:'Under'}]};
 const num=(v,pct=false)=>v==null?'—':(Number(v)*(pct?100:1)).toLocaleString('es-PR',{maximumFractionDigits:2})+(pct?' %':'');
 export default async function Page({searchParams}){
- const h=await headers(),host=h.get('host');
- if(nbaManualAccess(new Request('https://'+host+'/nba-cheat-sheets/tracker',{headers:h})))notFound();
- const q=await searchParams, params=Object.fromEntries(Object.entries(options).map(([k,[,values]])=>[k,Object.hasOwn(values,q[k])?q[k]:Object.keys(values)[0]]));
+ const h=await headers(),host=h.get('host'),q=await searchParams;
+ const target=privateSheetUrl('nba',host,q,process.env,'/tracker/registro');if(target)redirect(target);
+ if(nbaManualAccess(new Request('https://'+host+'/nba-cheat-sheets/tracker/registro',{headers:h})))notFound();
+ const params=Object.fromEntries(Object.entries(options).map(([k,[,values]])=>[k,Object.hasOwn(values,q[k])?q[k]:Object.keys(values)[0]]));
  const today=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Puerto_Rico'}).format(new Date());
  const day=/^\d{4}-\d{2}-\d{2}$/.test(q.date??'')&&Number.isFinite(Date.parse(q.date+'T12:00Z'))?q.date:today;
  const bucket=new Date(day+'T12:00Z');

@@ -47,3 +47,16 @@ test('stable aliases preserve historical and category navigation before the priv
  assert.equal(privateSheetUrl('nba',url.host,filters,env),null);
  assert.equal(privateSheetUrl('nhl','alias',filters,env),null);
 });
+
+test('official alias resolves every NBA sheet subview and preserves only approved filters',()=>{
+ const env={VERCEL_ENV:'production',VERCEL_URL:'release.vercel.app',NBA_DECISION_BOARD_ENABLED:'true'};
+ for(const suffix of ['/coincidencia','/analisis','/tracker','/tracker/registro']){
+  const u=new URL(privateSheetUrl('nba','pick-analyzer.vercel.app',{date:'2026-12-05',game:'5',player:'6',category:'teams',method:'rate',token:'no'},env,suffix));
+  assert.equal(u.pathname,'/nba-cheat-sheets'+suffix);
+  assert.equal(u.searchParams.get('date'),'2026-12-05');
+  assert.equal(u.searchParams.has('token'),false);
+  assert.equal(u.searchParams.has('game'),suffix==='/analisis');
+  assert.equal(u.searchParams.has('method'),suffix.startsWith('/tracker'));
+ }
+ assert.equal(privateSheetUrl('nba','alias',{},env,'/other'),null);
+});

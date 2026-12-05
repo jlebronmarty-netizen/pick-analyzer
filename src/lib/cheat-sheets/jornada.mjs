@@ -36,14 +36,20 @@ export const marketKeys = {
   ncaab:{general:"ALL",ml:"MONEYLINE",spread:"SPREAD",total:"TOTAL",team:"TEAM"}
 };
 
-export function privateSheetUrl(sport, host, filters, env = process.env) {
+const nbaSubpages=new Set(["/coincidencia","/analisis","/tracker","/tracker/registro"]);
+export function sheetQuery(filters,suffix="") {
+  const keys=["date","snapshot","view","band","window","market","category"];
+  if(suffix==="/analisis")keys.push("game","player");
+  if(suffix.startsWith("/tracker"))keys.push("tab","method","scope","grain","period","side","scenario","rank");
+  return Object.fromEntries(keys.filter(k=>typeof filters[k]==="string").map(k=>[k,filters[k]]));
+}
+export function privateSheetUrl(sport, host, filters, env = process.env, suffix="") {
   const flags = {nba: 'NBA_DECISION_BOARD_ENABLED', nhl: 'NHL_CHEAT_SHEETS_ENABLED', ncaab: 'NCAAB_CHEAT_SHEETS_ENABLED'};
   const canonical = env.VERCEL_URL;
   if (env.VERCEL_ENV !== 'production' || env[flags[sport]] !== 'true' ||
       !canonical || !/^[a-z0-9-]+\.vercel\.app$/.test(canonical) || host === canonical) return null;
-  const url = new URL('/' + sport + '-cheat-sheets', 'https://' + canonical);
-  for (const key of ['date', 'snapshot', 'view', 'band', 'window', 'market', 'category']) {
-    if (typeof filters[key] === 'string') url.searchParams.set(key, filters[key]);
-  }
+  if(suffix && (sport!=="nba" || !nbaSubpages.has(suffix)))return null;
+  const url = new URL('/' + sport + '-cheat-sheets'+suffix, 'https://' + canonical);
+  for (const [key,value] of Object.entries(sheetQuery(filters,suffix)))url.searchParams.set(key,value);
   return url.href;
 }

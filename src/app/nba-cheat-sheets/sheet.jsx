@@ -113,7 +113,7 @@ export default function Sheet({category="props",teams=[],fixtures=[],frozen,card
     <header className={styles.hero}><p>NBA <span> / </span> {date(day+'T12:00:00Z')}</p><h1>Cheat Sheets</h1><p>Las líneas de hoy frente al historial de cada jugador.</p></header>
     <JornadaControls state={state} games={fixtures} list/>
     <div className={`${styles.controls} ${styles.nbaCategories}`}><FilterGroup label="Categoría" options={{teams:"Mercados de equipos",props:"Player Props",matches:"% de coincidencias mercados"}} value={category} onChange={switchCategory}/>
-      {category==="props" && <ContextLink href="/nba-cheat-sheets/coincidencia">% de coincidencia Jugadores</ContextLink>}
+      <ContextLink href="/nba-cheat-sheets/coincidencia">% de coincidencia Jugadores</ContextLink>
     </div>
     {category==="matches"?<MarketMatches fixtures={teams} state={state}/>:category==="teams"?<TeamSheet fixtures={teams} state={state} floor={floor} setFloor={setFloor}/>:<>
     <details className={styles.method}><summary>Metodología y validación</summary><p>Pick calcula la proyección con 65% del promedio de los últimos 5 juegos y 35% del promedio de los últimos 10, en partidos con al menos 10 minutos. La gráfica muestra cuántas veces el jugador cumplió la línea. Las limitaciones de cada contrato aparecen en su tarjeta.</p></details>

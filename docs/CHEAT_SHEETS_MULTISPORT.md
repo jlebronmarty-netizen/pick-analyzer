@@ -1,5 +1,7 @@
 # Componentes reutilizables de Cheat Sheets
 
+**5 dic 2026 · Cheat Sheets · paridad de vistas (rama independiente, no publicada).** NHL separa H2H de temporada actual, L5 y L10 archivados de la puerta de ranking de cinco encuentros; muestra 1–4 partidos sin añadirlos al índice cuando no son elegibles. Coincidencias usa los mismos resúmenes y alternativas que tarjetas principales. NCAAB reutiliza el resumen, calidad de rivales, alternativas y H2H; archivo anterior parcial separado, sin alimentar ranking. NBA comparte evidencia de mercados de equipos, formato con signo y alternativas entre ambas vistas; jugadores incorporan detalle H2H por apariciones y panel de rival compatible, conservando alcances y criterios de participación distintos. Navegación y enlaces estables conservan fecha/corte/filtros y acceso privado; subrutas NBA redirigen al despliegue vigente. No se modifica ranking de tracker, contrato, cron, modelos, permisos ni proveedores. PR dependiente de #434, pendiente pruebas y Preview.
+
 28-nov-2026 · [Mercados de equipos NBA, cobertura y seguimiento en revisión](NBA_TEAM_CHEAT_SHEETS.md).
 
 28-nov-2026 · [Tracker experimental NBA V1, revisión y publicación controlada](NBA_SHEET_CONTINUOUS_REVIEW.md).
