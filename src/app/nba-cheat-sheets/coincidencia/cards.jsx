@@ -3,6 +3,8 @@ import {useState} from 'react';
 import {useJornada,JornadaControls,ContextLink} from '@/components/cheat-sheets/jornada';
 import {eligible} from '@/lib/cheat-sheets/jornada.mjs';
 import {SheetCard} from '@/components/cheat-sheets/presentation';
+import {RivalEvidence} from '@/components/cheat-sheets/market-evidence';
+import Rival from '../rival';
 import styles from '@/components/cheat-sheets/sheet.module.css';
 import {marketLabels} from '@/lib/nba/sheet-lab/rank.mjs';
 
@@ -38,6 +40,7 @@ export default function Cards({rows,fixtures,day,asOf,frozen}){
  return <main className={styles.sheet}><ContextLink href="/nba-cheat-sheets">← NBA Cheat Sheets</ContextLink>
  <header className={styles.hero}><p>NBA · {day}</p><h1>% de coincidencia Jugadores</h1></header>
  <JornadaControls state={state} games={fixtures} list/>
+ <nav className={styles.controls} aria-label="Categoría"><ContextLink href="/nba-cheat-sheets?category=props">Player Props</ContextLink><ContextLink href="/nba-cheat-sheets?category=teams">Mercados de equipos</ContextLink><ContextLink href="/nba-cheat-sheets?category=matches">% de coincidencias mercados</ContextLink></nav>
  <label>Partido <select value={gameId} onChange={event=>setSelected(event.target.value)}>
   <option value="">Todos ({visible.length} elegibles)</option>
   {options.map(g=><option key={g.id} value={String(g.id)}>{g.name} ({totals.get(String(g.id))??0} elegibles)</option>)}
@@ -51,6 +54,8 @@ export default function Cards({rows,fixtures,day,asOf,frozen}){
  <section><h3>Por qué</h3><p>{explanation(r)}</p></section>
  <p>Defensor estimado · {r.def??'Sin evidencia'}</p>
  <dl>{r.samples.map((s,i)=><div key={i}><dt>{labels[i]}</dt><dd>{frequency(s)}</dd></div>)}</dl>
+ <RivalEvidence rows={r.h2hWindows} note="Apariciones verificadas en el archivo de coincidencias. Las tarjetas principales pueden aplicar filtros de participación y cobertura distintos; este detalle no cambia el índice."/>
+ {['points','rebounds','assists','threes'].includes(r.market)&&r.playerId!=null&&<Rival row={{gameId:r.gameId,playerId:r.playerId,name:r.player,market:r.market,line:r.line,side:r.side,threshold:r.side==='yes'?r.line:null}} asOf={asOf}/>}
  <p>{r.status} · {r.origin}</p>{r.absent&&<p>Sin {r.absent} · {frequency(r.absence)}</p>}
  {r.context.map(t=><p key={t.team}>{t.team} · Bajas de rotación: {t.outs.join(', ')||(t.report?'ninguna identificada con ≥18 min':'sin reporte')} · Descanso: {t.rest==null?'sin evidencia':t.rest+' día(s)'}</p>)}
  <small>Cuota archivada {new Date(r.captured).toLocaleString('es-PR',{timeZone:'America/Puerto_Rico'})} PR</small></SheetCard>)}</div>

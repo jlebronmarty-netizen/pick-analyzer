@@ -52,6 +52,55 @@ export function valueOf(g,id,q){
 }
 const difference=(v,q)=>q.market==='moneyline'?v:q.market==='spread'?v+q.line:(q.side==='under'?-1:1)*(v-q.line);
 export function reference(v,q){const d=difference(v,q);return d===0?'push':d>0?'win':'loss';}
+export function displayTeamLine(market,line){
+ return market==='spread'||market==='alternate_spread' ? (line>0?'+'+line:line??'') : line??'';
+}
+// Read-only evidence for the UI; do not change assess/ranking or tracker enrollment.
+function sampleForMarket(games,id,q){
+ const grades=games.map(g=>valueOf(g,id,q)).filter(Number.isFinite).map(v=>reference(v,q));
+ const ties=grades.filter(v=>v==='push').length;
+ return {hits:grades.filter(v=>v==='win').length,n:grades.length-ties,ties};
+}
+function marketWindows(f,q){
+ const id=q.side==='away'||q.market==='team_total_away'?f.away:f.home,other=id===f.home?f.away:f.home;
+ const involves=(g,t)=>g.home===t||g.away===t;
+ const own=f.history.filter(g=>involves(g,id)),opp=f.history.filter(g=>involves(g,other));
+ const unique=games=>Array.from(new Map(games.map(g=>[g.id,g])).values());
+ const recent=n=>q.market==='total'?unique([...own.slice(0,n),...opp.slice(0,n)]):own.slice(0,n);
+ const venue=(games,t)=>games.filter(g=>(g.home===t)===(f.home===t)).slice(0,10);
+ const current=own.filter(g=>involves(g,other)).slice(0,10),prior=(f.previous??[]).filter(g=>involves(g,id)&&involves(g,other)).slice(0,10);
+ return {id,recent5:recent(5),recent10:recent(10),venue:q.market==='total'?unique([...venue(own,id),...venue(opp,other)]):venue(own,id),current,prior,combined:unique([...current,...prior])};
+}
+export function teamMatchSamples(f,q){
+ const w=marketWindows(f,q);
+ return [['Forma L5',w.recent5],['Forma L10',w.recent10],['Localía',w.venue],['Contra el rival · temporada actual',w.current],['Contra el rival · temporada anterior',w.prior]].map(([label,games])=>({label,...sampleForMarket(games,w.id,q)}));
+}
+export function teamRivalEvidence(f,q){
+ const w=marketWindows(f,q);
+ return [['Temporada actual (hasta 10)',w.current],['H2H L5 · archivo disponible',w.combined.slice(0,5)],['H2H L10 · archivo disponible',w.combined.slice(0,10)],['Temporada anterior · archivo disponible',w.prior]].map(([label,games])=>({label,stats:sampleForMarket(games,w.id,q)}));
+}
+export function teamMarketAlternatives(f,q,now){
+ const supported=['moneyline','spread','total','team_total_home','team_total_away'];
+ if(!supported.includes(q.market)||!periods[q.period]||!(Date.parse(f.start)>now))return [];
+ const active=x=>Number.isInteger(x.odds)&&Math.abs(x.odds)>=100&&x.odds>=-650&&Date.parse(x.captured)<=now&&Date.parse(x.expires)>now;
+ if(!active(q))return [];
+ const same=x=>x.period===q.period&&x.book===q.book&&x.side===q.side&&(x.market===q.market||(['moneyline','spread'].includes(q.market)&&['moneyline','spread'].includes(x.market)));
+ const rows=[],seen=new Set();
+ const add=(x,priced,original=false)=>{
+  if(x.market!=='moneyline'&&(!Number.isFinite(x.line)||(!['spread'].includes(x.market)&&x.line<=0)))return;
+  const key=x.market+'|'+(x.market==='moneyline'?null:x.line);
+  if(seen.has(key))return;seen.add(key);
+  rows.push({quote:x,price:priced?x.odds:null,original,samples:teamMatchSamples(f,x),rival:teamRivalEvidence(f,x)});
+ };
+ add(q,true,true);
+ for(const x of f.quotes)if(same(x)&&active(x))add(x,true);
+ if(q.market==='moneyline'||q.market==='spread'){
+  add({...q,market:'moneyline',line:null,odds:null},false);
+  if(q.market==='spread')add({...q,line:q.line+5,odds:null},false);
+  else {add({...q,market:'spread',line:5.5,odds:null},false);add({...q,market:'spread',line:-5.5,odds:null},false);}
+ }else add({...q,line:q.line+(q.side==='under'?5:-5),odds:null},false);
+ return rows;
+}
 export function original(g,id,q){
  if(q.period!=='ft'||!g.original||!['spread','total'].includes(q.market))return null;
  const line=q.market==='spread'?g.original[0]:g.original[1];
