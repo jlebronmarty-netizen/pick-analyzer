@@ -201,3 +201,16 @@ test("opponent quality excludes focal games, future captures, duplicates and unv
  assert.equal(missing.covered,2);assert.equal(missing.average,null);
  assert.equal(opponentQuality(focal,hist,division,new Map(),cut,10),null);
 });
+
+import {collegeRivalEvidence} from "../src/app/ncaab-cheat-sheets/evidence.mjs";
+test("current H2H and previous partial archive use the same signed line but remain separate",()=>{
+ const r=setup(),q=r.fixtures[0].markets.quotes[0],side=q.first;
+ const pair=[{...games[0],eventId:"current",pointsFor:80,pointsAgainst:70}];
+ const form=marketForm(...r.teams,pair,"SPREAD",side);
+ const matchup={priorH2H:[{games:[{id:"previous",homePoints:75,awayPoints:72}]}]};
+ const evidence=collegeRivalEvidence(form,matchup,"SPREAD",side);
+ assert.equal(evidence[0].stats.wins,1);
+ assert.equal(evidence[0].stats.n,1);
+ assert.equal(evidence[3].stats.wins,0);
+ assert.equal(evidence[3].stats.n,1);
+});

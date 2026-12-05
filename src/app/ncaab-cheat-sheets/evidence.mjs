@@ -91,6 +91,14 @@ export function marketForm(home,away,pair,market,side) {
   return form;
 }
 
+// Keep previous-season evidence separate: priorSeasons is explicitly a partial archive.
+export function collegeRivalEvidence(form,matchup,market,side) {
+  const old=(matchup?.priorH2H??[]).flatMap(y=>y.games).slice(0,10);
+  const away=side.side==="AWAY";
+  const prior=old.map(g=>({eventId:g.id,pointsFor:away?g.awayPoints:g.homePoints,pointsAgainst:away?g.homePoints:g.awayPoints}));
+  const previous=prior.length&&validScores(prior)?rate(prior,market,side):null;
+  return [{label:"Temporada actual (hasta 10)",stats:form?.H10??null},{label:"H2H L5 · actual",stats:form?.H5??null},{label:"H2H L10 · actual",stats:form?.H10??null},{label:"Temporadas anteriores · archivo parcial",stats:previous}];
+}
 export function alternativeMarkets(f,home,away,pair,q,side,readAt,activeAt=Date.parse(readAt)) {
   const cut=Date.parse(readAt),captured=Date.parse(f.markets.capturedAt);
   if(!Number.isFinite(cut)||!Number.isFinite(activeAt)||!(captured<=cut&&captured<=activeAt&&activeAt<Date.parse(f.scheduledAt))||f.state!=="PREGAME"||f.markets.status!=="REFERENCE_ONLY"||q.period!=="FULL_GAME")return [];

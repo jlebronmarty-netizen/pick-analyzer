@@ -1,20 +1,24 @@
 import 'server-only';
 import {supabaseAdmin} from '@/lib/supabase-admin';
-import {candidates,markets,displayLine} from './evidence.mjs';
+import {candidates,markets,displayLine,alternativeMarkets,collegeRivalEvidence} from './evidence.mjs';
+import {matchupDetails} from './archive';
 import {fraction,playerRows} from '@/lib/cheat-sheets/coincidencias.mjs';
 import {eligible} from '@/lib/cheat-sheets/jornada.mjs';
 
 function compact(f){return {eventId:f.eventId,scheduledAt:f.scheduledAt,state:f.state,homeName:f.homeName,awayName:f.awayName};}
-export async function collegeMatches(data,mode){
+export async function collegeMatches(data,mode,details={}){
  const {report,pairs,possessions,histories}=data;
  if(!report.coverage.readComplete)throw Error('Archivo incompleto');
  const fixtures=report.fixtures.filter(f=>eligible(f,Date.parse(report.readAt)));
  if(mode==='matches'){
+  const teams=new Map(report.teams.map(t=>[t.id,t]));
   return ['standard','heavy'].flatMap(band=>candidates({...report,fixtures},pairs,{band,period:'FT',market:'ALL',window:'L5'},possessions,Infinity)).map(({f,q,side,team,form,conditions})=>{
-   const parts=['L5','L10','H10'].map((k,i)=>fraction(['L5','L10','Contra el rival'][i],form[k]?.wins??0,form[k]?.n??0));
+   const parts=['L5','L10','H10'].map((k,i)=>fraction(['L5','L10','H2H actual'][i],form[k]?.wins??0,form[k]?.n??0));
    parts.push(fraction('Condiciones',conditions.filter(c=>c.ok).length,conditions.filter(c=>c.ok!=null).length));
    const expiry=[f.markets.expiresAt,q.expiresAt,side.expiresAt].filter(Boolean).sort()[0];
-   return {fixture:compact(f),key:[f.eventId,q.market,side.side,side.line].join('|'),title:(q.market==='TOTAL'?(side.side==='OVER'?'Más de':'Menos de'):team.name)+' '+displayLine(q.market,side.line),context:markets[q.market]+' · Partido completo · '+q.sportsbook+' '+(side.americanOdds>0?'+':'')+side.americanOdds,parts,conditions,expires:expiry??null};
+   const matchup=details[f.eventId]??(details[f.eventId]=matchupDetails(data,f,teams));
+   const alternatives=alternativeMarkets(f,teams.get(f.homeId),teams.get(f.awayId),pairs[f.eventId]??[],q,side,report.readAt);
+   return {evidence:collegeRivalEvidence(form,matchup,q.market,side),alternatives,fixture:compact(f),key:[f.eventId,q.market,side.side,side.line].join('|'),title:(q.market==='TOTAL'?(side.side==='OVER'?'Más de':'Menos de'):team.name)+' '+displayLine(q.market,side.line),context:markets[q.market]+' · Partido completo · '+q.sportsbook+' '+(side.americanOdds>0?'+':'')+side.americanOdds,parts,conditions,expires:expiry??null};
   });
  }
  const lists=fixtures.flatMap(f=>[f.homeId,f.awayId].map(team=>{

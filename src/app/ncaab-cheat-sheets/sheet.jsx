@@ -1,5 +1,6 @@
 "use client";
 import {MatchNav} from "@/components/cheat-sheets/matches";
+import {RivalEvidence,rateText} from "@/components/cheat-sheets/market-evidence";
 import { useEffect, useRef, useState } from "react";
 import {
   FilterGroup,
@@ -8,7 +9,7 @@ import {
 } from "@/components/cheat-sheets/presentation";
 import layout from "../nhl-cheat-sheets/layout.module.css";
 import s from "@/components/cheat-sheets/sheet.module.css";
-import { windows, markets, sorts, sample, measure, efficiency, displayLine } from "./evidence.mjs";
+import { windows, markets, sorts, sample, measure, efficiency, displayLine, collegeRivalEvidence } from "./evidence.mjs";
 
 const periods = {
   FT: "Partido",
@@ -236,7 +237,7 @@ const divisions = {
   OTHER: "Participa otra división",
   UNKNOWN: "División sin verificar",CONFLICT:"División contradictoria",
 };
-function CardMatchup({matchup}) {
+export function CardMatchup({matchup}) {
   const [n,setN]=useState(5);
   if(!matchup)return null;
   const {home,away,neutralSite,currentH2H,priorH2H}=matchup;
@@ -283,14 +284,14 @@ function CardMatchup({matchup}) {
     <small>Los cruces anteriores no se incorporan al ranking ni a las condiciones de la temporada actual.</small>
   </details>;
 }
-function Alternatives({rows,now}) {
+export function Alternatives({rows,now}) {
   if(!rows?.length)return null;
   return <details className={s.analysis}>
     <summary>Mercados alternativos</summary>
     <p>Frecuencia histórica a la línea indicada. Sin cuota = referencia estadística; no es disponibilidad ni probabilidad predictiva.</p>
-    <div style={{overflowX:"auto"}}><table><thead><tr><th>Mercado</th><th>L5</th><th>L10</th><th>H2H L10</th><th>Cuota</th></tr></thead><tbody>
+    <div style={{overflowX:"auto"}}><table><thead><tr><th>Mercado</th><th>L5</th><th>L10</th><th>H2H L5 actual</th><th>H2H L10 actual</th><th>Cuota</th></tr></thead><tbody>
       {rows.map(r=><tr key={r.market+"|"+r.line}><th>{r.original?"Actual · ":""}{r.market==="MONEYLINE"?"ML":r.market==="SPREAD"?"Spread "+displayLine(r.market,r.line):(r.side==="OVER"?"Over ":"Under ")+r.line}</th>
-      {["L5","L10","H10"].map(k=><td key={k}>{r.form[k]?Math.round(100*r.form[k].rate)+"% ("+r.form[k].wins+"/"+r.form[k].n+")":"—"}</td>)}
+      {["L5","L10","H5","H10"].map(k=><td key={k}>{rateText(r.form[k])}</td>)}
       <td>{r.americanOdds!=null&&(!r.expiresAt||Date.parse(r.expiresAt)>now)?r.sportsbook+" "+(r.americanOdds>0?"+":"")+r.americanOdds:"Sin cuota"}</td></tr>)}
     </tbody></table></div>
     <small>Mismo lado y período; los iguales a la línea no suman aciertos. En totales se cuentan partidos únicos de ambos equipos.</small>
@@ -613,6 +614,7 @@ export default function Board({ report, initial, frozen }) {
                           return <div key={key}>{label} · {record ? Math.round(100*record.rate)+"% ("+record.wins + "/" + record.n+")" : "Sin muestra verificable"}{key === "H10" && record && " (hasta 10 esta temporada)"}</div>;
                         })}
                       </div>
+                      <RivalEvidence rows={collegeRivalEvidence(form,matchup,q.market,side)} note="Los cruces de temporadas anteriores son un archivo parcial y no modifican el ranking ni las condiciones de la temporada actual."/>
                       <CardMatchup matchup={matchup}/>
                       <Alternatives rows={alternatives} now={state.now}/>
                       <details className={s.analysis}>

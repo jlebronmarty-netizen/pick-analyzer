@@ -1,4 +1,4 @@
-import Matches from "@/components/cheat-sheets/matches";
+import NcaabMatchView from "./match-view";
 import {collegeMatches} from "./matches";
 import {edition, privateSheetUrl} from "@/lib/cheat-sheets/jornada.mjs";
 import { unstable_cache } from "next/cache";
@@ -68,13 +68,14 @@ async function buildBoard(date, cut) {
           teams,
          l10Audit:counts, causes, divisionEvidence:Object.fromEntries(data.divisionEvidenceCounts) }, initial, profile };
 }
-const cachedBoard = unstable_cache(buildBoard, ["ncaab-sheet-compact-v8-opponent-quality"], {revalidate:180});
+const cachedBoard = unstable_cache(buildBoard, ["ncaab-sheet-compact-v9-view-parity"], {revalidate:180});
 
 const cachedMatches=unstable_cache(async(date,cut,mode)=>{
  const data=await archive(date,cut);
- const rows=await collegeMatches(data,mode);
- return {rows,games:data.report.fixtures.map(({eventId,scheduledAt,state,homeName,awayName})=>({eventId,scheduledAt,state,homeName,awayName}))};
-},['ncaab-coincidencias-v2-signs'],{revalidate:180});
+ const details={};
+ const rows=await collegeMatches(data,mode,details);
+ return {rows,details,games:data.report.fixtures.map(({eventId,scheduledAt,state,homeName,awayName})=>({eventId,scheduledAt,state,homeName,awayName}))};
+},['ncaab-coincidencias-v3-view-parity'],{revalidate:180});
 export default async function Page({ searchParams }) {
   const start=performance.now();
   const h = await headers();
@@ -97,8 +98,8 @@ export default async function Page({ searchParams }) {
   const cut = date < today ? archivedCut : new Date(Math.max(Date.parse(date+"T04:00:00Z"), Date.parse(now))).toISOString();
   try {
     if(['players','matches'].includes(filters.category)){
-     const {rows,games}=await cachedMatches(date,cut,filters.category);
-     return <Matches sport="NCAAB" mode={filters.category} date={date} cutoff={cut} frozen={date<today} rows={rows} games={games} coverage={filters.category==='players'?'Referencias estadísticas de 10+ puntos, 5+ rebotes y 3+ asistencias por aparición. Exige participación en el último box de la serie y cinco apariciones válidas en L10. Cuotas individuales y participación futura sin verificar.':'Moneyline, spread y total con cuota archivada de partido completo. Se compara la línea actual con marcadores anteriores. Los empates no suman aciertos. Las mitades requieren su propia cuota.'}/>;
+     const {rows,games,details}=await cachedMatches(date,cut,filters.category);
+     return <NcaabMatchView details={details} sport="NCAAB" mode={filters.category} date={date} cutoff={cut} frozen={date<today} rows={rows} games={games} coverage={filters.category==='players'?'Referencias estadísticas de 10+ puntos, 5+ rebotes y 3+ asistencias por aparición. Exige participación en el último box de la serie y cinco apariciones válidas en L10. Cuotas individuales y participación futura sin verificar.':'Moneyline, spread y total con cuota archivada de partido completo. Se compara la línea actual con marcadores anteriores. Los empates no suman aciertos. Las mitades requieren su propia cuota.'}/>;
     }
     const {report,initial,profile} = await cachedBoard(date, cut);
     return <div data-ncaab-timing={JSON.stringify({...profile, accessMs})}><Board frozen={date<today} key={date} report={report} initial={initial}/></div>;
