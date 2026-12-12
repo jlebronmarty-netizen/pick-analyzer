@@ -1,5 +1,13 @@
 # NBA Cheat Sheets · control de publicación en producción
 
+## Fallo de captura prepartido · 12 de diciembre de 2026, 6:00 a. m. PR
+
+A las 5:30 a. m., el ciclo natural `m4n2s-1797067825164-8e3c4c746b94` terminó OK con 52 intentos de captura y cero tarjetas vencidas. Supabase registró 56 inscripciones en esa media hora. El ciclo de las 6:00 a. m. (`qvzdq-1797069625339-02a7d2499730`) informó `PARTIAL_FAILURE` y `freeze: FAILED` a las 6:01:59. En los registros de Supabase, la primera página de la lectura de pronósticos originales de props en `nba_decision_shadow_forecasts_v1` devolvió HTTP 521 para los ocho partidos del corte de las 6:00:25.391. Varias otras rutas también devolvieron 521 durante esa ventana. La causa interna del error sigue sin determinarse.
+
+Desde las 6:00 a. m. hasta la revisión de las 6:09 a. m. hubo cero inscripciones nuevas. Se desconoce cuántas selecciones eran elegibles en ese corte. Ambos ciclos informaron cero intentos de liquidación y cero llamadas del tracker a proveedores. Queda pendiente verificar la recuperación en un ciclo natural posterior.
+
+Al corte había 24,313 inscripciones pendientes y 776 DNP. No se detectaron inscripciones tardías ni duplicados por clave. El recálculo por posición y por Top 1/3/5/7/10 coincidió en los 772 grupos de las seis metodologías. Hubo cero unidades liquidadas, ganadas, perdidas o netas y cero pares decididos con Pick. Accuracy y ROI siguen sin denominador.
+
 ## 23 DNP del partido 24975424 · 12 de diciembre de 2026
 
 El ciclo de las 2:30 a. m. de Puerto Rico (`72dhc-1797057025307-2ddd343c82a0`) registró 23 intentos de liquidación. Supabase registró 23 DNP con valor estadístico nulo en ese minuto. El jugador 185 acumuló cinco inscripciones de partido completo y dos del primer cuarto. El jugador 313 acumuló 16 de partido completo. Las 23 inscripciones corresponden a 18 cotizaciones y preceden al inicio programado del 10 de diciembre a las 11:00 p. m. PR.
