@@ -1,5 +1,13 @@
 # NBA Cheat Sheets · control de publicación en producción
 
+## 23 DNP del partido 24975424 · 12 de diciembre de 2026
+
+El ciclo de las 2:30 a. m. de Puerto Rico (`72dhc-1797057025307-2ddd343c82a0`) registró 23 intentos de liquidación. Supabase registró 23 DNP con valor estadístico nulo en ese minuto. El jugador 185 acumuló cinco inscripciones de partido completo y dos del primer cuarto. El jugador 313 acumuló 16 de partido completo. Las 23 inscripciones corresponden a 18 cotizaciones y preceden al inicio programado del 10 de diciembre a las 11:00 p. m. PR.
+
+El box normalizado contiene una fila para cada jugador, ambas con cero minutos, puntos, rebotes, asistencias y triples. La fuente archivada el 11 de diciembre a las 2:00:35 p. m. PR tiene SHA-256 `a2bf77cf716561b2c725c4b75615d6704d491cfe67534f9e22a107c0ed4cd8b1`. El archivo de PBP carece de una captura para ese partido. El box respalda la ausencia de participación durante todo el juego. Las dos inscripciones del primer cuarto quedan sin acción, sin asignarles una estadística del período.
+
+El ciclo de las 3:00 a. m. (`qpntm-1797058825187-644fcebe8dbb`) informó cero intentos de liquidación. Ambos ciclos terminaron OK con cero llamadas del tracker a proveedores. Al corte había 23,937 pendientes y 776 DNP. Las 482 inscripciones nuevas seguían pendientes. El recálculo de posiciones originales y Top 1/3/5/7/10 coincidió en las 772 agrupaciones de las seis metodologías. Hubo cero unidades liquidadas, ganadas, perdidas y netas, y cero pares decididos con Pick. Accuracy y ROI siguen sin denominador. Continúa pendiente el primer acierto o fallo verificable.
+
 ## Recuperación de la captura · 2 de diciembre de 2026
 
 El ciclo natural de las 12:30 p. m. PR (`ddl6l-1796229025132-786ff75ce412`) terminó OK a las 12:30:36. Vercel registró 54 intentos de captura, cero tarjetas vencidas y cero llamadas del tracker a proveedores. En la ventana de 12:30 a 12:35 p. m. PR, Supabase registró 54 capturas y nueve inscripciones nuevas. El ciclo informó 40 partidos pendientes y cero intentos de liquidación. Se confirma la recuperación para ese corte. El número de selecciones omitidas al mediodía sigue siendo desconocido.
