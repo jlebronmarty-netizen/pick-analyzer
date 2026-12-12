@@ -1,5 +1,11 @@
 # NBA Cheat Sheets · control de publicación en producción
 
+## Recuperación de la captura prepartido · 12 de diciembre de 2026
+
+El primer ciclo natural posterior al error HTTP 521 terminó OK a las 6:30:36 a. m. de Puerto Rico (`th7hs-1797071425200-138fe245d7da`). Supabase registró cinco inscripciones prepartido. El ciclo de las 7:00:33 a. m. (`wrqjh-1797073225534-094a5f0d0fb5`) también terminó OK y añadió nueve. Cada ciclo informó 52 intentos de captura, cero tarjetas vencidas, cero intentos de liquidación y cero llamadas del tracker a proveedores. La captura volvió a funcionar a las 6:30 a. m. La cantidad de selecciones elegibles que pudieron omitirse a las 6:00 a. m. sigue siendo desconocida.
+
+Al corte de las 7:00 a. m. había 24,327 inscripciones pendientes y 776 DNP. El recálculo por posición original y por Top 1/3/5/7/10 coincidió en los 772 grupos de las seis metodologías. Las pendientes y los DNP quedaron excluidos. Hubo cero unidades liquidadas, ganadas, perdidas y netas y cero pares decididos con Pick. Accuracy y ROI siguen sin denominador hasta el primer acierto o fallo.
+
 ## Fallo de captura prepartido · 12 de diciembre de 2026, 6:00 a. m. PR
 
 A las 5:30 a. m., el ciclo natural `m4n2s-1797067825164-8e3c4c746b94` terminó OK con 52 intentos de captura y cero tarjetas vencidas. Supabase registró 56 inscripciones en esa media hora. El ciclo de las 6:00 a. m. (`qvzdq-1797069625339-02a7d2499730`) informó `PARTIAL_FAILURE` y `freeze: FAILED` a las 6:01:59. En los registros de Supabase, la primera página de la lectura de pronósticos originales de props en `nba_decision_shadow_forecasts_v1` devolvió HTTP 521 para los ocho partidos del corte de las 6:00:25.391. Varias otras rutas también devolvieron 521 durante esa ventana. La causa interna del error sigue sin determinarse.
