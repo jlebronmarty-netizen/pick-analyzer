@@ -1,5 +1,15 @@
 # NBA Cheat Sheets · control de publicación en producción
 
+## Cinco DNP del partido 21718255 · 13 de diciembre de 2026
+
+El ciclo natural de las 3:30:34 a. m. PR (`hgt62-1797147025360-936abd3b0769`) registró cero intentos de liquidación. El de las 4:00:32 a. m. (`rfnzb-1797148825340-c23828ee84a2`) registró cinco. Ambos terminaron OK con 93 partidos pendientes y cero llamadas del tracker a proveedores.
+
+Supabase registró cinco DNP a las 4:00:27 a. m. para el jugador 1028028501. Las cinco inscripciones corresponden a dos cotizaciones FanDuel de partido completo. Las tres de triples (−104) se capturaron a las 4:30 a. m. del 12 de diciembre, en las posiciones originales 9 de `projection_five`, 10 de `conditions` y 10 de `projection_ten`. Las dos de rebotes (−136) se capturaron a las 8:00 p. m. de ese día, ambas en posición 10, una de `projection_five` y otra de `pct`. El partido estaba programado para las 10:00 p. m. PR del 12 de diciembre.
+
+El box normalizado del jugador registra cero minutos, puntos, rebotes, asistencias y triples. La fuente se capturó a las 2:00:46 a. m. PR del 13 de diciembre, SHA-256 `db6215d5e4b5abdccb125a50b4c80bb62e1836323d60e59a8d2d2f01e182b259`. Las cinco inscripciones quedaron sin acción, con valor estadístico nulo en el tracker.
+
+Al corte había 26,148 pendientes y 781 DNP. El recálculo por posición y por Top 1/3/5/7/10 coincidió en los 772 grupos de las seis metodologías. Hubo cero unidades liquidadas, ganadas, perdidas y netas, y cero pares decididos con Pick. Accuracy y ROI siguen sin denominador. Continúa pendiente el primer acierto o fallo verificable.
+
 ## Recuperación de la captura prepartido · 12 de diciembre de 2026
 
 El primer ciclo natural posterior al error HTTP 521 terminó OK a las 6:30:36 a. m. de Puerto Rico (`th7hs-1797071425200-138fe245d7da`). Supabase registró cinco inscripciones prepartido. El ciclo de las 7:00:33 a. m. (`wrqjh-1797073225534-094a5f0d0fb5`) también terminó OK y añadió nueve. Cada ciclo informó 52 intentos de captura, cero tarjetas vencidas, cero intentos de liquidación y cero llamadas del tracker a proveedores. La captura volvió a funcionar a las 6:30 a. m. La cantidad de selecciones elegibles que pudieron omitirse a las 6:00 a. m. sigue siendo desconocida.
