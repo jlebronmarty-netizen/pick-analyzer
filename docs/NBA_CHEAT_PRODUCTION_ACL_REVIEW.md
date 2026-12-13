@@ -1,5 +1,11 @@
 # NBA Cheat Sheets · control de publicación en producción
 
+## Fallo de captura y liquidación · 13 de diciembre de 2026
+
+El ciclo natural de las 5:30:34 p. m. de Puerto Rico terminó OK (`kmxll-1797197425328-e1285c8b1fc3`). Registró 44 intentos de captura, 95 partidos pendientes y cero intentos de liquidación. En el mismo despliegue, el ciclo de las 6:00 p. m. informó `PARTIAL_FAILURE` a las 6:01:00 p. m. (`4fvdp-1797199225284-1b2a39b93bcb`). Tanto la captura (`freeze`) como la liquidación (`settle`) devolvieron `FAILED`. Ambos ciclos registraron cero llamadas del tracker a proveedores. El recibo del fallo carece de causa técnica y de conteos por fase. Queda sin verificar la cobertura de ese ciclo.
+
+Supabase mostraba 26,652 inscripciones pendientes y 781 DNP sin acción. La comparación con las horas de inicio y la revisión de claves de inscripción dieron cero inscripciones tardías o duplicadas. El recálculo de las posiciones originales y los Top 1/3/5/7/10 coincidió en los 772 grupos de las seis metodologías. Las unidades liquidadas, ganadas, perdidas y netas siguen en cero, sin denominador para accuracy ni ROI y sin pares decididos con Pick. Quedan pendientes la recuperación en un ciclo natural posterior y la primera liquidación verificable.
+
 ## Cinco DNP del partido 21718255 · 13 de diciembre de 2026
 
 El ciclo natural de las 3:30:34 a. m. PR (`hgt62-1797147025360-936abd3b0769`) registró cero intentos de liquidación. El de las 4:00:32 a. m. (`rfnzb-1797148825340-c23828ee84a2`) registró cinco. Ambos terminaron OK con 93 partidos pendientes y cero llamadas del tracker a proveedores.
