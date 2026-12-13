@@ -6,6 +6,12 @@ El ciclo natural de las 5:30:34 p. m. de Puerto Rico terminó OK (`kmxll-1797197
 
 Supabase mostraba 26,652 inscripciones pendientes y 781 DNP sin acción. La comparación con las horas de inicio y la revisión de claves de inscripción dieron cero inscripciones tardías o duplicadas. El recálculo de las posiciones originales y los Top 1/3/5/7/10 coincidió en los 772 grupos de las seis metodologías. Las unidades liquidadas, ganadas, perdidas y netas siguen en cero, sin denominador para accuracy ni ROI y sin pares decididos con Pick. Quedan pendientes la recuperación en un ciclo natural posterior y la primera liquidación verificable.
 
+### Recuperación en los dos ciclos siguientes
+
+El 13 de diciembre, los ciclos naturales de las 6:30:34 p. m. (`x59rp-1797201026005-2d8aedf54876`) y las 7:00:31 p. m. (`j9nbv-1797202825092-8709e25d5ab5`), hora de Puerto Rico, terminaron OK en el mismo despliegue. Registraron 44 y 36 intentos de captura, respectivamente, sin expiraciones. La fase de liquidación reportó 96 y 97 partidos pendientes, respectivamente, con cero intentos de liquidación y cero llamadas del tracker a proveedores en ambos ciclos. La cobertura del ciclo fallido de las 6:00 p. m. sigue sin verificarse.
+
+Al corte de las 7:05 p. m., Supabase registraba 26,925 inscripciones pendientes (273 más que al corte posterior al fallo) y 781 DNP sin acción. Se comprobaron las horas de inscripción e inicio y las claves de inscripción, sin tardías ni duplicados. Las posiciones individuales y los Top 1/3/5/7/10 coincidieron en los 772 grupos de las seis metodologías. Las unidades liquidadas, ganadas, perdidas y netas siguen en cero. Accuracy y ROI siguen sin denominador y hay cero pares decididos con Pick. Continúa pendiente la primera liquidación real.
+
 ## Cinco DNP del partido 21718255 · 13 de diciembre de 2026
 
 El ciclo natural de las 3:30:34 a. m. PR (`hgt62-1797147025360-936abd3b0769`) registró cero intentos de liquidación. El de las 4:00:32 a. m. (`rfnzb-1797148825340-c23828ee84a2`) registró cinco. Ambos terminaron OK con 93 partidos pendientes y cero llamadas del tracker a proveedores.
