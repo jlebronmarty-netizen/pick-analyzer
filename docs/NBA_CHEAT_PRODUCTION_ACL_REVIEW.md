@@ -1,5 +1,18 @@
 # NBA Cheat Sheets · control de publicación en producción
 
+## 21 inscripciones sin acción por DNP · 14 de diciembre de 2026
+
+A las 12:30 p. m. de Puerto Rico, el tracker marcó 21 inscripciones de partido completo como DNP. En los dos partidos, el box final normalizado de `nba_goat_player_game_research_v1` registra 0.000 minutos para el jugador. Las 21 inscripciones quedaron sin acción, con valor de liquidación nulo.
+
+| Partido | Jugador (ID) | Inscripciones DNP | SHA-256 de la fuente del box |
+| --- | --- | ---: | --- |
+| 21718262 | 1057262518 | 18 | `e8d7edcaafdbdffa2c72f904964d2e8bf0293422c02f1dcb3c9da6718e2bb77d` |
+| 21718263 | 38017688 | 3 | `e2f8bf02aee13d6b73a6eb373d231c6485522c7b2d8e153406fb5f7ebf72b5dc` |
+
+Las ejecuciones naturales de producción de las 12:30:37 p. m. (`plkp6-1797265825287-40436e32f9fd`) y la 1:00:38 p. m. (`6zx85-1797267625448-2d86a50185be`) terminaron OK. Registraron 21 y cero intentos de liquidación, respectivamente, y cero llamadas del tracker a proveedores. Supabase registró seis inscripciones prepartido en el primer ciclo y cuatro en el segundo.
+
+Al corte de la 1:03 p. m. había 28,399 pendientes y 886 DNP. La revisión encontró cero inscripciones tardías, duplicadas o incompletas. El recálculo por posición original y Top 1/3/5/7/10 coincidió con Supabase en los 772 grupos de las seis metodologías. Los pendientes y los DNP quedaron fuera del rendimiento. Hubo cero unidades liquidadas y cero pares decididos con Pick. Las unidades ganadas, perdidas y netas figuran como nulas. Accuracy y ROI siguen sin denominador. Queda pendiente verificar el primer acierto o fallo contractual contra el box final o el PBP conciliado del período.
+
 ## Fallo de captura y liquidación del 14 de diciembre de 2026 a las 6:00 a. m. PR
 
 El ciclo de las 5:30:37 a. m. terminó OK (`jp85l-1797240625210-73ca4d92f032`). Registró 44 intentos de captura, cero expiraciones, 99 partidos pendientes y cero intentos de liquidación. Supabase registró 67 inscripciones prepartido de cuatro juegos en ese minuto.
