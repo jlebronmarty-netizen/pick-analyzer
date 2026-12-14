@@ -8,6 +8,12 @@ A las 6:00:55 a. m., Vercel registró `PARTIAL_FAILURE` en el mismo despliegue (
 
 El acumulado era de 28,290 pendientes y 865 DNP sin acción, sin inscripciones tardías ni claves duplicadas. El recálculo por posición original y Top 1/3/5/7/10 coincidió en los 772 grupos de las seis metodologías. Las unidades liquidadas, ganadas, perdidas y netas fueron cero, sin denominador para accuracy ni ROI y sin pares decididos con Pick. Quedan pendientes la recuperación en un ciclo natural posterior y la primera liquidación con resultado verificable.
 
+### Recuperación de la captura a las 6:30 y 7:00 a. m. PR
+
+El 14 de diciembre, los dos ciclos naturales siguientes terminaron OK en el mismo despliegue. A las 6:30:39 a. m. (`fwr8q-1797244225417-d378c499b6d1`), Supabase registró 16 inscripciones prepartido en ocho juegos. A las 7:00:35 a. m. (`qvvpd-1797246025599-0319b5e87a5b`), registró otras 12 en tres juegos. Cada ciclo reportó 44 intentos de captura, cero expiraciones, 99 juegos pendientes, cero intentos de liquidación y cero llamadas del tracker a proveedores. Sigue sin determinarse cuántos contratos, si alguno, quedaron fuera del ciclo de las 6:00.
+
+Al corte de las 7:09 a. m. había 28,318 inscripciones pendientes y 865 DNP sin acción. La revisión encontró cero inscripciones tardías o duplicadas. El recálculo por posición original y Top 1/3/5/7/10 coincidió en los 772 grupos de las seis metodologías. Las unidades liquidadas, ganadas, perdidas y netas siguen en cero. Accuracy y ROI carecen de denominador y hay cero pares decididos con Pick. Sigue pendiente la primera liquidación verificable contra el box final o el PBP del período.
+
 ## 84 inscripciones sin acción por DNP · noche del 13 de diciembre de 2026
 
 El ciclo natural de las 11:30:28 p. m. de Puerto Rico (`c2mpp-1797219025219-781d3989a438`) registró 84 intentos de liquidación. Supabase registró 84 DNP entre las 11:30:27 y las 11:30:28 p. m., todos con valor estadístico nulo. El ciclo de las 12:00:27 a. m. del 14 de diciembre (`pvbmf-1797220825247-7462fdefcc10`) registró cero intentos. Ambos terminaron OK, con 99 partidos pendientes y cero llamadas del tracker a proveedores.
