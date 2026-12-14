@@ -1,5 +1,18 @@
 # NBA Cheat Sheets · control de publicación en producción
 
+## Recuperación de la captura tras el fallo de las 6:00 p. m. · 14 de diciembre de 2026
+
+Los dos ciclos naturales siguientes terminaron OK en el despliegue de producción `dpl_DbAqrgs1FUpkaAkh9WHzSuNE3L3W`. Supabase confirmó que las 82 inscripciones se registraron antes del inicio de sus partidos.
+
+| Hora de Puerto Rico | Solicitud de Vercel | Inscripciones prepartido | Partidos con inscripciones |
+| --- | --- | ---: | ---: |
+| 6:30:40 p. m. | `jnmk9-1797287425293-5bb75ea28828` | 17 | 4 |
+| 7:00:41 p. m. | `df5mw-1797289225497-2e175456234f` | 65 | 10 |
+
+Cada ciclo reportó 54 intentos de captura, cero expiraciones, 99 partidos pendientes, cero intentos de liquidación y cero llamadas del tracker a proveedores. La cobertura del ciclo fallido de las 6:00 p. m. sigue sin verificar.
+
+Al corte de las 7:06:59 p. m., había 28,700 inscripciones pendientes y 886 DNP sin acción. No se encontraron inscripciones tardías ni claves duplicadas. El recálculo por posición original y Top 1/3/5/7/10 coincidió en los 772 grupos de las seis metodologías. Hubo cero unidades liquidadas y cero pares decididos con Pick. Las unidades ganadas, perdidas y netas siguen nulas. La tasa de aciertos y el ROI siguen sin denominador. Continúa pendiente el primer acierto o fallo contractual.
+
 ## Fallo de captura y liquidación del 14 de diciembre de 2026 a las 6:00 p. m. PR
 
 El ciclo de las 5:30 p. m. terminó OK a las 5:30:38 p. m. (solicitud `fqmr7-1797283825227-df59fdecab58`). Registró 54 intentos de captura, cero expiraciones, 99 partidos pendientes y cero intentos de liquidación.
