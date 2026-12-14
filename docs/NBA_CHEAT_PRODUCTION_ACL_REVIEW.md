@@ -1,5 +1,18 @@
 # NBA Cheat Sheets · control de publicación en producción
 
+## 84 inscripciones sin acción por DNP · noche del 13 de diciembre de 2026
+
+El ciclo natural de las 11:30:28 p. m. de Puerto Rico (`c2mpp-1797219025219-781d3989a438`) registró 84 intentos de liquidación. Supabase registró 84 DNP entre las 11:30:27 y las 11:30:28 p. m., todos con valor estadístico nulo. El ciclo de las 12:00:27 a. m. del 14 de diciembre (`pvbmf-1797220825247-7462fdefcc10`) registró cero intentos. Ambos terminaron OK, con 99 partidos pendientes y cero llamadas del tracker a proveedores.
+
+| Partido | Jugador | Inscripciones DNP | Períodos | SHA-256 del box normalizado |
+|---|---|---:|---|---|
+| 21718258 | 3547276 | 19 | FT y Q1 | `99affb19727234577b968714e55ac5069d163ecf13502a8b5e5c3c17014dfc65` |
+| 21718259 | 201 | 21 | FT y Q1 | `965923ce1c01ff1050204d35913578413683a78ebb61b3b9b308afdb588b354c` |
+| 21718259 | 1057268940 | 12 | FT | `965923ce1c01ff1050204d35913578413683a78ebb61b3b9b308afdb588b354c` |
+| 21718260 | 3547245 | 32 | FT | `21efa71fbefce17e2dc0fc3fc717f476681d047764da26a3a218b896cc87d8bc` |
+
+Los cuatro registros normalizados muestran cero minutos, puntos, rebotes, asistencias y triples. Al corte de las 12:04 a. m. había 27,130 pendientes y 865 DNP. El recálculo por posición original y por Top 1/3/5/7/10 coincidió en los 772 grupos de las seis metodologías. Los pendientes y DNP quedaron excluidos del rendimiento. Las unidades liquidadas, ganadas, perdidas y netas siguen en cero, sin denominador para accuracy ni ROI y sin pares decididos con Pick. No se detectaron claves duplicadas ni inscripciones tardías. Sigue pendiente la primera liquidación que permita verificar un resultado con acción.
+
 ## Fallo de captura y liquidación · 13 de diciembre de 2026
 
 El ciclo natural de las 5:30:34 p. m. de Puerto Rico terminó OK (`kmxll-1797197425328-e1285c8b1fc3`). Registró 44 intentos de captura, 95 partidos pendientes y cero intentos de liquidación. En el mismo despliegue, el ciclo de las 6:00 p. m. informó `PARTIAL_FAILURE` a las 6:01:00 p. m. (`4fvdp-1797199225284-1b2a39b93bcb`). Tanto la captura (`freeze`) como la liquidación (`settle`) devolvieron `FAILED`. Ambos ciclos registraron cero llamadas del tracker a proveedores. El recibo del fallo carece de causa técnica y de conteos por fase. Queda sin verificar la cobertura de ese ciclo.
