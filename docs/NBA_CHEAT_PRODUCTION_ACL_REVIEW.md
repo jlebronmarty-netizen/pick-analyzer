@@ -1,5 +1,11 @@
 # NBA Cheat Sheets · control de publicación en producción
 
+## Cobertura parcial del 15 de diciembre de 2026 a las 10:02 a. m. PR
+
+Vercel registró dos ciclos de producción OK, a las 9:30:28 a. m. (`b5ttb-1797341425220-493b884b7c8b`) y las 10:00:28 a. m. (`clxgl-1797343225242-17157be3b959`). Cada uno reportó 44 intentos de captura, cero expiraciones, 110 partidos pendientes, cero intentos de liquidación y cero llamadas a proveedores.
+
+El conector de lectura de Supabase devolvió el error interno `-32603` en las consultas del tracker y en una consulta mínima de diagnóstico. Queda pendiente cotejar las inscripciones y liquidaciones desde las 9:02:54 a. m. PR, así como las métricas y los pares de Pick. El último corte verificado en Supabase tenía 29,830 pendientes y 908 DNP. Los intentos de captura de Vercel no permiten determinar cuántas inscripciones se guardaron.
+
 ## 22 inscripciones sin acción por DNP · 15 de diciembre de 2026
 
 A las 3:30 a. m. de Puerto Rico, Supabase registró 22 DNP del partido 21718253 del 12 de diciembre. El box final normalizado de `nba_goat_player_game_research_v1` registra 0.000 minutos para ambos jugadores. El jugador 185 tenía 11 inscripciones de partido completo y dos de primer cuarto. El jugador 1028028993 tenía nueve de partido completo. Las 22 quedaron con valor nulo. El SHA-256 de la fuente del box es `1db3887b395fcf00539cd5c6a9b0ef408e830e38cba381c8d787bf17b5f2640e`.
