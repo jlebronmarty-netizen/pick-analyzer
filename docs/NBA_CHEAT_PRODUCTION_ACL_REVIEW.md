@@ -1,5 +1,13 @@
 # NBA Cheat Sheets · control de publicación en producción
 
+## 22 inscripciones sin acción por DNP · 15 de diciembre de 2026
+
+A las 3:30 a. m. de Puerto Rico, Supabase registró 22 DNP del partido 21718253 del 12 de diciembre. El box final normalizado de `nba_goat_player_game_research_v1` registra 0.000 minutos para ambos jugadores. El jugador 185 tenía 11 inscripciones de partido completo y dos de primer cuarto. El jugador 1028028993 tenía nueve de partido completo. Las 22 quedaron con valor nulo. El SHA-256 de la fuente del box es `1db3887b395fcf00539cd5c6a9b0ef408e830e38cba381c8d787bf17b5f2640e`.
+
+Vercel registró dos ciclos OK a las 3:30:28 a. m. (`c5rgt-1797319825066-4f1cba2c2fc2`) y las 4:00:28 a. m. (`s5qh9-1797321625168-1de05e8343da`). Ambos reportaron 44 intentos de captura, 110 partidos pendientes y cero llamadas a proveedores. Los intentos de liquidación fueron 22 y cero, respectivamente.
+
+Al corte de las 4:07 a. m., las 427 inscripciones nuevas estaban pendientes. El acumulado era de 29,757 pendientes y 908 DNP. Todas las inscripciones precedían al inicio del partido. El recálculo por posición original y Top 1/3/5/7/10 coincidió en los 772 grupos de las seis metodologías. Hubo cero unidades liquidadas y cero pares decididos con Pick. Las unidades ganadas, perdidas y netas siguen nulas. La tasa de aciertos y el ROI siguen sin denominador. Queda pendiente el primer acierto o fallo contractual.
+
 ## Fallo de captura y liquidación a medianoche del 15 de diciembre de 2026
 
 El ciclo del 14 de diciembre a las 11:30:32 p. m. de Puerto Rico terminó OK (`wrkmb-1797305425220-a169b1a7e45f`). Reportó cero intentos de captura y de liquidación, con 110 partidos pendientes.
