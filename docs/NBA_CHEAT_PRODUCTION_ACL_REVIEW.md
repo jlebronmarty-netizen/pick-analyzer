@@ -8,6 +8,12 @@ El ciclo anterior, a las 11:30:28 a. m. (`s22vq-1797348625416-ce624f03c585`), te
 
 El acumulado fue de 29,873 pendientes y 908 DNP sin acción. El recálculo por posición original y Top 1/3/5/7/10 coincidió en los 772 grupos de las seis metodologías. Hubo cero unidades liquidadas y cero pares decididos con Pick. Las unidades ganadas, perdidas y netas siguen nulas. La tasa de aciertos y el ROI siguen sin denominador.
 
+### Recuperación de la captura a las 12:30 p. m. y la 1:00 p. m. PR
+
+Los dos ciclos siguientes terminaron OK en el mismo despliegue. A las 12:30:29 p. m. (`mqkgx-1797352225501-2c7d23540961`), Supabase registró 21 inscripciones. A la 1:00:28 p. m. (`wpmdr-1797354025464-e5e1699e92cf`), registró otras 23. Todas precedían al inicio de sus partidos. Cada ciclo reportó 44 intentos de captura, cero expiraciones, 110 partidos pendientes, cero intentos de liquidación y cero llamadas a proveedores. La cobertura del ciclo fallido del mediodía sigue sin verificar.
+
+Al corte de la 1:02 p. m., las 44 inscripciones nuevas seguían pendientes. El total era de 29,917 pendientes y 908 DNP sin acción. El cotejo de posiciones originales y Top 1/3/5/7/10 coincidió en los 772 grupos de las seis metodologías. Hubo cero unidades liquidadas y cero pares decididos con Pick. Las unidades ganadas, perdidas y netas siguen nulas. La tasa de aciertos y el ROI siguen sin denominador.
+
 ## Cobertura parcial del 15 de diciembre de 2026 a las 10:02 a. m. PR
 
 Vercel registró dos ciclos de producción OK, a las 9:30:28 a. m. (`b5ttb-1797341425220-493b884b7c8b`) y las 10:00:28 a. m. (`clxgl-1797343225242-17157be3b959`). Cada uno reportó 44 intentos de captura, cero expiraciones, 110 partidos pendientes, cero intentos de liquidación y cero llamadas a proveedores.
