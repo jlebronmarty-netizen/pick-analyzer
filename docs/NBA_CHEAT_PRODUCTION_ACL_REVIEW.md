@@ -8,6 +8,10 @@ El 15 de diciembre a las 12:00:55 a. m., Vercel registró `PARTIAL_FAILURE` en e
 
 Entre el corte de las 11:03 p. m. y las 12:06 a. m., Supabase registró cero inscripciones y cero liquidaciones nuevas. El acumulado era de 29,352 pendientes y 886 DNP sin acción. La revisión encontró cero inscripciones tardías o duplicadas. El recálculo por posición original y Top 1/3/5/7/10 coincidió en los 772 grupos de las seis metodologías. Hubo cero unidades liquidadas y cero pares decididos con Pick. Las unidades ganadas, perdidas y netas siguen nulas. La tasa de aciertos y el ROI siguen sin denominador.
 
+**Seguimiento al 15 de diciembre a la 1:08 a. m. PR.** Los dos ciclos posteriores terminaron OK en el mismo despliegue, a las 12:30:27 a. m. (`9kvp5-1797309025422-288f4aee30ab`) y a la 1:00:27 a. m. (`9c6s5-1797310825532-d0a17ceb9e24`). Cada uno reportó 110 partidos pendientes, cero intentos de captura o liquidación y cero llamadas del tracker a proveedores. Estos ciclos confirman que volvió a ejecutarse el tracker. La cobertura del ciclo de medianoche sigue sin verificar.
+
+Supabase mantuvo 29,352 inscripciones pendientes y 886 DNP sin acción. El recálculo coincidió en los 772 grupos de las seis metodologías. Sigue pendiente verificar la primera liquidación con acierto o fallo.
+
 ## Recuperación de la captura tras el fallo de las 6:00 p. m. · 14 de diciembre de 2026
 
 Los dos ciclos naturales siguientes terminaron OK en el despliegue de producción `dpl_DbAqrgs1FUpkaAkh9WHzSuNE3L3W`. Supabase confirmó que las 82 inscripciones se registraron antes del inicio de sus partidos.
