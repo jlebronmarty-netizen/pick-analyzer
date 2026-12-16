@@ -8,6 +8,12 @@ El ciclo anterior terminó OK a las 5:30:37 p. m. en el mismo despliegue (solici
 
 El acumulado era de 31,714 inscripciones pendientes y 924 DNP sin acción. El recálculo por posición original y Top 1/3/5/7/10 coincidió en los 772 grupos de las seis metodologías. Hubo cero pares decididos con Pick. Las unidades liquidadas, ganadas, perdidas y netas fueron cero. La tasa de aciertos y el ROI siguen sin denominador. Queda pendiente la primera liquidación con acierto o fallo verificable contra el box final normalizado o el PBP conciliado del período.
 
+### Recuperación de la captura a las 6:30 y 7:00 p. m. PR
+
+El 16 de diciembre, los dos ciclos naturales posteriores al fallo terminaron OK en el mismo despliegue. A las 6:30:37 p. m. (solicitud `xl7wr-1797460225208-7b6d94915d7e`), Supabase registró cinco inscripciones en ese minuto. A las 7:00:35 p. m. (`nxwxs-1797462025285-7155e10cde3a`) registró otras 46. Las 51 precedían al inicio de sus partidos y seguían pendientes al corte de las 7:09 p. m. Cada ciclo reportó 52 intentos de captura, cero expiraciones, 111 partidos pendientes, cero intentos de liquidación y cero llamadas a proveedores. La cobertura del ciclo fallido de las 6:01 p. m. sigue sin verificar.
+
+Supabase mostraba 31,765 inscripciones pendientes y 924 DNP sin acción. El recálculo por posición original y Top 1/3/5/7/10 coincidió en los 772 grupos de las seis metodologías. Hubo cero pares decididos con Pick y cero unidades liquidadas, ganadas, perdidas o netas. La tasa de aciertos y el ROI siguen sin denominador.
+
 ## Fallo de captura y liquidación del 16 de diciembre de 2026 a las 6:00 a. m. PR
 
 A las 6:00:55 a. m. el tracker registró `PARTIAL_FAILURE` en producción. Captura y liquidación devolvieron `FAILED`, con cero llamadas a proveedores. El registro de la solicitud `7pbkx-1797415225154-bff2cd2bd7f3` del despliegue `dpl_DbAqrgs1FUpkaAkh9WHzSuNE3L3W` no identifica la causa ni cuántos contratos alcanzó a procesar. La cobertura de ese ciclo queda sin verificar.
