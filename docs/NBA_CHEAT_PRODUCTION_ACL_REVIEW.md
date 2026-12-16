@@ -8,6 +8,12 @@ El ciclo de las 5:30:33 a. m. terminó OK en el mismo despliegue (solicitud `75n
 
 Al corte de las 6:09 a. m., Supabase mostraba 31,246 pendientes y 924 DNP sin acción. El recálculo por posición original y Top 1/3/5/7/10 coincidió en los 772 grupos de las seis metodologías. No hubo pares decididos con Pick ni unidades liquidadas. El saldo económico fue cero, y la tasa de aciertos y el ROI siguen sin denominador. La primera liquidación con acierto o fallo sigue pendiente.
 
+### Recuperación de la captura a las 6:30 y 7:00 a. m. PR
+
+Los dos ciclos naturales siguientes terminaron OK en el mismo despliegue de producción. A las 6:30:34 a. m. Vercel registró 44 intentos de captura (`wx69w-1797417025179-d1c6ce68450b`) y Supabase registró 20 inscripciones. A las 7:00:33 a. m. hubo 52 intentos (`gbmxp-1797418825685-0429e0df6f41`) y 28 inscripciones. Las 48 precedían al inicio de sus partidos. Cada ciclo reportó cero expiraciones, 111 partidos pendientes, cero intentos de liquidación y cero llamadas a proveedores. La cobertura del ciclo fallido de las 6:00 a. m. sigue sin verificar.
+
+Al corte de las 7:07 a. m. del 16 de diciembre había 31,294 pendientes y 924 DNP sin acción. El cotejo por posición original y Top 1/3/5/7/10 coincidió en los 772 grupos de las seis metodologías. Hubo cero pares decididos con Pick y cero unidades liquidadas, ganadas, perdidas o netas. La tasa de aciertos y el ROI siguen sin denominador.
+
 ## Fallo de captura y liquidación del 15 de diciembre de 2026 al mediodía
 
 A las 12:01:06 p. m. de Puerto Rico, Vercel registró `PARTIAL_FAILURE` en el ciclo del mediodía. La captura y la liquidación devolvieron `FAILED` y el tracker reportó cero llamadas a proveedores. El registro de la solicitud `74h2j-1797350425332-5fe4f07bf594`, despliegue `dpl_DbAqrgs1FUpkaAkh9WHzSuNE3L3W`, carece de causa técnica y de conteos por fase. La cobertura de ese ciclo queda sin verificar.
