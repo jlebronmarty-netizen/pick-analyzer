@@ -1,5 +1,13 @@
 # NBA Cheat Sheets · control de publicación en producción
 
+## Fallo de captura y liquidación del 16 de diciembre de 2026 a las 6:00 a. m. PR
+
+A las 6:00:55 a. m. el tracker registró `PARTIAL_FAILURE` en producción. Captura y liquidación devolvieron `FAILED`, con cero llamadas a proveedores. El registro de la solicitud `7pbkx-1797415225154-bff2cd2bd7f3` del despliegue `dpl_DbAqrgs1FUpkaAkh9WHzSuNE3L3W` no identifica la causa ni cuántos contratos alcanzó a procesar. La cobertura de ese ciclo queda sin verificar.
+
+El ciclo de las 5:30:33 a. m. terminó OK en el mismo despliegue (solicitud `75nzq-1797413425366-2cf74aa3ee5b`). Reportó 44 intentos de captura, cero expiraciones, 111 partidos pendientes, cero intentos de liquidación y cero llamadas a proveedores. Las 94 inscripciones desde el corte anterior se registraron a las 5:30 a. m., antes de sus partidos, y seguían pendientes.
+
+Al corte de las 6:09 a. m., Supabase mostraba 31,246 pendientes y 924 DNP sin acción. El recálculo por posición original y Top 1/3/5/7/10 coincidió en los 772 grupos de las seis metodologías. No hubo pares decididos con Pick ni unidades liquidadas. El saldo económico fue cero, y la tasa de aciertos y el ROI siguen sin denominador. La primera liquidación con acierto o fallo sigue pendiente.
+
 ## Fallo de captura y liquidación del 15 de diciembre de 2026 al mediodía
 
 A las 12:01:06 p. m. de Puerto Rico, Vercel registró `PARTIAL_FAILURE` en el ciclo del mediodía. La captura y la liquidación devolvieron `FAILED` y el tracker reportó cero llamadas a proveedores. El registro de la solicitud `74h2j-1797350425332-5fe4f07bf594`, despliegue `dpl_DbAqrgs1FUpkaAkh9WHzSuNE3L3W`, carece de causa técnica y de conteos por fase. La cobertura de ese ciclo queda sin verificar.
