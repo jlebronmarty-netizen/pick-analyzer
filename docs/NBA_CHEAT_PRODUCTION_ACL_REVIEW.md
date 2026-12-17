@@ -8,6 +8,12 @@ El ciclo de las 5:30:29 a. m. terminó OK en el mismo despliegue (solicitud `m2p
 
 Al corte de las 6:01 a. m., Supabase mostraba 33,150 inscripciones pendientes y 945 DNP sin acción. El recálculo por posición original y Top 1/3/5/7/10 coincidió en los 772 grupos de las seis metodologías. Hubo cero pares decididos con Pick y cero unidades liquidadas, ganadas, perdidas o netas. La tasa de aciertos y el ROI siguen sin denominador. La primera liquidación con acierto o fallo sigue pendiente de verificación.
 
+### Recuperación de los ciclos de las 6:30 y 7:00 a. m. PR
+
+El 17 de diciembre de 2026, los ciclos naturales de las 6:30:29 a. m. (`xnhhb-1797503425241-050344491174`) y las 7:00:29 a. m. (`g8gwc-1797505225439-3ce27bccfd02`) terminaron OK en producción. Cada ciclo reportó 44 intentos de captura, cero expiraciones, 124 partidos pendientes, cero intentos de liquidación y cero llamadas a proveedores. Supabase registró tres inscripciones a las 6:30 y una a las 7:00, todas antes del inicio. La cobertura de la ejecución fallida de las 6:00 sigue sin verificar.
+
+Al corte de las 7:03 a. m., había 33,154 inscripciones pendientes y 945 DNP sin acción. El recálculo desde las inscripciones y sus resultados coincidió con la vista de rendimiento en los 772 grupos de posición original y Top 1/3/5/7/10 de las seis metodologías. Hubo cero unidades liquidadas, ganadas, perdidas o netas y cero pares decididos con Pick. Accuracy y ROI siguen sin denominador. Sigue pendiente la primera liquidación con acierto o fallo.
+
 ## Fallo de captura y liquidación del 16 de diciembre de 2026 a las 6:01 p. m. PR
 
 A las 6:01:07 p. m. de Puerto Rico, Vercel registró `PARTIAL_FAILURE` en el ciclo natural de producción. La captura y la liquidación devolvieron `FAILED` y el tracker reportó cero llamadas a proveedores. El registro de la solicitud `j6gd2-1797458425136-e4f34ea5ffef`, del despliegue `dpl_DbAqrgs1FUpkaAkh9WHzSuNE3L3W`, no detalla la causa ni el número de contratos procesados. La cobertura del ciclo queda sin verificar.
