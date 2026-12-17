@@ -1,5 +1,19 @@
 # NBA Cheat Sheets · control de publicación en producción
 
+## 56 inscripciones sin acción por DNP · tarde del 17 de diciembre de 2026
+
+Los ciclos naturales de las 12:30 y la 1:00 p. m. de Puerto Rico reportaron 21 y 35 intentos de liquidación. Supabase registró el mismo número de DNP en cada ciclo. Todos fueron contratos de partido completo con valor estadístico y resultado de Pick nulos.
+
+| Hora PR | Partido | Jugador | Inscripciones DNP |
+|---|---:|---:|---:|
+| 12:30 p. m. | 21718289 | 265 | 1 |
+| 12:30 p. m. | 21718289 | 1091349196 | 20 |
+| 1:00 p. m. | 21718290 | 1028028501 | 35 |
+
+El box normalizado archivado antes de cada liquidación registra 0.000 minutos para los tres jugadores. Los SHA-256 de las fuentes son `be4ab53b97e488d85a4fe48929e86ea7b50f75a692ab07d6950f6b4f262608ea` (21718289) y `4d69731ec2e21ee8f57edaced9f4c5e73e25423c11b89f29ce0c41f07e905343` (21718290). Vercel registró ambos ciclos como OK, con cero capturas intentadas y cero llamadas a proveedores (solicitudes `4mb9s-1797525025418-0e1d70215875` y `q6jmw-1797526825443-e2b6c7ab3666`).
+
+Quedan 33,126 inscripciones pendientes y 1,055 DNP. El cotejo por posición original y Top 1/3/5/7/10 coincidió en los 772 grupos de las seis metodologías. Las pendientes y los DNP quedaron fuera del rendimiento. Hubo cero unidades liquidadas, ganadas, perdidas o netas y cero pares decididos con Pick. Accuracy y ROI siguen sin denominador. La primera liquidación con acierto o fallo sigue pendiente.
+
 ## 54 inscripciones sin acción por DNP · 17 de diciembre de 2026
 
 A las 11:30 a. m. de Puerto Rico, Supabase marcó 54 inscripciones de partido completo como DNP, todas con valor estadístico nulo. El box normalizado de `nba_goat_player_game_research_v1`, archivado antes de la liquidación, registra 0.000 minutos y cero puntos, rebotes, asistencias y triples para cada jugador.
