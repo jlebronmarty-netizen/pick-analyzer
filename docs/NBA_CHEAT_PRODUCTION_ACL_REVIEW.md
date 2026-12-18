@@ -8,6 +8,12 @@ La ejecución anterior, a las 5:30:34 a. m. (solicitud `hjf68-1797586225076-d28c
 
 Al corte de las 6:04 a. m., Supabase mostraba 34,498 inscripciones pendientes y 1,055 DNP sin acción. Los conteos por posición original y Top 1/3/5/7/10 coincidieron en los 772 grupos de las seis metodologías. No se detectaron inscripciones tardías ni claves de inscripción duplicadas. Hubo cero unidades liquidadas y cero pares decididos con Pick. Sin aciertos ni fallos, accuracy y ROI siguen sin denominador. Sigue pendiente la primera liquidación verificable con resultado deportivo.
 
+### Ciclos posteriores al fallo
+
+El 18 de diciembre, los ciclos naturales de las 6:30:35 y las 7:00:34 a. m. PR terminaron OK en el mismo despliegue (solicitudes `vrdxf-1797589825783-65d5d3a5c5ca` y `qd8gk-1797591625119-f041f4d9c69a`). Cada ciclo reportó 52 intentos de captura, cero expiraciones, 127 partidos pendientes, cero intentos de liquidación y cero llamadas del tracker a proveedores. La cobertura del ciclo fallido de las 6:00 a. m. sigue sin acreditar.
+
+Al corte de las 7:09 a. m., Supabase registraba nueve inscripciones prepartido nuevas, 34,507 pendientes y 1,055 DNP sin acción. Los conteos por posición original y Top 1/3/5/7/10 coincidieron en los 772 grupos de las seis metodologías. Siguen en cero las unidades liquidadas y los pares decididos con Pick. La primera liquidación con acierto o fallo continúa pendiente.
+
 ## 56 inscripciones sin acción por DNP · tarde del 17 de diciembre de 2026
 
 Los ciclos naturales de las 12:30 y la 1:00 p. m. de Puerto Rico reportaron 21 y 35 intentos de liquidación. Supabase registró el mismo número de DNP en cada ciclo. Todos fueron contratos de partido completo con valor estadístico y resultado de Pick nulos.
