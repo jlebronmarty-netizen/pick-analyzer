@@ -1,5 +1,11 @@
 # NBA Cheat Sheets · control de publicación en producción
 
+## Fallo de liquidación · 19 de diciembre de 2026, 12:01 a. m. PR
+
+A las 00:01:55 PR, Vercel registró `PARTIAL_FAILURE` en la solicitud `gr4hh-1797652825518-0a7bb43b1fc4` del despliegue de producción `dpl_DbAqrgs1FUpkaAkh9WHzSuNE3L3W`. La captura reportó cero intentos y cero expiraciones. La liquidación devolvió `FAILED`, con causa y número de contratos procesados sin determinar. El tracker reportó cero llamadas a proveedores. La ejecución anterior, a las 23:30:29 PR del 18 de diciembre (`tf8dg-1797651025202-ac7ead514381`), terminó OK con 139 partidos pendientes y cero intentos de liquidación.
+
+Al corte de las 00:09 PR, Supabase conservaba 35,051 inscripciones pendientes y 1,057 DNP sin acción. Los 772 grupos de posiciones originales y Top 1/3/5/7/10 de las seis metodologías coincidieron con el recálculo. Hubo cero pares decididos con Pick y cero unidades liquidadas, ganadas, perdidas y netas. Accuracy y ROI siguen sin denominador. Queda sin verificar la cobertura de liquidación del ciclo de medianoche y sigue pendiente el primer acierto o fallo conciliado con su fuente deportiva.
+
 ## Dos inscripciones sin acción por DNP · 18 de diciembre de 2026, 7:30 p. m. PR
 
 El ciclo natural de las 7:30:35 p. m. registró dos intentos de liquidación (solicitud `nj6q7-1797636625191-d1d4faa025fd`). Ambas inscripciones corresponden al jugador 201 del partido 21718288, iniciado el 16 de diciembre a las 9:00 p. m. PR. El box normalizado de `nba_goat_player_game_research_v1`, archivado antes de las liquidaciones, registra 0.000 minutos, 0 puntos, 0 rebotes y 0 asistencias. SHA-256 de la fuente: `1064e44404345eb3409f1a8570b4c3f773bc966ff85598d46d240087aa16e339`.
