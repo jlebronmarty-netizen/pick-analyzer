@@ -1,5 +1,21 @@
 # NBA Cheat Sheets · control de publicación en producción
 
+## 66 inscripciones sin acción por DNP · 19 de diciembre de 2026, 4:30 y 5:00 a. m. PR
+
+Supabase registró 40 DNP en el ciclo de las 04:30 y 26 en el de las 05:00. Los boxes normalizados de `nba_goat_player_game_research_v1`, archivados antes de ambos ciclos, muestran cero minutos, puntos, rebotes y asistencias para los cinco jugadores. Las 66 inscripciones tienen valor estadístico y resultado de Pick nulos.
+
+| Hora PR | Partido | Jugador | Inscripciones DNP |
+|---|---:|---:|---:|
+| 04:30 | 21718299 | 85 | 5 |
+| 04:30 | 21718299 | 1057266813 | 11 |
+| 04:30 | 21718301 | 313 | 24 |
+| 05:00 | 21718303 | 277 | 5 |
+| 05:00 | 21718303 | 666633 | 21 |
+
+Vercel registró 40 intentos de liquidación a las 04:30:29 (`8692v-1797669025170-9dff0eec55aa`) y 26 a las 05:00:32 (`xln6p-1797670825423-4a2a2fea3c6c`). Ambas ejecuciones naturales terminaron OK con cero llamadas del tracker a proveedores.
+
+Al corte de las 05:08 PR quedaban 35,693 inscripciones pendientes y 1,177 DNP. El recálculo desde las posiciones originales coincidió en los 772 grupos de posiciones individuales y Top 1/3/5/7/10 de las seis metodologías. Las pendientes y los DNP quedaron fuera de los denominadores. Las unidades liquidadas, ganadas, perdidas y netas sumaron cero, con cero pares decididos con Pick. Accuracy y ROI siguen sin denominador. Sigue pendiente el primer acierto o fallo verificable.
+
 ## 54 inscripciones sin acción por DNP · 19 de diciembre de 2026, 4:00 a. m. PR
 
 Supabase registró 54 DNP a las 04:00:27 PR, todos con valor estadístico y resultado de Pick nulos. Los boxes normalizados de `nba_goat_player_game_research_v1`, archivados antes de la liquidación, muestran 0.000 minutos, cero puntos, cero rebotes y cero asistencias para los cuatro jugadores.
