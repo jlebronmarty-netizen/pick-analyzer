@@ -6,6 +6,12 @@ A las 00:01:55 PR, Vercel registró `PARTIAL_FAILURE` en la solicitud `gr4hh-179
 
 Al corte de las 00:09 PR, Supabase conservaba 35,051 inscripciones pendientes y 1,057 DNP sin acción. Los 772 grupos de posiciones originales y Top 1/3/5/7/10 de las seis metodologías coincidieron con el recálculo. Hubo cero pares decididos con Pick y cero unidades liquidadas, ganadas, perdidas y netas. Accuracy y ROI siguen sin denominador. Queda sin verificar la cobertura de liquidación del ciclo de medianoche y sigue pendiente el primer acierto o fallo conciliado con su fuente deportiva.
 
+### Ciclos posteriores al fallo
+
+El 19 de diciembre, los dos ciclos naturales siguientes terminaron OK en el mismo despliegue. A las 00:30:27 PR, Vercel registró la solicitud `l8h6x-1797654625168-882eacba2045`, y a la 01:00:27 PR, la solicitud `ncthg-1797656425586-fcd228180c2d`. Cada ciclo reportó 139 partidos pendientes, cero intentos de captura o liquidación y cero llamadas del tracker a proveedores. Sigue sin determinarse cuántos contratos revisó la fase de liquidación que falló a medianoche.
+
+A la 01:04 PR seguían pendientes 35,051 inscripciones y había 1,057 DNP sin acción. El recálculo de los 772 grupos de las seis metodologías coincidió con la vista de rendimiento. Las unidades liquidadas, ganadas, perdidas y netas seguían en cero, sin pares decididos con Pick ni denominador para accuracy o ROI.
+
 ## Dos inscripciones sin acción por DNP · 18 de diciembre de 2026, 7:30 p. m. PR
 
 El ciclo natural de las 7:30:35 p. m. registró dos intentos de liquidación (solicitud `nj6q7-1797636625191-d1d4faa025fd`). Ambas inscripciones corresponden al jugador 201 del partido 21718288, iniciado el 16 de diciembre a las 9:00 p. m. PR. El box normalizado de `nba_goat_player_game_research_v1`, archivado antes de las liquidaciones, registra 0.000 minutos, 0 puntos, 0 rebotes y 0 asistencias. SHA-256 de la fuente: `1064e44404345eb3409f1a8570b4c3f773bc966ff85598d46d240087aa16e339`.
