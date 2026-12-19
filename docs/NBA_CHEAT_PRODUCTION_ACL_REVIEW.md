@@ -1,5 +1,20 @@
 # NBA Cheat Sheets · control de publicación en producción
 
+## 54 inscripciones sin acción por DNP · 19 de diciembre de 2026, 4:00 a. m. PR
+
+Supabase registró 54 DNP a las 04:00:27 PR, todos con valor estadístico y resultado de Pick nulos. Los boxes normalizados de `nba_goat_player_game_research_v1`, archivados antes de la liquidación, muestran 0.000 minutos, cero puntos, cero rebotes y cero asistencias para los cuatro jugadores.
+
+| Partido | Jugador | Inscripciones DNP |
+|---|---:|---:|
+| 21718295 | 475 | 4 |
+| 21718295 | 17553994 | 4 |
+| 21718296 | 117 | 17 |
+| 21718296 | 414 | 29 |
+
+El ciclo de las 04:00:29 PR (`dmb7l-1797667225296-4073b8d8b606`) registró 54 intentos de liquidación. El de las 03:30:29 PR (`f7ft9-1797665425292-d2a91c4906a2`) registró cero. Ambos terminaron OK con cero llamadas del tracker a proveedores.
+
+Al corte había 35,602 inscripciones pendientes y 1,111 DNP. El recálculo por posición original y Top 1/3/5/7/10 coincidió en los 772 grupos de las seis metodologías. Los pendientes y DNP quedaron fuera de los denominadores. Las unidades liquidadas, ganadas, perdidas y netas siguen en cero, sin pares decididos con Pick. Accuracy y ROI siguen sin denominador. Queda pendiente el primer acierto o fallo verificable.
+
 ## Fallo de liquidación · 19 de diciembre de 2026, 12:01 a. m. PR
 
 A las 00:01:55 PR, Vercel registró `PARTIAL_FAILURE` en la solicitud `gr4hh-1797652825518-0a7bb43b1fc4` del despliegue de producción `dpl_DbAqrgs1FUpkaAkh9WHzSuNE3L3W`. La captura reportó cero intentos y cero expiraciones. La liquidación devolvió `FAILED`, con causa y número de contratos procesados sin determinar. El tracker reportó cero llamadas a proveedores. La ejecución anterior, a las 23:30:29 PR del 18 de diciembre (`tf8dg-1797651025202-ac7ead514381`), terminó OK con 139 partidos pendientes y cero intentos de liquidación.
