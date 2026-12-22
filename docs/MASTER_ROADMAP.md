@@ -4644,3 +4644,6 @@ Georgia's future ESPN event 401869545 has a confirmed time and an explicit TBD o
 ## Jornadas y navegación · PR #417
 
 Antes de habilitar otra liga, revisar el [estándar de jornadas](CHEAT_SHEETS_JORNADAS.md) en el PR #417. Pendientes NCAAB: contrato por operador, ventanas L10 incompletas y recuperación verificable del archivo acumulado.
+
+### Validación de recuperación de evidencia
+Comprobar en ciclos naturales dos páginas consecutivas del mismo evento TT. En NCAAB, documentar la revisión de acceso, cotejar un pronóstico prepartido y su final posterior. En NBA, verificar el registro estadístico por separado antes de la activación descrita en docs/NBA_SHEET_CONTINUOUS_REVIEW.md. Ninguno de estos hitos certifica rentabilidad.
