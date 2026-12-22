@@ -41,6 +41,16 @@ export function planTtRecovery(forecasts,outcomes,finals,runs,now=new Date()){
   ).find(x=>x.event_id!==candidates[0].event_id);
   if(recent){targets=[candidates[0],recent];strategy='OLDEST_AND_RECENT_UNTRIED';}
  }
+ // Reserve a slot for a persisted, unfinished page before a large queue
+ // of never-tried events consumes both requests. Rotate pending cursors by age.
+ const continuation=candidates.find(candidate=>candidate.page>1);
+ if(continuation&&targets.length===2&&!targets.some(t=>t.event_id===continuation.event_id)){
+  const previous=runs.filter(r=>r.sport==='TT'&&r.summary?.recoveries?.length)
+   .sort((a,b)=>b.started_at.localeCompare(a.started_at))[0];
+  const keepOldest=previous?.summary?.recovery_strategy==='RESUME_PAGE_AND_RECENT';
+  targets=[continuation,keepOldest?targets[0]:targets[1]];
+  strategy=keepOldest?'RESUME_PAGE_AND_OLDEST':'RESUME_PAGE_AND_RECENT';
+ }
  return {target:targets[0]??null,targets,strategy,backlog_events:events.size,skipped};
 }
 export function recoveryCursor(target,coverage){
