@@ -3835,3 +3835,5 @@ PR #417 · revisión privada de las tres interfaces, calendario PR y vigencia an
 TT reserva un espacio para continuar búsquedas paginadas y alterna el segundo entre eventos recientes y antiguos. NCAAB conserva el recibo de denegación. Después de confirmar acceso legítimo al origen, el operador puede reconocer exclusivamente el ID de esa ejecución mediante NCAAB_REVIEWED_DENIAL_ID; una denegación posterior vuelve a bloquear. El resumen conserva métricas históricas y marca la captura detenida. NBA mantiene las calificaciones contractuales y el laboratorio estadístico separados.
 
 NBA: cotejo del partido 21718291, posición 5 del ranking de puntos por condiciones. El recibo congelado de Andrew Nembhard (under 13.5, −111) coincide con la cuota archivada. El box final registra 10 puntos en 36:41. El evaluador experimental devolvió win en ambos escenarios; la regla contractual del recibo sigue NOT_VERIFIED.
+
+La portada, Today y el dashboard comparten el resumen de certificaciones. El historial se consulta aparte. El registro editorial comienza vacío.

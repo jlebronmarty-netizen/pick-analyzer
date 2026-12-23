@@ -4647,3 +4647,5 @@ Antes de habilitar otra liga, revisar el [estándar de jornadas](CHEAT_SHEETS_JO
 
 ### Validación de recuperación de evidencia
 Comprobar en ciclos naturales dos páginas consecutivas del mismo evento TT. En NCAAB, documentar la revisión de acceso, cotejar un pronóstico prepartido y su final posterior. En NBA, verificar el registro estadístico por separado antes de la activación descrita en docs/NBA_SHEET_CONTINUOUS_REVIEW.md. Ninguno de estos hitos certifica rentabilidad.
+
+Pendiente conectar certificaciones y selecciones vigentes a la evaluación prospectiva y a su mecanismo de suspensión.

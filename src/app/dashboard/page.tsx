@@ -1,3 +1,4 @@
+import SportCertificationOverview from '@/components/dashboard/SportCertificationOverview'
 import DashboardShell from '@/components/dashboard/DashboardShell'
 import DashboardSection from '@/components/dashboard/DashboardSection'
 import TodayDecisionPanel from '@/components/dashboard/TodayDecisionPanel'
@@ -15,15 +16,17 @@ export default function DashboardPage() {
       <DashboardSection
         id="today"
         eyebrow="Pick Analyzer"
-        title="Today's picks & performance"
-        description="Official recommendations, model edge and settled results, sport by sport."
+        title="Resumen de deportes"
       >
-        <Suspense fallback={<p role="status" className="text-sm text-slate-400">Loading certified performance…</p>}>
+        <SportCertificationOverview />
+        <details className="rounded-xl border border-slate-700 p-4"><summary className="cursor-pointer font-semibold">Historial y métricas de investigación</summary>
+        <Suspense fallback={<p role="status" className="text-sm text-slate-400">Cargando historial…</p>}>
           <OfficialPerformanceOverview />
         </Suspense>
-        <TodayDecisionPanel />
+        </details>
       </DashboardSection>
       <AdvancedEvidenceDisclosure>
+        <TodayDecisionPanel />
         <DashboardDeveloperGroups />
       </AdvancedEvidenceDisclosure>
     </DashboardShell>
