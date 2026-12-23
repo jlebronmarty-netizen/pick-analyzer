@@ -17,7 +17,7 @@ const certificates: readonly Certificate[] = [];
 export default function SportCertificationOverview() {
   const now = Date.now();
   const active = certificates.filter(c => Date.parse(c.validFrom) <= now && now < Date.parse(c.expiresAt));
-  return <section id="deportes" aria-label="Certificación por deporte" className="space-y-4">
+  return <section aria-label="Certificación por deporte" className="space-y-4">
     <h2 className="text-xl font-semibold">Certificación por deporte</h2>
     <p className="text-sm text-slate-300">{active.length === 0
       ? 'Todavía no hay estrategias con rentabilidad certificada. Entra a un deporte para ver sus selecciones experimentales y resultados.'
