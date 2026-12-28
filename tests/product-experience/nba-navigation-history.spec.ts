@@ -38,7 +38,7 @@ for(const viewport of [{name:'desktop',width:1440,height:1000},{name:'mobile',wi
   await page.route('**/api/nba/decision-board',route=>route.fulfill({json:board}));
   await page.goto('/');
   await expect(page.getByRole('heading',{name:'Deportes',exact:true,level:1})).toBeVisible();
-  const cta=page.locator('[data-sport-card="nba"]').getByRole('link',{name:'Abrir NBA: análisis y mercados',exact:true});
+  const cta=page.getByRole('region',{name:'Certificación por deporte',exact:true}).getByRole('link',{name:/^NBA\b/});
   await expect(cta).toBeVisible();
   await expect(cta).toHaveAttribute('href','/nba-decision-board');
   const sports=page.getByRole('navigation',{name:'Deportes',exact:true});
