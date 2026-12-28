@@ -37,7 +37,7 @@ export function Navigation({sport,enabled,stable=false,version}) {
     }
     return origin+"/"+target+"-cheat-sheets"+(q.size?"?"+q:"");
   }
-  return <><nav aria-label="Deporte" className={styles.sportNav}>{enabled.map(id=><Link key={id} href={href(id)} aria-current={sport===id?"page":undefined}>{id.toUpperCase()}</Link>)}</nav><p className={styles.note}>{stable?"Producción":"Vista previa"}{version?" · versión "+version:""}{stable&&<> · <a href={current}>Abrir versión vigente</a></>}</p></>;
+  return <><nav aria-label="Deporte" className={styles.sportNav}>{enabled.map(id=><Link key={id} href={href(id)} aria-current={sport===id?"page":undefined}>{id.toUpperCase()}</Link>)}</nav><p className={styles.navMeta}>{stable?"Producción":"Vista previa"}{version?" · versión "+version:""}{stable&&<> · <a href={current}>Abrir versión vigente</a></>}</p></>;
 }
 
 export function useJornada(date,cut,deadlines=[],frozen=false) {
