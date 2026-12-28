@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import styles from './sport-directory.module.css';
 import {PICK_SPORTS} from './SportDecisionNavigation';
 
 type Certificate = {
@@ -22,17 +23,18 @@ export default function SportCertificationOverview() {
     <p className="text-sm text-slate-300">{active.length === 0
       ? 'Todavía no hay estrategias con rentabilidad certificada. Entra a un deporte para ver sus selecciones experimentales y resultados.'
       : 'El verde identifica los deportes con una estrategia certificada vigente.'}</p>
-    <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+    <ul className={styles.grid}>
       {PICK_SPORTS.map(sport => {
         const strategies = active.filter(c => c.sport === sport.id);
         const certified = strategies.length > 0;
-        return <li key={sport.id} className="rounded-xl border border-slate-700 bg-slate-900/70 p-4">
-          <Link href={sport.href} prefetch={false} className="flex items-center justify-between gap-3 rounded focus-visible:outline-2 focus-visible:outline-teal-300">
-            <span className="font-semibold">{sport.label}</span>
-            <span className="flex items-center gap-2 text-sm">
+        return <li key={sport.id} className={styles.card}>
+          <Link href={sport.href} prefetch={false} className={styles.link}>
+            <span className={styles.label}>{sport.label}</span>
+            <span className={styles.state}>
               <span aria-hidden="true" className={'h-2.5 w-2.5 rounded-full '+(certified?'bg-green-400':'bg-slate-500')} />
               {certified?'Certificado':'Apagado'}
             </span>
+            <span aria-hidden="true" className={styles.arrow}>→</span>
           </Link>
           {strategies.map(c => <Link key={c.strategy+c.version} href={c.evidenceUrl} className="mt-2 block text-sm underline">{c.strategy} · {c.version}</Link>)}
         </li>;
