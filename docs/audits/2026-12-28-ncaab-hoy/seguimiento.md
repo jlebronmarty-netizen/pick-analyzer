@@ -22,3 +22,6 @@ PR en revisión. Al desplegarse, cada pronóstico nuevo guardará en su registro
 ## Verificación de la cartelera desde producción
 
 [PR operativo #441](https://github.com/jlebronmarty-netizen/pick-analyzer/pull/441). El ciclo natural puede comprobar una vez el incidente NCAAB:1996864 y conservar el resultado en `ncaab_daily_runs_v1`, ID `NCAAB_CALENDAR_REVIEW:NCAAB:1996864`. Un registro CALENDAR_VERIFIED permite el siguiente ciclo habitual. Un rechazo, una respuesta sin partidos válidos o una interrupción mantiene la pausa. Verificar por separado la captura, el pronóstico anterior al inicio y el recibo del piloto. El último requiere que la versión del piloto esté integrada.
+
+
+El 28 de diciembre a las 18:00:16 PR, Supabase registró CALENDAR_VERIFIED con HTTP 200, 36 partidos y una consulta. A las 18:04 PR había cero pronósticos nuevos desde la prueba. Verificar la carga ordinaria del 29 de diciembre a las 00:00 PR y la hora de emisión respecto al inicio.
