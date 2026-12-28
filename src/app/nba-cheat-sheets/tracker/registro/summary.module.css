@@ -1,0 +1,7 @@
+.panel{margin:1.2rem 0;padding:clamp(1rem,3vw,1.6rem);border:1px solid #345362;border-radius:1rem;background:#10212c;color:#f1f8f7}
+.panel h2{margin:0;font:700 clamp(1.25rem,3vw,1.7rem)/1.2 system-ui}
+.panel p{margin:.55rem 0;color:#c0d1d5;line-height:1.5}
+.panel dl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.7rem;margin:1rem 0}
+.panel dl div{padding:.75rem;border-radius:.6rem;background:#182f3c}
+.panel dt{color:#c4d5d9;font-size:.85rem}.panel dd{margin:.25rem 0 0;color:white;font-size:1.55rem;font-weight:700;font-variant-numeric:tabular-nums}
+@media(max-width:600px){.panel dl{grid-template-columns:repeat(2,minmax(0,1fr))}}
