@@ -47,6 +47,46 @@ export function normalizeNcaab(e:EspnEvent,capturedAt:string):{schedule:Schedule
  const final=status.type.completed&&status.type.name==='STATUS_FINAL'&&/^\d+$/.test(h.score??'')&&/^\d+$/.test(a.score??'')?{event_id:schedule.event_id,home_id:h.id,away_id:a.id,scheduled_at:tip,home_score:Number(h.score),away_score:Number(a.score),captured_at:capturedAt,status:'FINAL'}:null;
  return {schedule,final};
 }
+// One production check for the incident reviewed on December 28. The primary key
+// makes the attempt single-use even across process crashes and redeployments.
+const reviewedCalendarIncident = 'NCAAB:1996864';
+async function checkReviewedCalendar(client: Awaited<ReturnType<typeof db>>, incident: string) {
+ const receiptId = 'NCAAB_CALENDAR_REVIEW:' + incident;
+ const {data: prior, error} = await client.from('ncaab_daily_runs_v1')
+  .select('status').eq('id', receiptId).maybeSingle();
+ if (error) throw Error('NCAAB_REVIEW_READ_FAILED');
+ if (prior) return {verified: prior.status === 'CALENDAR_VERIFIED', calls: 0};
+ const date = new Intl.DateTimeFormat('en-CA', {timeZone:'America/Puerto_Rico',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()).replaceAll('-','');
+ const url = BASE + '?dates=' + date + '&groups=50&limit=1000';
+ const claim = await client.from('ncaab_daily_runs_v1').insert({id:receiptId,status:'CALENDAR_CHECK_STARTED',provider_calls:1,detail:{incident,date}});
+ if (claim.error?.code === '23505') return {verified:false,calls:0};
+ if (claim.error) throw Error('NCAAB_REVIEW_CLAIM_FAILED');
+ let http: number | null = null;
+ let games = 0;
+ let verified = false;
+ try {
+  const response = await fetch(url,{cache:'no-store',redirect:'error',signal:AbortSignal.timeout(25000)});
+  http = response.status;
+  if (http === 200) {
+   const text = await response.text();
+   if (text.length > 15000000) throw Error('CALENDAR_TOO_LARGE');
+   const body = JSON.parse(text);
+   const at = new Date().toISOString();
+   if (body.leagues?.some((l: {abbreviation?:string}) => l?.abbreviation === 'NCAAM') &&
+       Array.isArray(body.events) && body.events.length > 0 && body.events.length < 1000) {
+    const events = body.events.map((e: EspnEvent) => normalizeNcaab(e,at).schedule);
+    games = events.length;
+    verified = events.every((e: Schedule) => e.home_id && e.away_id && Number.isFinite(Date.parse(e.scheduled_at))) &&
+     new Set(events.map((e: Schedule)=>e.event_id)).size === games &&
+     events.some((e: Schedule)=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/Puerto_Rico',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(e.scheduled_at)).replaceAll('-','')===date);
+   }
+  }
+ } catch { verified = false; }
+ const status = verified ? 'CALENDAR_VERIFIED' : 'CALENDAR_UNVERIFIED';
+ const saved = await client.from('ncaab_daily_runs_v1').update({status,completed_at:new Date().toISOString(),detail:{incident,date,http,games}}).eq('id',receiptId);
+ if (saved.error) throw Error('NCAAB_REVIEW_CLOSE_FAILED');
+ return {verified,calls:1};
+}
 export async function runNcaabDaily(){
  if(hash(profile)!=='0d503f8cb03e6782186b6b32a0d95267ec788214c9f333a9b9aec31f1052bd40')throw Error('NCAAB_FROZEN_PROFILE_MISMATCH');
  const client=await db(),id=randomUUID(),slot='NCAAB:'+Math.floor(Date.now()/900000);
@@ -59,7 +99,11 @@ export async function runNcaabDaily(){
   if(denied.error)throw Error('NCAAB_DENIAL_GUARD_FAILED');
   const denialId=denied.data?.[0]?.id;
   if(denialId && denialId!==process.env.NCAAB_REVIEWED_DENIAL_ID){
-   return {status:'BLOCKED_ACCESS_DENIED_REVIEW',denialId,providerCalls:0};
+   if (denialId !== reviewedCalendarIncident) return {status:'BLOCKED_ACCESS_DENIED_REVIEW',denialId,providerCalls:0};
+   const review = await checkReviewedCalendar(client, denialId);
+   if (!review.verified || review.calls) return {
+    status:review.verified?'CALENDAR_VERIFIED':'BLOCKED_ACCESS_DENIED_REVIEW',denialId,providerCalls:review.calls
+   };
   }
   const begin=await client.from('ncaab_daily_runs_v1').insert({id:slot,status:'RUNNING'});if(begin.error)throw Error('NCAAB_RUN_CREATE_FAILED');
   const original=await readAll('ncaab_daily_predictions_v1');if(!original.length)throw Error('NCAAB_SEED_REQUIRED');
