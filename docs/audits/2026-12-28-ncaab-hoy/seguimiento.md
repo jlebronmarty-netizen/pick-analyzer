@@ -1,0 +1,13 @@
+# Piloto privado Hoy · 28 de diciembre de 2026
+
+## Estado
+Diseño en revisión privada. Sin publicación en producción ni activación de predicciones oficiales. Ruta /piloto/hoy. La jornada histórica de referencia es el 12 de diciembre, hora PR. Los ejemplos son resultados del filtro calculados retrospectivamente sobre pronósticos archivados.
+
+## Auditoría de ganador NCAAB
+Reconciliación con reconcileNcaab, las predicciones diarias y los finales del archivo. PRESEASON V1 contiene 1,816 eventos distintos, con 1,816 registros anteriores al inicio programado. 1,267 aciertos, 500 fallos, 41 sin final y ocho en revisión. El modelo eligió correctamente en el 71.70% de los 1,767 decididos; el equipo designado local ganó en 1,230 (69.61%). En los 381 desacuerdos, el modelo acertó 209 y perdió 172. Brier del modelo en esos 1,767: 0.2072. FREE SCORE V1.1: cero emisiones identificadas en este registro. El challenger de calibración lateral es un experimento separado. El archivo sports_odds_snapshots no devolvió precios con coincidencia exacta de evento anteriores a la emisión. Cuotas, referencia de mercado y ROI quedan pendientes.
+
+## Regla candidata NCAAB_ML_75_V1
+Versión inicial propuesta el 28 de diciembre, antes de cualquier nueva jornada prospectiva del piloto. Usar solamente la selección archivada PRESEASON V1 para ganador con registro estrictamente anterior al inicio, probabilidad del lado seleccionado >= 0.75 y <= 1. Un evento por versión. Si falta una condición, pasar. No aplicar resultados o marcadores al filtro. No optimizar el umbral sobre estos 36 resultados. Cobertura del filtro: 36/1,816 pronósticos (1.98%), no una estimación sobre toda la cartelera NCAA. Los 36 tuvieron resultado final, los 36 acertaron y los 36 correspondieron al equipo designado local, que también acertó en todos. Brier del modelo en estos 36: 0.0448. Este subconjunto no acredita valor incremental ni rentabilidad.
+
+## Operación y siguiente control
+La última ejecución registrada del proceso fue ACCESS_DENIED el 13 de diciembre. La última jornada PR con pronósticos almacenados fue el 14 de diciembre. Para el 28 de diciembre se comprobaron cero pronósticos en ese archivo. Verificar acceso legítimo a la fuente antes de reanudar la captura. No intervenir el cron desde el piloto. Antes de medir rendimiento prospectivo de la regla, registrar sus selecciones y abstenciones por jornada de forma inmutable, verificar identidad y momento prepartido y observar el cierre del primer ciclo natural. Auditar contra favorito con precio capturado en cohortes idénticas cuando esté disponible. Pendiente aprobación visual para integrar la portada.
