@@ -24,7 +24,8 @@ export default async function Page({searchParams}){
  const bucket=new Date(day+'T12:00Z');
  if(params.grain==='week')bucket.setUTCDate(bucket.getUTCDate()-(bucket.getUTCDay()+6)%7);
  if(params.grain==='month')bucket.setUTCDate(1);
- const active=process.env.NBA_CHEAT_TRACKER_ENABLED==='true';
+ // Authorized private previews can exercise the read-only RPC without enabling the scheduler.
+ const active=process.env.NBA_CHEAT_TRACKER_ENABLED==='true'||process.env.VERCEL_ENV==='preview';
  let rows=[],failed=false;
  if(active){
   const response=await supabaseAdmin.rpc('read_nba_sheet_performance_filtered_v1',{
