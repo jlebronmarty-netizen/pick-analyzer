@@ -1,4 +1,5 @@
 import 'server-only';
+import {freezePilot} from '@/lib/ncaab-ml-pilot.mjs';
 import {createHash,randomUUID} from 'node:crypto';
 import {predictNcaab,reconcileNcaab,ncaabMetrics,type LiveObservation,type Schedule,type Final,NCAAB_MODEL} from '@/lib/ncaab-live';
 import {getNcaabCheckpoint} from './ncaab-checkpoint-read.service';
@@ -141,7 +142,8 @@ export async function runNcaabDaily(){
     }
     const f=predictNcaab(schedule,new Date().toISOString());
     if(f.state==='ABSTAIN'){abstentions.push(f);continue;}
-    const saved=await client.from('ncaab_daily_predictions_v1').upsert({id:NCAAB_MODEL+':'+f.event_id,event_id:f.event_id,scheduled_at:f.scheduled_at,created_at:f.created_at,source_id:sourceId,body:{...f,model:NCAAB_MODEL,profile_sha256:'4fd07cc48ade1b1accd1ebb0f00c0ea414e93a2991567d70ed4ac890c88fdbf4'}},{onConflict:'id',ignoreDuplicates:true});if(saved.error)throw Error('NCAAB_FORECAST_SAVE_FAILED');known.add(f.event_id);forecasts++;
+    const pilot = freezePilot({...f, model: NCAAB_MODEL}, event, capturedAt);
+    const saved=await client.from('ncaab_daily_predictions_v1').upsert({id:NCAAB_MODEL+':'+f.event_id,event_id:f.event_id,scheduled_at:f.scheduled_at,created_at:f.created_at,source_id:sourceId,body:{...f,model:NCAAB_MODEL,pilot,profile_sha256:'4fd07cc48ade1b1accd1ebb0f00c0ea414e93a2991567d70ed4ac890c88fdbf4'}},{onConflict:'id',ignoreDuplicates:true});if(saved.error)throw Error('NCAAB_FORECAST_SAVE_FAILED');known.add(f.event_id);forecasts++;
    }
   }
   const done=await client.from('ncaab_daily_runs_v1').update({status:'PASS',completed_at:new Date().toISOString(),provider_calls:calls,detail:{forecasts,outcomes,abstentions,lifecycle_updates:[...lifecycleUpdates.values()]}}).eq('id',slot);if(done.error)throw Error('NCAAB_RUN_CLOSE_FAILED');
