@@ -25,3 +25,8 @@ PR en revisión. Al desplegarse, cada pronóstico nuevo guardará en su registro
 
 
 El 28 de diciembre a las 18:00:16 PR, Supabase registró CALENDAR_VERIFIED con HTTP 200, 36 partidos y una consulta. A las 18:04 PR había cero pronósticos nuevos desde la prueba. Verificar la carga ordinaria del 29 de diciembre a las 00:00 PR y la hora de emisión respecto al inicio.
+
+
+## Registro prospectivo antes del ciclo de medianoche
+
+El [PR #442](https://github.com/jlebronmarty-netizen/pick-analyzer/pull/442) integró en main la escritura del recibo del 75% con cada pronóstico nuevo de PRESEASON V1. En la comprobación local de 1,816 pronósticos históricos hubo 36 selecciones y 1,780 pases. A las 20:02 PR del 28 de diciembre había cero emisiones nuevas desde la verificación de la cartelera. Pendiente confirmar el ciclo natural del 29 de diciembre, el número de eventos distintos y los recibos con selección, pase y cuota.
