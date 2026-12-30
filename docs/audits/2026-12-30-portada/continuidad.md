@@ -32,3 +32,7 @@ La vista previa instala una cabecera común desde el layout raíz, con acceso a 
 
 ## Revisión 4 · mercados primero
 Petición visual: retirar análisis manual, Vista técnica GOAT y Seguimiento V2 SHADOW de NBA. Mantener Top 25, Moneyline, Spread, Total, Player props y Cuartos/Mitades con los filtros y el orden de elegibilidad existentes. NBA deja de consultar decision-learning desde la jornada. En los demás deportes priorizar el tablero de su mercado, diferenciar proyección, cuota y resultado, y conservar las alertas de cobertura relevantes. NHL y NCAAB ya no montan los paneles manuales en la entrada. NFL, tenis, BSN y UFC presentan ganador y resultados por competición; MLB mantiene su navegación de mercados. Sin cambios en modelos ni liquidaciones. Publicación pendiente de aprobación visual. Ver PR #443 para comprobaciones y capturas.
+
+
+## Propuesta comercial · aprobación visual pendiente
+Consultar [diseño, auditoría, ensayos y tracker](./concepto-comercial.md) y [consulta retrospectiva NCAAB](./evaluacion-ncaab.sql). El prototipo privado Pick_Analyzer_Concepto.html y sus ocho capturas están en la Library del proyecto. Próximo punto de control: aprobación visual; conciliar 8/17 en totales NBA e investigar continuidad de la calibración prospectiva NCAAB. El prototipo no está en producción.
