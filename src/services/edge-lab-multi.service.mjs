@@ -1,3 +1,4 @@
+import {readById} from '../lib/archive-keyset.mjs';
 import 'server-only';
 import {createClient} from '@supabase/supabase-js';
 import {randomUUID} from 'node:crypto';
@@ -13,7 +14,13 @@ const RECOVERY_GATEWAY='https://sports-edge-hub.vercel.app/api/table-tennis/resu
 const T={sources:'edge_lab_multi_sources_v1',forecasts:'edge_lab_multi_forecasts_v1',outcomes:'edge_lab_multi_outcomes_v1',finals:'edge_lab_tt_finals_v1',runs:'edge_lab_multi_runs_v1',locks:'edge_lab_multi_locks_v1',budget:'edge_lab_tt_request_budget_v1'};
 function dbClient(){const url=process.env.NEXT_PUBLIC_SUPABASE_URL,key=process.env.SUPABASE_SERVICE_ROLE_KEY;if(!url||new URL(url).hostname!=='ynuocvexviorgdjrfthw.supabase.co'||!key)throw Error('DESTINATION_NOT_CONFIGURED');return createClient(url,key,{auth:{persistSession:false,autoRefreshToken:false}});}
 function checked(r,stage){if(r.error)throw Error('DB_'+stage+'_'+(/^[A-Z0-9]+$/.test(r.error.code??'')?r.error.code:'FAILED'));return r.data;}
-async function readAll(db,table,sport){if(!Object.values(T).includes(table))throw Error('INVALID_TABLE');let rows=[];for(let offset=0;offset<20000;offset+=500){let q=db.from(table).select('*').order('id').range(offset,offset+499);if(sport)q=q.eq('sport',sport);const page=checked(await q,'READ');rows.push(...page);if(page.length<500)return rows;}throw Error('READ_LIMIT_REACHED');}
+async function readAll(db,table,sport){
+ if(!Object.values(T).includes(table))throw Error('INVALID_TABLE');
+ return readById(()=>{
+  const query=db.from(table).select('*');
+  return sport?query.eq('sport',sport):query;
+ });
+}
 async function insertRows(db,table,rows,conflict='id'){let inserted=0;for(let i=0;i<rows.length;i+=100)inserted+=checked(await db.from(table).upsert(rows.slice(i,i+100),{onConflict:conflict,ignoreDuplicates:true}).select('id'),'INSERT').length;return inserted;}
 export async function gatewayRequest(request,action,page=1,team){
  const token=request.headers.get('x-vercel-oidc-token');if(!token)throw Error('SERVICE_IDENTITY_UNAVAILABLE');

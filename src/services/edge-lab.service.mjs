@@ -1,3 +1,4 @@
+import {readById} from '../lib/archive-keyset.mjs';
 import 'server-only';
 import {createClient} from '@supabase/supabase-js';
 import {randomUUID} from 'node:crypto';
@@ -9,7 +10,7 @@ const PROJECT='ynuocvexviorgdjrfthw';
 function client(){const url=process.env.NEXT_PUBLIC_SUPABASE_URL,key=process.env.SUPABASE_SERVICE_ROLE_KEY;if(!url||new URL(url).hostname!==PROJECT+'.supabase.co'||!key)throw Error('DESTINATION_NOT_CONFIGURED');return createClient(url,key,{auth:{persistSession:false,autoRefreshToken:false}});}
 const safe=e=>typeof e?.message==='string'&&/^[A-Z0-9_]+$/.test(e.message)?e.message:'EDGE_LAB_OPERATION_FAILED';
 const checked=r=>{if(r.error)throw Error('EDGE_LAB_DATABASE_ERROR');return r.data;};
-async function all(db,table){const out=[];for(let i=0;i<10000;i+=500){const rows=checked(await db.from(table).select('*').order('id').range(i,i+499));out.push(...rows);if(rows.length<500)return out;}throw Error('EDGE_LAB_READ_LIMIT');}
+async function all(db,table){return readById(()=>db.from(table).select('*'));}
 export function privateRequest(request){const h=process.env.VERCEL_URL;return process.env.VERCEL_ENV==='production'&&process.env.VERCEL==='1'&&typeof h==='string'&&/^[a-z0-9-]+\.vercel\.app$/.test(h)&&new URL(request.url).hostname===h&&request.headers.get('host')===h;}
 export async function previewSoccer(){const loaded=await loadSoccer(new Date());const now=new Date(),preview=loaded.errors.length?{rows:[],skipped:[]}:forecastRows(loaded.events,loaded.history,now,loaded.source);return {status:loaded.errors.length?'SOURCE_PARTIAL':'PREVIEW_ONLY',persisted:false,history_rows:loaded.history.length,events:loaded.events.length,coverage:loaded.source.coverage_dates,errors:loaded.errors,forecasts:preview.rows.map(r=>({event_id:r.event_id,home:r.home_name,away:r.away_name,market:r.market,status:r.status,scheduled_at:r.scheduled_at,selection:r.selection,probability:r.probability})),skipped:preview.skipped};}
 export async function runEdgeSoccer(){

@@ -16,10 +16,22 @@ export function ncaabEvidenceTime(value){
 export const ncaabTeamId=x=>typeof x==='string'&&/^\d{1,12}$/.test(x);
 export const ncaabEventId=x=>typeof x==='string'&&/^espn:\d{6,15}$/.test(x);
 export const ncaabHash=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x);
-export function ncaabCanonicalDigest(value){
- const canonical=x=>Array.isArray(x)?x.map(canonical):x&&typeof x==='object'?
+function canonical(x){
+ return Array.isArray(x)?x.map(canonical):x&&typeof x==='object'?
   Object.fromEntries(Object.keys(x).sort().map(k=>[k,canonical(x[k])])):x;
+}
+export function ncaabCanonicalDigest(value){
  return createHash('sha256').update(JSON.stringify(canonical(value))).digest('hex');
+}
+// Matches JSON.stringify of the complete array byte-for-byte without allocating it.
+export function ncaabArrayDigest(rows, project, sortKeys=false){
+ const hash=createHash('sha256').update('[');
+ for(let i=0;i<rows.length;i++){
+  const value=project(rows[i]);
+  if(i)hash.update(',');
+  hash.update(JSON.stringify(sortKeys?canonical(value):value));
+ }
+ return hash.update(']').digest('hex');
 }
 // Preserve the original byte-level JSON order and timestamp representation.
 // Legacy ledger hashes must never be replaced with the canonical evidence hash.

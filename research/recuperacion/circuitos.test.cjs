@@ -32,15 +32,14 @@ test('NBA contract and game accuracy stay distinct, pushes excluded',()=>{
  const v=calc(rows,'2026-12-30T00:00Z').total;
  assert.equal(v.decisionContracts,3);assert.equal(v.decisionGames,2);assert.equal(v.gameAccuracy,50);assert.equal(v.contractAccuracy,200/3);
 });
-test('writer never scans arbitrary forecasts without exact insert receipts',async t=>{
+test('writer resumes exclusively from the database inbox when a cycle has no new IDs',async t=>{
  const key='NCAAB_CALIBRATION_SHADOW_ENABLED',prior=process.env[key];process.env[key]='true';
  t.after(()=>{if(prior===undefined)delete process.env[key];else process.env[key]=prior});
- let queried=null;
- const chain={select(){return this},in(_,ids){queried=ids;return this},gte(){return this},lte(){return this},order(){return this},async limit(){return {data:[]}}};
+ const calls=[];const db={rpc(name,args){calls.push({name,args});return {abortSignal:async()=>({data:[]})}}};
+ const {pages}=await import('../../src/lib/archive-keyset.mjs');
  const {runNcaabProspectiveCalibrationShadow:run}=load('src/services/ncaab-calibration-shadow-writer.service.ts',{
- 'server-only':{},'@/lib/supabase-admin':{supabaseAdmin:{from(){return chain}}},
- '@/lib/ncaab-prospective-calibration-core.mjs':{},'@/lib/ncaab-calibration-evidence.mjs':{},'@/lib/ncaab-bounded-archive-reader.mjs':{}});
- assert.equal((await run({status:'PASS',forecasts:1})).status,'CORE_INSERT_RECEIPTS_UNVERIFIED');assert.equal(queried,null);
- const ids=['NCAAB_PRESEASON_V1:espn:401918095'];
- assert.equal((await run({status:'PASS',forecasts:1,insertedIds:ids})).status,'NO_FRESH_FROZEN_FORECASTS');assert.deepEqual(queried,ids);
+ 'server-only':{},'@/lib/supabase-admin':{supabaseAdmin:db},
+ '@/lib/ncaab-prospective-calibration-core.mjs':{},'@/lib/archive-keyset.mjs':{pages}});
+ assert.equal((await run({status:'PASS',forecasts:0})).status,'NO_FRESH_FROZEN_FORECASTS');
+ assert.equal(calls.length,1);assert.equal(calls[0].name,'ncaab_calibration_inbox_v2');
 });

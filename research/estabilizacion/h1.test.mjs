@@ -1,0 +1,14 @@
+import {PGlite} from '@electric-sql/pglite';
+import fs from 'node:fs';import assert from 'node:assert/strict';
+const db=new PGlite();await db.exec('create schema nba_v2_shadow;create table nba_v2_shadow.forecasts(id text,game_id int,tip timestamptz,record jsonb);create table nba_v2_shadow.judgments(forecast_id text,record jsonb)');
+const base={modelVersion:'nba-residual-20261120.1',modelHash:'1ec8aff30c264bec1f87917f326db5affb85f508457dc5031b16f80016101329',scope:'total_h1',side:'under',probability:.55,expectedValue:.05,projection:105,line:108.5,frozenAt:'2026-12-31T02:00:00Z',featuresAsOf:'2026-12-31T01:45:00Z',quoteAt:'2026-12-31T01:40:00Z',expiresAt:'2026-12-31T02:10:00Z',qualityStatus:'VALIDATED',contractVerified:true,americanOdds:-110};
+for(const [id,diff] of [['a',{}],['b',{side:'over',expectedValue:-.1}],['c',{americanOdds:null}],['d',{modelHash:'different'}]])await db.query("insert into nba_v2_shadow.forecasts values ($1,1,'2026-12-31T03:00Z',$2)",[id,{...base,...diff}]);
+for(const [id,r] of [['a','loss'],['a','loss'],['b','win'],['b','loss']])await db.query('insert into nba_v2_shadow.judgments values($1,$2)',[id,{result:r,actual:109}]);
+const rows=(await db.query(fs.readFileSync(new URL('nba-h1-detail.sql',import.meta.url),'utf8'))).rows;
+assert.equal(rows.length,3);const r=Object.fromEntries(rows.map(x=>[x.id,x]));
+assert.equal(r.a.selected,true);assert.equal(+r.a.net_units,-1);assert.equal(r.b.conflicting,true);assert.equal(r.b.selected,false);
+assert.equal(r.c.price_valid,false);assert.equal(r.c.net_units,null);const {performanceQuery}=await import('./nba-h1-performance.mjs');
+const groups=(await db.query(performanceQuery)).rows;
+assert.equal(Number(groups.find(x=>x.cohort==='EV positivo').roi_pct),-100);
+assert.equal(Number(groups.find(x=>x.side==='over').conflicts),1);
+await db.close();console.log('H1 validado: ambas direcciones, EV negativo, cuota ausente, pérdida, conflictos, hash fijo y deduplicación.');

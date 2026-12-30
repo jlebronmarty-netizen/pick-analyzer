@@ -1,3 +1,4 @@
+import {readById} from '../lib/archive-keyset.mjs';
 import 'server-only';
 import {createHash} from 'node:crypto';
 import {cache} from 'react';
@@ -54,9 +55,8 @@ async function fetchBody(url:string){
 }
 async function collect(db:Admin,league:League,source:string,year:number){
  if(league==='BSN'){
-  const {data,error}=await db.from('sport_events').select(BSN_SELECT).eq('sport_key','basketball_bsn').order('id').limit(1000);
-  if(error||!data||data.length>=1000)throw Error('BSN_ARCHIVE_UNAVAILABLE_OR_LIMIT');
-  const observedAt=new Date().toISOString(),rows=data as BsnEvent[];
+  const rows=await readById(()=>db.from('sport_events').select(BSN_SELECT).eq('sport_key','basketball_bsn')) as BsnEvent[];
+  const observedAt=new Date().toISOString();
   return {observedAt,sha256:hash(JSON.stringify(rows)),events:parseBsn(rows,observedAt),providerCalls:0};
  }
  if(league!=='NFL'||source!==NFLVERSE_SCHEDULE)throw Error('SOURCE_NOT_APPROVED');
