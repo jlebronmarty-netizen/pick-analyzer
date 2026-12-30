@@ -12,7 +12,7 @@ const button="rounded-lg border border-slate-600 px-4 py-2 text-sm font-semibold
 const input="mt-1 block rounded-lg border border-slate-600 bg-slate-950 px-3 py-2 text-slate-100";
 export default function NhlDashboard({report}:{report:NhlReport}){
   const [date,setDate]=useState("");const[outcome,setOutcome]=useState("ALL");const[page,setPage]=useState(0);
-  if(report.status==="UNAVAILABLE")return <section className="mlb-ui space-y-4"><h1 className="text-3xl font-bold">NHL</h1><p role="status" className="rounded-xl border border-amber-400/30 p-5 text-amber-200">{report.warning}</p><Link href="/today" className="text-teal-300">Volver a Today</Link><NhlManualFeaturesPanel/><NhlResearchAuditPanel/></section>;
+  if(report.status==="UNAVAILABLE")return <section className="mlb-ui space-y-4"><h1 className="text-3xl font-bold">NHL</h1><p role="status" className="rounded-xl border border-amber-400/30 p-5 text-amber-200">{report.warning}</p><Link href="/today" className="text-teal-300">Volver a Today</Link></section>;
   const r=report,s=r.summary,history=filterNhlHistory(r,date,outcome),pages=Math.max(1,Math.ceil(history.length/25)),current=Math.min(page,pages-1);
   const today=r.history.filter(p=>nhlDate(p.scheduledAt)===r.date).sort((a,b)=>a.scheduledAt.localeCompare(b.scheduledAt)||a.eventId.localeCompare(b.eventId)),opportunities=nhlOpportunities(r);
   const quoteCoverage='quoteCoverage' in r?r.quoteCoverage:undefined;
