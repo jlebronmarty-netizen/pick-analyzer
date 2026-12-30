@@ -1,0 +1,16 @@
+Bloque,Anterior,Actual,Evidencia
+1 · Infraestructura,Completado,Completado,Sin cambios operativos
+2 · Mercados,En validación,Inventario completado,29 fichas y 46 vías de recuperación
+3 · Métodos,En progreso,Parcial,103 combinaciones de versión y mercado; pesos externos sin verificar
+4 · Matrices,Completado,Completado,Detalle por fila en tracker
+5 · Causas,En progreso,Parcial,Causa NCAAF reproducida; primer fallo histórico NCAAB sin traza
+6 · Rendimiento,En progreso,Parcial,Faltan precios ejecutables y cierres comparables
+7 · Cuatro niveles,En validación,En validación,Denominador de calendario parcial
+8 · Aprendizaje,En progreso,En prueba,Congelación probada en aislamiento; falta ciclo natural
+9 · Recuperación,Completado,Plan completado,Tres mercados NCAAF reproducidos en rama
+10 · Continuidad,Completado,Completado,"Matriz, evidencia y bitácora actualizadas"
+11 · Datos,En validación,Parcial,"BSN, NHL y TT revisados; derechos y salud parcial"
+12 · Viabilidad,En validación,Pruebas retrospectivas completas,"15 evaluadas, 14 medibles y una exclusión temporal"
+13 · Fuentes,En progreso,Parcial,13 sondas nuevas; licencias y estabilidad longitudinal pendientes
+14 · Estadísticas,En validación,En validación,Reservas por fecha; falta prospectivo
+15 · Infraestructura y costo,En progreso,Estimación completada,Modelo incremental sin nueva suscripción; falta consumo medido en staging

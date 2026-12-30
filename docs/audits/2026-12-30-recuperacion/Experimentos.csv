@@ -1,0 +1,61 @@
+Deporte,Mercado,Modelo,Objetivos examinados,Evaluados,Cobertura %,MAE (marcador exacto: suma ambos),Acierto exacto redondeado %
+NBA,Total de equipo · partido,Media global anterior,346,268,77.5,9.718,1.87
+NBA,Total de equipo · partido,Últimos 5 ponderados,346,268,77.5,10.808,0
+NBA,Total de equipo · partido,Reciente + rival 50/50,346,268,77.5,9.649,3.36
+NBA,Total de equipo · partido,Reciente contraída a media (8),346,268,77.5,9.909,3.73
+NBA,Total de equipo · 2.ª mitad,Media global anterior,326,248,76.1,6.964,4.44
+NBA,Total de equipo · 2.ª mitad,Últimos 5 ponderados,326,248,76.1,7.671,4.84
+NBA,Total de equipo · 2.ª mitad,Reciente + rival 50/50,326,248,76.1,6.904,3.63
+NBA,Total de equipo · 2.ª mitad,Reciente contraída a media (8),326,248,76.1,7.001,4.84
+MLB,Total por equipo,Media global anterior,700,640,91.4,2.552,10.47
+MLB,Total por equipo,Últimos 5 ponderados,700,640,91.4,2.795,12.5
+MLB,Total por equipo,Reciente + rival 50/50,700,640,91.4,2.646,11.41
+MLB,Total por equipo,Reciente contraída a media (8),700,640,91.4,2.613,12.19
+MLB,Carreras limpias del abridor,Media global anterior,700,0,0.0,,
+MLB,Carreras limpias del abridor,Últimos 5 ponderados,700,0,0.0,,
+MLB,Carreras limpias del abridor,Reciente + rival 50/50,700,0,0.0,,
+MLB,Carreras limpias del abridor,Reciente contraída a media (8),700,0,0.0,,
+MLB,Hits de bateador,Media global anterior,700,571,81.6,0.658,41.86
+MLB,Hits de bateador,Últimos 5 ponderados,700,571,81.6,0.724,40.11
+MLB,Hits de bateador,Reciente + rival 50/50,700,571,81.6,0.684,40.28
+MLB,Hits de bateador,Reciente contraída a media (8),700,571,81.6,0.666,41.51
+MLB,Sencillos,Media global anterior,700,571,81.6,0.592,40.28
+MLB,Sencillos,Últimos 5 ponderados,700,571,81.6,0.6,46.94
+MLB,Sencillos,Reciente + rival 50/50,700,571,81.6,0.587,46.94
+MLB,Sencillos,Reciente contraída a media (8),700,571,81.6,0.591,46.94
+MLB,Home runs,Media global anterior,700,571,81.6,0.145,92.82
+MLB,Home runs,Últimos 5 ponderados,700,571,81.6,0.15,89.84
+MLB,Home runs,Reciente + rival 50/50,700,571,81.6,0.148,92.29
+MLB,Home runs,Reciente contraída a media (8),700,571,81.6,0.149,92.47
+MLB,Bases totales,Media global anterior,700,571,81.6,1.081,31.7
+MLB,Bases totales,Últimos 5 ponderados,700,571,81.6,1.249,27.32
+MLB,Bases totales,Reciente + rival 50/50,700,571,81.6,1.183,26.44
+MLB,Bases totales,Reciente contraída a media (8),700,571,81.6,1.13,27.15
+MLB,F5 total,Media global anterior,700,627,89.6,2.532,11.16
+MLB,F5 total,Últimos 5 ponderados,700,627,89.6,2.766,12.6
+MLB,F5 total,Reciente + rival 50/50,700,627,89.6,2.661,11.48
+MLB,F5 total,Reciente contraída a media (8),700,627,89.6,2.567,12.76
+MLB,F5 run line,Media global anterior,700,627,89.6,2.513,12.76
+MLB,F5 run line,Últimos 5 ponderados,700,627,89.6,2.833,13.56
+MLB,F5 run line,Reciente + rival 50/50,700,627,89.6,2.651,12.76
+MLB,F5 run line,Reciente contraída a media (8),700,627,89.6,2.608,14.04
+NCAAF,Totales de equipo,Media global anterior,1802,538,29.9,10.281,1.67
+NCAAF,Totales de equipo,Últimos 5 ponderados,1802,538,29.9,10.08,2.6
+NCAAF,Totales de equipo,Reciente + rival 50/50,1802,538,29.9,9.257,3.35
+NCAAF,Totales de equipo,Reciente contraída a media (8),1802,538,29.9,9.696,3.53
+Fútbol,Hándicap asiático,Media global anterior,62,16,25.8,2.052,18.75
+Fútbol,Hándicap asiático,Últimos 5 ponderados,62,16,25.8,2.0,12.5
+Fútbol,Hándicap asiático,Reciente + rival 50/50,62,16,25.8,1.755,0
+Fútbol,Hándicap asiático,Reciente contraída a media (8),62,16,25.8,2.038,6.25
+Fútbol,Marcador exacto,Media global anterior,62,16,25.8,2.395,0
+Fútbol,Marcador exacto,Últimos 5 ponderados,62,16,25.8,2.562,0
+Fútbol,Marcador exacto,Reciente + rival 50/50,62,16,25.8,1.964,0
+Fútbol,Marcador exacto,Reciente contraída a media (8),62,16,25.8,2.228,12.5
+Tenis de mesa,Número de sets,Media global anterior,3496,2169,62.0,0.615,39.0
+Tenis de mesa,Número de sets,Últimos 5 ponderados,3496,2169,62.0,0.75,36.51
+Tenis de mesa,Número de sets,Reciente + rival 50/50,3496,2169,62.0,0.692,38.31
+Tenis de mesa,Número de sets,Reciente contraída a media (8),3496,2169,62.0,0.686,37.81
+Tenis de mesa,Hándicap de sets,Media global anterior,3496,2169,62.0,1.991,0
+Tenis de mesa,Hándicap de sets,Últimos 5 ponderados,3496,2169,62.0,2.048,12.17
+Tenis de mesa,Hándicap de sets,Reciente + rival 50/50,3496,2169,62.0,1.939,8.94
+Tenis de mesa,Hándicap de sets,Reciente contraída a media (8),3496,2169,62.0,1.977,7.42

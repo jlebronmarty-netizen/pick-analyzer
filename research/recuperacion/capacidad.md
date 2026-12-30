@@ -1,0 +1,7 @@
+# Monitoreo de ciclos naturales
+
+Cada recibo se identifica por deporte, mercado, versión y slot. El productor debe entregar un calendario verificado, el número de eventos por analizar y la fecha límite en UTC. La cobertura cuenta juegos únicos. Las abstenciones explicadas cuentan como eventos atendidos. El reloj de resultados y liquidaciones continúa aun fuera de temporada. Perfiles y cadencias por disciplina están en B5_control_por_deporte.csv del informe.
+
+El evaluador de desarrollo se ejecuta con `node research/recuperacion/revisar-salud.mjs < recibos.json`. Salida 2 indica alerta, 0 permite leer OK, NO_EVENTS_EXPECTED o UNKNOWN_CALENDAR. La falta de calendario debe llegar al operador como estado indeterminado. Una conexión futura al cron existente debe guardar la transición por clave y motivo, avisar una sola vez, cerrar al primer recibo sano y preservar la incidencia anterior. Para evitar alertas de bajo volumen, usar el calendario oficial de la jornada y las cuotas realmente ofrecidas por mercado. Un mercado no ofertado es un pase explicado.
+
+El adaptador NCAAB propuesto deja el resultado de calibración en la fila del ciclo. Debe alertarse si el mayor contador de archivo alcanza 90% del límite del lector, o si hay insumos nuevos sin recibo. Una reparación futura del límite debe demostrar que conserva todos los juegos previos. Para los demás deportes, faltan los adaptadores del productor y el destino privado de notificación. No hay un nuevo cron ni un proceso de avisos activo.

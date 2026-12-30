@@ -19,16 +19,22 @@ async function all(table:string,select:string,timeColumn:string,asOf:string){
   }});
 }
 export async function runNcaabProspectiveCalibrationShadow(core:{
- status?:string;forecasts?:number}){
+ status?:string;forecasts?:number;insertedIds?:string[]}){
  if(process.env.NCAAB_CALIBRATION_SHADOW_ENABLED!=='true')
   return {status:'DISABLED',providerCalls:0,written:0};
  if(core?.status!=='PASS'||!Number.isSafeInteger(core?.forecasts)||
   (core.forecasts??0)<=0)
   return {status:'NO_NEW_CORE_FORECASTS',providerCalls:0,written:0};
+ const ids=core.insertedIds;
+ if(!Array.isArray(ids)||ids.length!==core.forecasts||new Set(ids).size!==ids.length||
+    ids.some(id=>typeof id!=='string'||!/^NCAAB_PRESEASON_V1:espn:\d{6,15}$/.test(id)))
+  return {status:'CORE_INSERT_RECEIPTS_UNVERIFIED',providerCalls:0,written:0};
+ if(ids.length>MAX_CANDIDATES)return {status:'NEW_FORECAST_SCAN_CAPPED',providerCalls:0,written:0};
  const at=new Date(),now=at.toISOString();
  const latest=await db.from('ncaab_daily_predictions_v1')
   .select('id,event_id,scheduled_at,created_at,body')
-  .gte('created_at',new Date(at.getTime()-8*60000).toISOString())
+  .in('id',ids)
+  .gte('created_at',new Date(at.getTime()-10*60000).toISOString())
   .lte('created_at',now)
   .gte('scheduled_at',new Date(at.getTime()+60*60000).toISOString())
   .order('created_at',{ascending:false}).limit(MAX_CANDIDATES+1);
@@ -46,7 +52,8 @@ export async function runNcaabProspectiveCalibrationShadow(core:{
   all('ncaab_daily_outcomes_v1','id,event_id,observed_at,source_id,body','observed_at',now)
  ]);
  if(p.status!=='OK'||o.status!=='OK')
-  return {status:'ARCHIVE_UNAVAILABLE_OR_CAPPED',providerCalls:0,written:0};
+  return {status:'ARCHIVE_UNAVAILABLE_OR_CAPPED',predictionRead:p.status,outcomeRead:o.status,providerCalls:0,written:0};
+ const archiveRows={predictions:p.rows.length,outcomes:o.rows.length,limit:MAX_ARCHIVE};
  const forecasts=ncaabUniqueEventIndex(p.rows);
  const outcomes=ncaabUniqueEventIndex(o.rows);
  const fresh=ncaabUniqueEventIndex(latest.data??[]);
@@ -65,14 +72,14 @@ export async function runNcaabProspectiveCalibrationShadow(core:{
  }
  if(!newRows.length)return {
   status:'NO_VALID_ASOF_CALIBRATION_CANDIDATES',providerCalls:0,written:0,
-  earlierVerifiedHistory:history.length,reasons};
+  earlierVerifiedHistory:history.length,reasons,archiveRows};
  const result=await db.from('ncaab_calibration_shadow_v1')
   .upsert(newRows,{onConflict:'id',ignoreDuplicates:true}).select('id');
  if(result.error)return {
   status:'SHADOW_INSERT_UNVERIFIED',providerCalls:0,written:0};
  return {status:'FROZEN_RESEARCH_ONLY',version:NCAAB_CALIBRATION_VERSION,
   providerCalls:0,written:result.data?.length??0,candidateRows:newRows.length,
-  earlierVerifiedHistory:history.length,reasons,originalForecastsChanged:false,
+  earlierVerifiedHistory:history.length,reasons,archiveRows,writeLimitReached:newRows.length===MAX_WRITES,originalForecastsChanged:false,
   originalSelectionChanged:false,officialPicksChanged:false,
   calibratedAccuracyValidated:false};
 }

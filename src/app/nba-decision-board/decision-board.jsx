@@ -201,7 +201,9 @@ export default function DecisionBoard(){
    <div className="mt-3 grid gap-2 sm:grid-cols-3 lg:grid-cols-5">
     {['moneyline','spread','total','props','periods'].map(m=>{const a=data?.accuracy?.[m];return <div key={m} className="rounded-lg bg-slate-950 p-3">
      <p className="text-xs text-slate-400">{markets[m]??(m==='periods'?'Cuartos/mitades':m)}</p>
-     <p className="mt-1 font-semibold">{a?.hitRate!=null?a.hitRate.toFixed(1)+'%':'Sin calibrar'}</p>
+     {a?.contractAccuracy!=null&&<p className="mt-1 font-semibold">Por contrato: {a.contractAccuracy.toFixed(2)}% · {a.wins}/{a.decisionContracts}</p>}
+     {a?.gameAccuracy!=null&&<p className="text-sm">Por partido: {a.gameAccuracy.toFixed(2)}% · {a.decisionGames} partidos</p>}
+     {a?.gameAccuracy==null&&a?.contractAccuracy==null&&<p>Sin muestra evaluable</p>}
      <p className="text-xs text-slate-400">Liquidaciones: {a?.settled??'Ver registro SHADOW'} · MAE: {decimal(a?.projectionMae,2)}</p>
     </div>})}
    </div>

@@ -92,7 +92,7 @@ export async function runNcaabDaily(){
  if(hash(profile)!=='0d503f8cb03e6782186b6b32a0d95267ec788214c9f333a9b9aec31f1052bd40')throw Error('NCAAB_FROZEN_PROFILE_MISMATCH');
  const client=await db(),id=randomUUID(),slot='NCAAB:'+Math.floor(Date.now()/900000);
  const {data:claimed,error:claimError}=await client.rpc('ncaab_daily_claim_v1',{run_id:id});if(claimError)throw Error('NCAAB_LOCK_FAILED');if(!claimed)return {status:'BUSY',providerCalls:0};
- let calls=0;const abstentions:LiveObservation[]=[];let forecasts=0,outcomes=0;const started=Date.now();
+ let calls=0;const abstentions:LiveObservation[]=[];const insertedIds:string[]=[];let forecasts=0,outcomes=0;const started=Date.now();
  try{
   const prior=await client.from('ncaab_daily_runs_v1').select('id').eq('id',slot).maybeSingle();if(prior.error)throw Error('NCAAB_DUPLICATE_GUARD_FAILED');if(prior.data)return {status:'REUSED_SLOT',providerCalls:0};
   const denied=await client.from('ncaab_daily_runs_v1').select('id').eq('status','ACCESS_DENIED')
@@ -143,11 +143,12 @@ export async function runNcaabDaily(){
     const f=predictNcaab(schedule,new Date().toISOString());
     if(f.state==='ABSTAIN'){abstentions.push(f);continue;}
     const pilot = freezePilot({...f, model: NCAAB_MODEL}, event, capturedAt);
-    const saved=await client.from('ncaab_daily_predictions_v1').upsert({id:NCAAB_MODEL+':'+f.event_id,event_id:f.event_id,scheduled_at:f.scheduled_at,created_at:f.created_at,source_id:sourceId,body:{...f,model:NCAAB_MODEL,pilot,profile_sha256:'4fd07cc48ade1b1accd1ebb0f00c0ea414e93a2991567d70ed4ac890c88fdbf4'}},{onConflict:'id',ignoreDuplicates:true});if(saved.error)throw Error('NCAAB_FORECAST_SAVE_FAILED');known.add(f.event_id);forecasts++;
+    const saved=await client.from('ncaab_daily_predictions_v1').upsert({id:NCAAB_MODEL+':'+f.event_id,event_id:f.event_id,scheduled_at:f.scheduled_at,created_at:f.created_at,source_id:sourceId,body:{...f,model:NCAAB_MODEL,pilot,profile_sha256:'4fd07cc48ade1b1accd1ebb0f00c0ea414e93a2991567d70ed4ac890c88fdbf4'}},{onConflict:'id',ignoreDuplicates:true}).select('id');if(saved.error)throw Error('NCAAB_FORECAST_SAVE_FAILED');known.add(f.event_id);
+    if(saved.data?.length===1){insertedIds.push(saved.data[0].id);forecasts++;}
    }
   }
   const done=await client.from('ncaab_daily_runs_v1').update({status:'PASS',completed_at:new Date().toISOString(),provider_calls:calls,detail:{forecasts,outcomes,abstentions,lifecycle_updates:[...lifecycleUpdates.values()]}}).eq('id',slot);if(done.error)throw Error('NCAAB_RUN_CLOSE_FAILED');
-  return {status:'PASS',providerCalls:calls,forecasts,outcomes,abstentions:abstentions.length,officialPicksModified:false};
+  return {status:'PASS',runSlot:slot,insertedIds,providerCalls:calls,forecasts,outcomes,abstentions:abstentions.length,officialPicksModified:false};
  }catch(error){const message=error instanceof Error?error.message:'NCAAB_RUN_FAILED';await client.from('ncaab_daily_runs_v1').update({status:message==='ACCESS_DENIED'?'ACCESS_DENIED':'FAILED',completed_at:new Date().toISOString(),provider_calls:calls,detail:{error:message,forecasts,outcomes,abstentions}}).eq('id',slot);throw Error(message);
  }finally{await client.from('ncaab_daily_lock_v1').update({expires_at:new Date().toISOString()}).eq('owner',id);}
 }

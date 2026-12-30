@@ -1,0 +1,12 @@
+Deporte,Expectativa,Control,Evidencia
+NBA,"Calendario del día, 15:35/23:35 UTC",Emparejar eventos futuros del board con recibos fuente/mercado y pasar explícitos.,"1,422 lados descartados SOURCE_UNAVAILABLE en último freeze; 194 juegos pendientes en Sheets."
+NHL,Dos ciclos naturales en jornada NHL,Separar portero probable/confirmado y PBP final.,PASS a 22:37 UTC; un juego LIVE no se declara sin final.
+NCAAB,Cuatro slots diarios y recibos con >=60 min de antelación,Alertar en el primer slot con inserciones nuevas sin recibo de calibración.,31 ciclos PASS con forecast desde el 22 de noviembre; flag efectivo true.
+NCAAF,"Calendario regular, carga por equipo y perfil por semana ISO del juego",Alertar por caída de miembros aun si hay cero partidos futuros; exigir perfil solo si corresponde pronosticar.,0/138 en archivo natural; 138/138 en rama.
+NFL,Semana y partidos futuros verificados,Guardar faltas de precio por evento; comprobar cierre tras final.,"OK; 238 de historia, 16 sin precio en resumen del colector."
+Fútbol,Calendario propio por liga; descanso entre jornadas,Reusar congelaciones válidas y revisar aplazados antes de alertar.,"LaLiga SUCCESS: 10 eventos, 20 reutilizaciones, cero inserciones."
+Tenis de mesa,Slots compartidos; tolerancia resultados >24h,Distinguir datos fin de sets y final asociado. Deduplicar por evento; no alertar tres veces por los tres mercados.,"1,016 ML vencidos; siete dobles cotejos en aislamiento."
+Tenis,"Separar ATP y WTA, horarios por torneo","Primera ronda/sorteo aún incompleto se monitoriza por torneo, no por días transcurridos.","Preflight 6 ATP + 6 WTA; recibo de fuente, cero históricos en el run."
+UFC,"Fecha del evento, estado de cada combate y cartelera",Reevaluar sustituciones y cambios de cartelera; no confundir card incompleta con final faltante.,PARTIAL; próximo evento visible el 16–17 enero UTC.
+BSN,Calendario local PR y temporada confirmada,Monitor de archivos independiente de pronósticos. Captura de equipos fallida con HTTP 200.,Tres archivos de juegos OK. Cero evidencia de pronóstico activo.
+MLB,Temporada regular/postemporada por separado,Desactivar expectativa de emisión diaria en offseason; vigilar resultados pendientes aunque termine la temporada.,"4,899 juegos en archivo multi-año; última fecha 28 octubre."

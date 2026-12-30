@@ -1,0 +1,43 @@
+Deporte,Mercado,Modelo frente a media,Desde,Hasta,Días,Observaciones,Delta MAE,IC exploratorio 2.5%,IC exploratorio 97.5%
+NBA,Total de equipo · partido,Últimos 5,2026-12-15,2026-12-30,11,110,0.782,-0.476,1.99
+NBA,Total de equipo · partido,Reciente + rival,2026-12-15,2026-12-30,11,110,0.296,-0.363,0.961
+NBA,Total de equipo · partido,Contraído,2026-12-15,2026-12-30,11,110,0.092,-0.781,0.92
+NBA,Total de equipo · 2.ª mitad,Últimos 5,2026-12-15,2026-12-30,11,104,0.655,-0.121,1.462
+NBA,Total de equipo · 2.ª mitad,Reciente + rival,2026-12-15,2026-12-30,11,104,0.309,-0.136,0.777
+NBA,Total de equipo · 2.ª mitad,Contraído,2026-12-15,2026-12-30,11,104,0.023,-0.366,0.444
+MLB,Total por equipo,Últimos 5,2026-04-13,2026-04-21,9,234,0.198,0.059,0.332
+MLB,Total por equipo,Reciente + rival,2026-04-13,2026-04-21,9,234,0.01,-0.064,0.067
+MLB,Total por equipo,Contraído,2026-04-13,2026-04-21,9,234,0.078,-0.007,0.155
+MLB,Hits de bateador,Últimos 5,2026-04-09,2026-04-15,7,204,0.079,0.05,0.118
+MLB,Hits de bateador,Reciente + rival,2026-04-09,2026-04-15,7,204,0.029,0.009,0.056
+MLB,Hits de bateador,Contraído,2026-04-09,2026-04-15,7,204,0.024,0.003,0.051
+MLB,Sencillos,Últimos 5,2026-04-09,2026-04-15,7,204,0.038,-0.019,0.095
+MLB,Sencillos,Reciente + rival,2026-04-09,2026-04-15,7,204,0.013,-0.008,0.041
+MLB,Sencillos,Contraído,2026-04-09,2026-04-15,7,204,0.013,-0.023,0.046
+MLB,Home runs,Últimos 5,2026-04-09,2026-04-15,7,204,0.007,-0.001,0.013
+MLB,Home runs,Reciente + rival,2026-04-09,2026-04-15,7,204,0.006,-0.001,0.012
+MLB,Home runs,Contraído,2026-04-09,2026-04-15,7,204,0.008,0.003,0.011
+MLB,Bases totales,Últimos 5,2026-04-09,2026-04-15,7,204,0.183,0.143,0.226
+MLB,Bases totales,Reciente + rival,2026-04-09,2026-04-15,7,204,0.103,0.074,0.125
+MLB,Bases totales,Contraído,2026-04-09,2026-04-15,7,204,0.08,0.052,0.11
+MLB,F5 total,Últimos 5,2025-05-02,2025-05-19,18,234,0.186,0.018,0.37
+MLB,F5 total,Reciente + rival,2025-05-02,2025-05-19,18,234,0.065,-0.042,0.164
+MLB,F5 total,Contraído,2025-05-02,2025-05-19,18,234,0.064,-0.063,0.204
+MLB,F5 run line,Últimos 5,2025-05-02,2025-05-19,18,234,0.46,0.311,0.622
+MLB,F5 run line,Reciente + rival,2025-05-02,2025-05-19,18,234,0.188,0.087,0.312
+MLB,F5 run line,Contraído,2025-05-02,2025-05-19,18,234,0.26,0.158,0.375
+NCAAF,Totales de equipo,Últimos 5,2026-11-25,2026-12-06,7,158,-0.585,-1.218,1.247
+NCAAF,Totales de equipo,Reciente + rival,2026-11-25,2026-12-06,7,158,-1.11,-1.594,0.431
+NCAAF,Totales de equipo,Contraído,2026-11-25,2026-12-06,7,158,-0.859,-1.186,0.017
+Fútbol,Hándicap asiático,Últimos 5,2026-12-20,2026-12-21,2,6,0.44,,
+Fútbol,Hándicap asiático,Reciente + rival,2026-12-20,2026-12-21,2,6,-0.379,,
+Fútbol,Hándicap asiático,Contraído,2026-12-20,2026-12-21,2,6,0.114,,
+Fútbol,Marcador exacto,Últimos 5,2026-12-20,2026-12-21,2,6,0.277,,
+Fútbol,Marcador exacto,Reciente + rival,2026-12-20,2026-12-21,2,6,-0.57,,
+Fútbol,Marcador exacto,Contraído,2026-12-20,2026-12-21,2,6,-0.093,,
+Tenis de mesa,Número de sets,Últimos 5,2026-12-12,2026-12-30,18,622,0.125,0.095,0.153
+Tenis de mesa,Número de sets,Reciente + rival,2026-12-12,2026-12-30,18,622,0.07,0.054,0.088
+Tenis de mesa,Número de sets,Contraído,2026-12-12,2026-12-30,18,622,0.074,0.054,0.092
+Tenis de mesa,Hándicap de sets,Últimos 5,2026-12-12,2026-12-30,18,622,0.06,-0.071,0.174
+Tenis de mesa,Hándicap de sets,Reciente + rival,2026-12-12,2026-12-30,18,622,-0.022,-0.097,0.04
+Tenis de mesa,Hándicap de sets,Contraído,2026-12-12,2026-12-30,18,622,0.007,-0.078,0.095

@@ -1,4 +1,5 @@
 import 'server-only';
+import {readPlayerSourceResponse} from '@/lib/nba/player-source-receipt.mjs';
 import {createHash} from 'node:crypto';
 import {supabaseAdmin as db} from '@/lib/supabase-admin';
 import {selectNbaPropsHistoryBackfillGame} from '@/lib/nba/goat-props-history-core.mjs';
@@ -48,11 +49,11 @@ export async function syncNbaPropsPlayerHistory(){
   providerCalls=1;
   const r=await fetch(url,{headers:{Authorization:key,Accept:'application/json'},cache:'no-store',redirect:'error',signal:AbortSignal.timeout(15000)});
   if(!r.ok||!(r.headers.get('content-type')??'').includes('application/json'))throw Error('NBA_PROPS_HISTORY_PROVIDER_UNAVAILABLE');
-  const payload=await r.json();
+  const {payload,receipt}=await readPlayerSourceResponse(r);
   if(!Array.isArray(payload?.data)||payload?.meta?.next_cursor!=null)throw Error('NBA_PROPS_HISTORY_INCOMPLETE_PAGE');
   const stats=payload.data;
   if(stats.length<10||stats.some((x:any)=>Number(x?.game?.id)!==gid||String(x?.game?.status_state??'').toLowerCase()!=='final'||!Number.isSafeInteger(Number(x?.player?.id))))throw Error('NBA_PROPS_HISTORY_FINAL_TRUTH_UNVERIFIED');
-  const data={player_stats:{data:stats},player_stats_captured_at:new Date().toISOString(),updated_at:new Date().toISOString()};
+  const data={player_stats:{data:stats},player_stats_original:receipt,player_stats_captured_at:receipt.receivedAt,updated_at:new Date().toISOString()};
   const hasContext=contexts.some((c:any)=>Number(c.provider_game_id)===gid);
   const write=hasContext
    ? await db.from('nba_game_context_v2').update(data).eq('game_id',gameId).is('player_stats',null).select('game_id')

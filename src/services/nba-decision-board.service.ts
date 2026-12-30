@@ -25,6 +25,8 @@ function accuracy(rows:any[],asOf:string){
   }));
   result[market]={settled:settled.length,pending:group.length-settled.length,wins,
    losses:decisions.length-wins,hitRate:measured.hitRate,uniqueGames:measured.uniqueGames,
+   contractAccuracy:decisions.length?100*wins/decisions.length:null,decisionContracts:decisions.length,
+   gameAccuracy:measured.hitRate,decisionGames:measured.decisionGames,
    projectionMae:measured.mae,evaluatedProjections:measured.errorGames,modelVersion:'nba_prediction_engine_v1',
    validationStatus:measured.decisionGames<100?'EXPLORATORY_SMALL_SAMPLE':'REQUIRES_INDEPENDENT_CALIBRATION'};
  }

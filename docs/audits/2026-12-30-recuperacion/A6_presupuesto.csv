@@ -1,0 +1,7 @@
+Flujo,Filas_día,Bytes_por_fila,MB_30_días,MB_30d_con_factor_2,API_extra_propuesta,Interpretación
+NCAAB · recibos,100,1423,4.269,8.538,0,Anexar al cron existente; reloj de congelación y recibo por ejecución.
+NBA · H1,10,2061,0.618,1.237,0,Seleccionar del ledger; SQL de lectura no necesita duplicar estas filas.
+TT · finales,100,724,2.172,4.344,0,"Primero releer archivos propios, conservar referencias en vez de nuevas copias."
+Mercados nuevos · proyección compacta,400,1500,18.0,36.0,0,Escenario: 20 mercados × 20 filas/día; tamaño supuesto.
+Originales de jugador NBA,4,32000,3.84,7.68,0,Escenario gzip de 24 KB codificado base64. Reusar llamadas existentes.
+Monitor,44,600,0.792,1.584,0,Escenario máximo 11 deportes × 4 cortes; adjuntar solo cambios a ciclo existente.
