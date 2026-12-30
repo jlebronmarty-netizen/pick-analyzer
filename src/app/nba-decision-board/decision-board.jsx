@@ -173,20 +173,20 @@ export default function DecisionBoard(){
   <header className="rounded-2xl border border-slate-700 bg-slate-950 p-5">
    <div className="flex flex-wrap justify-between gap-3">
     <div><p className="text-xs font-bold uppercase tracking-widest text-sky-300">Pick Analyzer · NBA</p>
-     <h1 className="mt-2 text-2xl font-bold">Decision Board</h1>
-     <p className="mt-2 text-sm text-slate-300">Se muestra solo el lado con señales favorables por contrato, de mayor a menor respaldo descriptivo. No son probabilidades calibradas ni apuestas oficiales.</p>
+     <h1 className="mt-2 text-2xl font-bold">Análisis de mercados</h1>
+     <p className="mt-2 text-sm text-slate-300">Consulta la línea y el lado que favorece el modelo. El orden refleja la señal de cada mercado.</p>
     </div>
     <div className="flex flex-wrap items-start gap-2">
      <a href="/nba-market-data" className="inline-flex h-9 items-center rounded-lg border border-slate-600 px-4 text-sm text-slate-200">Vista técnica GOAT</a>
      <a href="/nba-decision-v2" className="inline-flex h-9 items-center rounded-lg border border-slate-600 px-4 text-sm text-slate-200">Seguimiento V2 SHADOW</a>
-     <button type="button" onClick={refresh} disabled={loading} className="h-9 rounded-lg border border-sky-600 px-4 text-sm text-sky-200 disabled:opacity-50">{loading?'Actualizando…':'Actualizar sin consumir API'}</button>
+     <button type="button" onClick={refresh} disabled={loading} className="h-9 rounded-lg border border-sky-600 px-4 text-sm text-sky-200 disabled:opacity-50">{loading?'Actualizando…':'Actualizar vista'}</button>
     </div>
    </div>
    <div className="mt-4 grid grid-cols-2 gap-2 md:grid-cols-4">
-    {[['Partidos',data?.summary?.games??'—'],['En observación',data?.summary?.watchCandidates??'—'],['Picks calibrados',data?.summary?.calibratedPicks??0],['Última captura Hoops',data?.summary?.latestHoopsCapture?date(data.summary.latestHoopsCapture):'—']].map(([name,value])=>
+    {[['Partidos',data?.summary?.games??'—'],['En observación',data?.summary?.watchCandidates??'—'],['Picks calibrados',data?.summary?.calibratedPicks??'—'],['Última captura Hoops',data?.summary?.latestHoopsCapture?date(data.summary.latestHoopsCapture):'—']].map(([name,value])=>
     <div key={name} className="rounded-lg bg-slate-900 p-3"><p className="text-xs text-slate-400">{name}</p><p className="mt-1 text-lg font-semibold tabular-nums">{value}</p></div>)}
    </div>
-   <p className="mt-3 text-xs text-slate-400">Datos almacenados · {data?.asOf?date(data.asOf):'—'} · Sin llamadas a proveedores ni cambios a modelos oficiales.</p>
+   <p className="mt-3 text-xs text-slate-400">Datos almacenados · {data?.asOf?date(data.asOf):'—'} · Hora de Puerto Rico.</p>
   </header>
   <SportDecisionNavigation current="NBA" compact/>
   <nav aria-label="Mercados NBA" className="grid grid-cols-2 gap-2 md:grid-cols-3 lg:grid-cols-6">
