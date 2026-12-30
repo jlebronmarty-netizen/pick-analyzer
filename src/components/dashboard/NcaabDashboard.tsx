@@ -14,7 +14,7 @@ const time=(iso:string)=>new Intl.DateTimeFormat('es',{timeZone:'America/Puerto_
 const reasons:Record<string,string>={UNVERIFIED_TIP:'Horario sin verificar',MISSING_TEAM_HISTORY:'Sin historial de equipo',INSUFFICIENT_PREVIOUS_SEASON_HISTORY:'Historial previo insuficiente'};
 export default function NcaabDashboard({report}:{report:NcaabReport}){
  const [model,setModel]=useState('NCAAB_PRESEASON_V1'),[state,setState]=useState('FORECAST'),[date,setDate]=useState(()=>report.status==='AVAILABLE'&&report.data.continuousSync?ncaabDate(new Date().toISOString()):'ALL');
- if(report.status==='UNAVAILABLE')return <section className="mlb-ui space-y-5 p-6"><h1 className="text-3xl font-bold">NCAAB</h1><p role="alert" className="mt-5 text-amber-300">{report.warning}</p><Link href="/today">Volver al dashboard</Link><NcaabManualDataPanel/></section>;
+ if(report.status==='UNAVAILABLE')return <section className="mlb-ui space-y-5 p-6"><h1 className="text-3xl font-bold">NCAAB</h1><p role="alert" className="mt-5 text-amber-300">{report.warning}</p><Link href="/today">Volver al dashboard</Link></section>;
  const global=report.data.models.reduce((a,m)=>({w:a.w+m.wins,l:a.l+(m.losses??m.winnerDenominator-m.wins)}),{w:0,l:0});
  const numeric=collegeScoreAccuracy(report.data.observations);
  const s=report.data,m=s.models.find(m=>m.id===model)!,rows=model==='NCAAB_PRESEASON_V1'?s.observations.filter(r=>(state==='ALL'||r.state===state)&&(date==='ALL'||ncaabDate(r.scheduled_at)===date)).sort((a,b)=>Date.parse(a.scheduled_at)-Date.parse(b.scheduled_at)||a.event_id.localeCompare(b.event_id)):[];
