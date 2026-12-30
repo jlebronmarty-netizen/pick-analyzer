@@ -30,3 +30,8 @@ El 28 de diciembre a las 18:00:16 PR, Supabase registró CALENDAR_VERIFIED con H
 ## Registro prospectivo antes del ciclo de medianoche
 
 El [PR #442](https://github.com/jlebronmarty-netizen/pick-analyzer/pull/442) integró en main la escritura del recibo del 75% con cada pronóstico nuevo de PRESEASON V1. En la comprobación local de 1,816 pronósticos históricos hubo 36 selecciones y 1,780 pases. A las 20:02 PR del 28 de diciembre había cero emisiones nuevas desde la verificación de la cartelera. Pendiente confirmar el ciclo natural del 29 de diciembre, el número de eventos distintos y los recibos con selección, pase y cuota.
+
+
+## Primeros resultados prospectivos · 30 de diciembre, 4:50 p. m. PR
+
+Siete ciclos naturales PASS desde la reanudación. Primer ciclo a medianoche del 29: 98 pronósticos. El de medianoche del 30 añadió 40. Total de 138 partidos distintos, todos registrados antes del inicio y con recibo NCAAB_ML_75_V1. Tres selecciones y 135 pases. Baylor 112–49 Mississippi Valley State, Vanderbilt 106–71 Alcorn State e Iowa State 97–41 New Hampshire. Los tres seleccionados fueron locales y ganaron. Hubo cuota en 44 de los 138 recibos y en cero de los tres seleccionados. Rentabilidad pendiente. Mantener el umbral y la cohorte prospectiva separados del archivo histórico.
