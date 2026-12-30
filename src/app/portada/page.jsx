@@ -3,6 +3,7 @@ import {headers} from 'next/headers';
 import {PICK_SPORTS} from '@/components/dashboard/SportDecisionNavigation';
 import {getNcaabDailyReport} from '@/services/ncaab-daily.service';
 import {prDay} from '@/lib/cheat-sheets/jornada.mjs';
+import {SportTools} from '@/components/dashboard/SportNavigation';
 import Portada from './portada';
 import './portada.css';
 
@@ -27,7 +28,7 @@ export default async function Page() {
     readFixtures(prDay(now.getTime()),now.toISOString())
   ]);
   const report=college.status==='fulfilled' && college.value.status==='AVAILABLE' ? college.value.data : null;
-  const rows=report?.connection==='DAILY_FREE_PIPELINE' ? report.observations.filter(r=>r.pilot?.rule_id==='NCAAB_ML_75_V1' && r.pilot.selected) : null;
+  const rows=report?.connection==='DAILY_FREE_PIPELINE' ? report.observations.filter(r=>r.pilot?.rule_id==='NCAAB_ML_75_V1') : null;
   const board=basketball.status==='fulfilled'?basketball.value:null;
-  return <Portada day={prDay(now.getTime())} sports={PICK_SPORTS} rows={rows} fixtures={board}/>;
+  return <Portada day={prDay(now.getTime())} tools={<SportTools/>} sports={PICK_SPORTS} rows={rows} fixtures={board}/>;
 }
