@@ -1,6 +1,6 @@
 'use client';
-import {createContext,useContext} from 'react';
-import {usePathname} from 'next/navigation';
+import {createContext,useContext,Suspense} from 'react';
+import {usePathname,useSearchParams} from 'next/navigation';
 import {PICK_SPORTS} from './SportDecisionNavigation';
 import {SportTools} from './SportNavigation';
 const Context=createContext(false);
@@ -17,7 +17,16 @@ function findSport(path){
 export default function Presentation({children}){
  const path=usePathname()||'/';
  if(path==='/portada')return children;
- const sport=findSport(path);
+ if(path==='/edge-lab')return <Suspense fallback={<Desk path={path}>{children}</Desk>}><EdgeDesk path={path}>{children}</EdgeDesk></Suspense>;
+ return <Desk path={path} sport={findSport(path)}>{children}</Desk>;
+}
+function EdgeDesk({children,path}){
+ const query=useSearchParams();
+ const code=query.get('sport')?.toUpperCase();
+ const sport=PICK_SPORTS.find(s=>s.id===(code==='TT'?'TABLE_TENNIS':code));
+ return <Desk path={path} sport={sport}>{children}</Desk>;
+}
+function Desk({children,path,sport}){
  return <Context.Provider value={true}><div className="pa-desk">
   <a className="pa-skip" href="#pa-work">Saltar al análisis</a>
   <header className="pa-mast"><a className="pa-brand" href="/portada">Pick Analyzer</a><nav aria-label="Menú general"><a href="/portada#deportes">Deportes</a><a href="/portada#resultados">Resultados</a></nav></header>
