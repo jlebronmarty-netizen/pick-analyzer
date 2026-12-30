@@ -20,3 +20,7 @@ Hoy, Deportes y Resultados como navegación principal. Verde reservado para estr
 
 ## Para retomar en otro chat
 Abrir este tracker, revisar main y el PR de preview/portada-multideporte, y consultar docs/audits/2026-12-28-ncaab-hoy/seguimiento.md en preview/ncaab-hoy-pilot. Confirmar datos actuales antes de presentar métricas de otro día. Mantener el detalle por deporte y las selecciones experimentales separados del estado verde.
+
+
+## Revisión visual 2 · 30 de diciembre
+En /portada, el directorio es el único listado de deportes. Historial, aprendizaje y estado permanece disponible al pie. En la tarjeta NCAAB se cuentan todos los pronósticos con recibo de la jornada PR y se distinguen pases, falta de pronósticos y error de lectura. Supabase: el día 30 tuvo 43 partidos evaluados y cero selecciones. Las capturas de 390 y 1440 px corresponden al componente con los datos archivados de esa jornada. Pendiente aprobación visual.
