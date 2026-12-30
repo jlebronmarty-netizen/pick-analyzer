@@ -216,18 +216,20 @@ export default function MlbDecisionBoard({ initialData }: { initialData: MlbDeci
 
   return (
     <div className="mlb-ui space-y-6">
+      <div className="flex gap-2 overflow-x-auto pb-1">
+        {sectionTabs.map((tab) => (
+          <button key={tab.id} onClick={() => setSection(tab.id)} className={`whitespace-nowrap rounded-full px-5 py-2.5 text-sm font-black transition ${section === tab.id ? 'bg-sky-400 text-slate-950' : 'border border-slate-700 bg-slate-900 text-slate-300 hover:bg-slate-800'}`}>
+            {tab.label}
+          </button>
+        ))}
+      </div>
       <section className="overflow-hidden rounded-3xl border border-sky-500/20 bg-gradient-to-br from-slate-900 via-slate-950 to-sky-950/30 p-5 md:p-7">
         <div className="flex flex-col gap-5 xl:flex-row xl:items-start xl:justify-between">
           <div>
-            <p className="text-xs font-black uppercase tracking-[0.2em] text-sky-200">Experimental / Shadow</p>
-            <h1 className="mt-2 text-3xl font-black tracking-tight text-white md:text-4xl">MLB Research Lab</h1>
-            <p className="mt-3 max-w-3xl text-sm leading-6 text-amber-200">Separate from the certified Pick Analyzer Champion / Policy V1 recommendation engine. These independent research models do not publish Policy V1 Official Picks. Find certified recommendations on Today and Value Board.</p>
-            <p className="mt-3 max-w-3xl text-sm leading-6 text-slate-400">
-              Pick data + proyecciones + FanDuel/Caesars actuales. V1 es read-only y shadow: no guarda Official Picks y no eleva una señal a APOSTAR hasta completar la certificación.
-            </p>
+            <h2 className="text-2xl font-bold">Mercados de la jornada</h2>
+            <p>Proyecciones en investigación · FanDuel y Caesars</p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <span className="rounded-full border border-amber-400/30 bg-amber-400/10 px-3 py-2 text-xs font-black text-amber-200">SHADOW V1</span>
             <button onClick={() => void refresh()} disabled={refreshing} className="rounded-full border border-slate-700 bg-slate-900 px-4 py-2 text-xs font-black text-slate-200 hover:bg-slate-800 disabled:opacity-50">
               {refreshing ? 'Actualizando…' : 'Actualizar ahora'}
             </button>
@@ -251,14 +253,6 @@ export default function MlbDecisionBoard({ initialData }: { initialData: MlbDeci
         </div>
         {refreshError ? <p className="mt-4 text-sm font-bold text-rose-300">Refresh: {refreshError}</p> : null}
       </section>
-
-      <div className="flex gap-2 overflow-x-auto pb-1">
-        {sectionTabs.map((tab) => (
-          <button key={tab.id} onClick={() => setSection(tab.id)} className={`whitespace-nowrap rounded-full px-5 py-2.5 text-sm font-black transition ${section === tab.id ? 'bg-sky-400 text-slate-950' : 'border border-slate-700 bg-slate-900 text-slate-300 hover:bg-slate-800'}`}>
-            {tab.label}
-          </button>
-        ))}
-      </div>
 
       {section === 'dashboard' ? (
         <section className="space-y-4">
@@ -363,3 +357,4 @@ function DecisionControls({ value, onChange }: { value: DecisionFilter; onChange
     </div>
   )
 }
+
