@@ -3,6 +3,7 @@
 import { ReactNode } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
+import {usePresentation} from './Presentation'
 import { SportProvider } from '@/context/SportContext'
 import { ProductStatusBadge } from '@/components/product/ProductStatus'
 import { PICK_SPORTS } from '@/components/dashboard/SportDecisionNavigation'
@@ -25,6 +26,8 @@ export default function DashboardShellClient({
   titleByPath: DashboardTitleByPath
 }) {
   const pathname = usePathname()
+  const unified=usePresentation()
+  if(unified)return <SportProvider>{children}</SportProvider>
   const activeTitle = titleByPath[pathname ?? ''] ?? 'Pick Analyzer 2.0'
   const currentBoard = PICK_SPORTS.find(sport =>
     pathname === sport.href || pathname?.startsWith(sport.href + '/') ||

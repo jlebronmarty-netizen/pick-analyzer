@@ -59,7 +59,7 @@ function ShadowProbability({row}){
     f.quoteId!==row.quoteId || f.americanOdds!==row.odds || f.line!==row.line || f.projection!==row.projection)return null;
  const pct=v=>num(v)===null?'—':(100*v).toFixed(1)+'%';
  return <section aria-label="Probabilidad experimental" className="mt-3 rounded-lg border border-sky-900 p-3">
-  <h3 className="font-semibold">Probabilidad experimental · SHADOW</h3>
+  <h3 className="font-semibold">Probabilidad del modelo</h3>
   <p>Acierto si se liquida sin empate {pct(f.probability)} · Implícita de la cuota {pct(f.impliedProbability)}</p>
   <p>Probabilidad de devolución {pct(f.pushProbability)} · EV estimado por unidad {pct(f.expectedValue)}</p>
   <p>Intervalo central histórico del resultado (80%) {f.projectionInterval80?.map(x=>decimal(x)).join(' a ')??'—'}</p>
@@ -77,7 +77,7 @@ function Row({row,rank,history,version}){
     <p className="mt-1 font-semibold text-slate-100">{rank!=null&&<span className="mr-2 rounded bg-sky-950 px-2 py-0.5 text-sm text-sky-300">#{rank}</span>}{row.label}</p>
     <p className="mt-1 text-xs text-slate-400">Precio capturado {date(row.capturedAt)} · {row.source} · {row.quoteFreshness==='RECENT'?'Reciente':'Desactualizado'}</p>
    </div>
-   <span className="rounded-full bg-amber-950 px-2 py-1 text-xs font-medium text-amber-200">{row.dataQuality?.status==='VALIDATED'?'PREFERENCIA SHADOW':(row.classification??'SIN DATOS')+' · '+(row.dataQuality?.status??'SOURCE_UNAVAILABLE')}</span>
+   <span className="rounded-full bg-amber-950 px-2 py-1 text-xs font-medium text-amber-200">{row.dataQuality?.status==='VALIDATED'?'Señal en investigación':(row.classification??'SIN DATOS')+' · '+(row.dataQuality?.status??'SOURCE_UNAVAILABLE')}</span>
   </div>
   <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-6">
    <div><p className="text-xs text-slate-400">{row.dataQuality?.book??'Operador pendiente'} / Línea</p><p className="font-semibold tabular-nums">{row.line===null?'ML':decimal(row.line)} <span className="text-sky-200">{odds(row.odds)}</span></p></div>
@@ -112,7 +112,7 @@ function Row({row,rank,history,version}){
  </article>;
 }
 export default function DecisionBoard(){
- const [data,setData]=useState(null),[learning,setLearning]=useState(null),[error,setError]=useState(''),[loading,setLoading]=useState(true);
+ const [data,setData]=useState(null),[error,setError]=useState(''),[loading,setLoading]=useState(true);
  const [tab,setTab]=useState('top'),[search,setSearch]=useState(''),[gameId,setGameId]=useState('all');
  const [period,setPeriod]=useState('all'),[limit,setLimit]=useState(30),[sortBy,setSortBy]=useState('gap_desc');
  async function refresh(){
@@ -120,12 +120,8 @@ export default function DecisionBoard(){
   try{const res=await fetch('/api/nba/decision-board',{cache:'no-store'});
    const out=await res.json();if(!res.ok)throw Error(out.status??'NO_DATA');
    setClock(Date.now());setData(out);
-   try {
-    const lr=await fetch('/api/nba/decision-learning',{cache:'no-store'});
-    if(lr.ok)setLearning(await lr.json());
-    else setLearning(null);
-   } catch {setLearning(null);}
-  }catch(e){setData(null);setLearning(null);setError(e?.message??'NO_DATA');}finally{setLoading(false);}
+
+  }catch(e){setData(null);setError(e?.message??'NO_DATA');}finally{setLoading(false);}
  }
  useEffect(()=>{void refresh();},[]);
  const [clock,setClock]=useState(()=>Date.now());
@@ -170,70 +166,30 @@ export default function DecisionBoard(){
  },[data,tab,matchesFilters,sortBy,clock]);
  function activate(next){setTab(next);setGameId('all');setPeriod('all');setSearch('');setLimit(30);}
  return <main className="mx-auto max-w-7xl space-y-5 px-3 py-6 text-slate-100">
-  <header className="rounded-2xl border border-slate-700 bg-slate-950 p-5">
-   <div className="flex flex-wrap justify-between gap-3">
-    <div><p className="text-xs font-bold uppercase tracking-widest text-sky-300">Pick Analyzer · NBA</p>
-     <h1 className="mt-2 text-2xl font-bold">Decision Board</h1>
-     <p className="mt-2 text-sm text-slate-300">Se muestra solo el lado con señales favorables por contrato, de mayor a menor respaldo descriptivo. No son probabilidades calibradas ni apuestas oficiales.</p>
-    </div>
-    <div className="flex flex-wrap items-start gap-2">
-     <a href="/nba-market-data" className="inline-flex h-9 items-center rounded-lg border border-slate-600 px-4 text-sm text-slate-200">Vista técnica GOAT</a>
-     <a href="/nba-decision-v2" className="inline-flex h-9 items-center rounded-lg border border-slate-600 px-4 text-sm text-slate-200">Seguimiento V2 SHADOW</a>
-     <button type="button" onClick={refresh} disabled={loading} className="h-9 rounded-lg border border-sky-600 px-4 text-sm text-sky-200 disabled:opacity-50">{loading?'Actualizando…':'Actualizar sin consumir API'}</button>
-    </div>
-   </div>
-   <div className="mt-4 grid grid-cols-2 gap-2 md:grid-cols-4">
-    {[['Partidos',data?.summary?.games??'—'],['En observación',data?.summary?.watchCandidates??'—'],['Picks calibrados',data?.summary?.calibratedPicks??0],['Última captura Hoops',data?.summary?.latestHoopsCapture?date(data.summary.latestHoopsCapture):'—']].map(([name,value])=>
-    <div key={name} className="rounded-lg bg-slate-900 p-3"><p className="text-xs text-slate-400">{name}</p><p className="mt-1 text-lg font-semibold tabular-nums">{value}</p></div>)}
-   </div>
-   <p className="mt-3 text-xs text-slate-400">Datos almacenados · {data?.asOf?date(data.asOf):'—'} · Sin llamadas a proveedores ni cambios a modelos oficiales.</p>
-  </header>
-  <SportDecisionNavigation current="NBA" compact/>
   <nav aria-label="Mercados NBA" className="grid grid-cols-2 gap-2 md:grid-cols-3 lg:grid-cols-6">
    {NAV.map(t=><button type="button" key={t.id} onClick={()=>activate(t.id)}
     aria-current={tab===t.id?'page':undefined}
     className={'rounded-xl border px-3 py-3 text-left '+(tab===t.id?'border-sky-500 bg-sky-950':'border-slate-700 bg-slate-900')}>
     <p className="font-semibold">{t.title}</p><p className="mt-1 text-xs text-slate-400">{t.subtitle}</p></button>)}
   </nav>
-  <details className="group rounded-xl border border-slate-700 bg-slate-900/40 p-4">
-   <summary className="cursor-pointer text-lg font-semibold">Seguimiento y aprendizaje <span className="ml-2 text-xs font-normal text-slate-400">Ver accuracy, MAE y validación de modelos · Expandir/ocultar</span></summary>
-   <p className="mt-1 text-sm text-slate-300">Resultados liquidados de los modelos originales (no del Top 25). La mejora automática propone candidatos; nunca modifica pesos sin validación externa.</p>
-   <div className="mt-3 grid gap-2 sm:grid-cols-3 lg:grid-cols-5">
-    {['moneyline','spread','total','props','periods'].map(m=>{const a=data?.accuracy?.[m];return <div key={m} className="rounded-lg bg-slate-950 p-3">
-     <p className="text-xs text-slate-400">{markets[m]??(m==='periods'?'Cuartos/mitades':m)}</p>
-     <p className="mt-1 font-semibold">{a?.hitRate!=null?a.hitRate.toFixed(1)+'%':'Sin calibrar'}</p>
-     <p className="text-xs text-slate-400">Liquidaciones: {a?.settled??'Ver registro SHADOW'} · MAE: {decimal(a?.projectionMae,2)}</p>
-    </div>})}
-   </div>
-   {learning&&<div className="mt-3 rounded-lg border border-sky-800 p-3 text-sm">
-    <p className="font-semibold text-sky-200">Aprendizaje prospectivo SHADOW</p>
-    <p className="mt-1 text-slate-300">Predicciones congeladas: {learning.frozenRowsSeen}. Resultados evaluados: {learning.outcomesSeen}. Ajustes automáticos a modelos oficiales: 0.</p>
-    {learning.metrics?.length>0&&<div className="mt-2 flex flex-wrap gap-2">
-     {learning.metrics.slice(0,8).map((r,i)=><span key={i} className="rounded-lg bg-slate-950 px-2 py-1 text-xs text-slate-300">{r.market} {periodLabels[r.period]??r.period}: MAE {decimal(r.mae,2)} · {r.uniqueGames} juegos con igual peso</span>)}
-    </div>}
-    <div className="mt-3 rounded-lg border border-slate-700 bg-slate-950/60 p-3">
-     <p className="font-semibold text-slate-100">Comparación de fórmulas candidatas · investigación prospectiva</p>
-     <p className="mt-1 text-xs text-slate-400">Se comparan contra el modelo actual en los mismos partidos. Delta MAE negativo significa menos error. Los intervalos agrupan predicciones por partido y son exploratorios; ninguna fórmula se promociona automáticamente.</p>
-     {learning.challengerMetrics?.length>0?<div className="mt-3 overflow-x-auto">
-      <table className="min-w-full text-left text-xs">
-       <thead><tr>{['Mercado','Candidato','Juegos únicos','MAE actual','MAE candidato','Diferencia','IC 95%','Estado'].map(h=><th key={h} className="border-b border-slate-700 p-2 whitespace-nowrap">{h}</th>)}</tr></thead>
-       <tbody>{learning.challengerMetrics.slice(0,16).map((c,i)=><tr key={c.candidateVersion+'-'+c.market+'-'+c.period+'-'+c.statistic+'-'+i}>
-        <td className="border-b border-slate-800 p-2">{c.market} {periodLabels[c.period]??c.period} {c.statistic??''}</td>
-        <td className="border-b border-slate-800 p-2">{c.candidateVersion}</td>
-        <td className="border-b border-slate-800 p-2">{c.independentGames}</td>
-        <td className="border-b border-slate-800 p-2">{decimal(c.baselineMae,2)}</td>
-        <td className="border-b border-slate-800 p-2">{decimal(c.candidateMae,2)}</td>
-        <td className="border-b border-slate-800 p-2">{decimal(c.deltaMae,2)}</td>
-        <td className="border-b border-slate-800 p-2">[{decimal(c.ci95?.[0],2)}, {decimal(c.ci95?.[1],2)}]</td>
-        <td className="border-b border-slate-800 p-2 text-amber-200">{c.independentGames<100?'Muestra insuficiente':'Requiere prueba independiente'}</td>
-       </tr>)}</tbody>
-      </table>
-     </div>:<p className="mt-2 text-xs text-slate-300">Todavía no existen resultados congelados suficientes para comparar candidatos.</p>}
+  <header className="rounded-2xl border border-slate-700 bg-slate-950 p-5">
+   <div className="flex flex-wrap justify-between gap-3">
+    <div><p className="text-xs font-bold uppercase tracking-widest text-sky-300">Pick Analyzer · NBA</p>
+     <h1 className="mt-2 text-2xl font-bold">Análisis de mercados</h1>
+     <p className="mt-2 text-sm text-slate-300">Consulta la línea y el lado que favorece el modelo. El orden refleja la señal de cada mercado.</p>
     </div>
-    {!learning.fullHistoryExhaustive&&<p className="text-amber-200">Muestra incompleta: no usar como acumulado final.</p>}
-   </div>}
-   <p className="mt-2 text-xs text-amber-200">Las muestras pequeñas no certifican probabilidad; props y cuartos requieren seguimiento prospectivo congelado, liquidaciones y validación independiente.</p>
-  </details>
+    <div className="flex flex-wrap items-start gap-2">
+     <button type="button" onClick={refresh} disabled={loading} className="h-9 rounded-lg border border-sky-600 px-4 text-sm text-sky-200 disabled:opacity-50">{loading?'Actualizando…':'Actualizar vista'}</button>
+    </div>
+   </div>
+   <div className="mt-4 grid grid-cols-2 gap-2 md:grid-cols-4">
+    {[['Partidos',data?.summary?.games??'—'],['En observación',data?.summary?.watchCandidates??'—'],['Picks calibrados',data?.summary?.calibratedPicks??'—'],['Última captura',data?.summary?.latestHoopsCapture?date(data.summary.latestHoopsCapture):'—']].map(([name,value])=>
+    <div key={name} className="rounded-lg bg-slate-900 p-3"><p className="text-xs text-slate-400">{name}</p><p className="mt-1 text-lg font-semibold tabular-nums">{value}</p></div>)}
+   </div>
+   <p className="mt-3 text-xs text-slate-400">Datos almacenados · {data?.asOf?date(data.asOf):'—'} · Hora de Puerto Rico.</p>
+  </header>
+  <SportDecisionNavigation current="NBA" compact/>
+
   <section className="space-y-3">
    <div className="flex flex-wrap items-center gap-2">
     <label className="text-xs text-slate-300" htmlFor="nba-game-filter">Partido</label>
@@ -257,7 +213,6 @@ export default function DecisionBoard(){
      </select>
     </div>
    </div>
-   <p className="text-xs text-sky-300">Vista: solo lados favorables · {data?.preferenceVersion??'sin versión de preferencias'} · Se excluyen PASAR y lados opuestos del mismo contrato.</p>
    <p className="text-xs text-amber-200">La brecha se compara en unidades propias de cada mercado (ML: margen estimado; spread/total/props: puntos o estadística). Orden descriptivo, no probabilidad de ganar.</p>
    {error&&<p role="alert" className="rounded-xl border border-rose-700 bg-rose-950 p-4 text-sm">No pude cargar el panel: {error}</p>}
    {!loading&&!error&&entries.length===0&&<EmptyMarket rows={captured} pending={pending} top={tab==='top'} filtered={gameId!=='all'||period!=='all'||Boolean(search)}/>}
@@ -266,7 +221,7 @@ export default function DecisionBoard(){
    {data?.evidence?.marketCaptureIssues?.length>0&&<details className="rounded-xl border border-slate-700 p-3"><summary>Mercados sin captura verificable</summary>
     {data.evidence.marketCaptureIssues.map(i=><p key={i.game+'-'+i.lane} className="text-xs">Partido {i.game} · {i.lane==='props'?'Player props':'Mercados principales'} · SIN DATOS · {i.reason}</p>)}
    </details>}
-   {data&&<details key={tab} open={tab!=='top'&&entries.length===0&&pending.length>0} className="rounded-xl border border-slate-700 p-3"><summary className="cursor-pointer">Datos pendientes de validación</summary>
+   {data&&<details key={tab}  className="rounded-xl border border-slate-700 p-3"><summary className="cursor-pointer">Datos pendientes de validación</summary>
     <p className="my-2 text-xs">Lados pendientes en esta vista: {pending.length}.</p>
     {pending.slice(0,limit).map(r=>
        <Row key={r.id} row={r} history={data.historyEvidence?.[r.historyKey]} version={data.version}/>)}
@@ -276,7 +231,6 @@ export default function DecisionBoard(){
   </section>
   <footer className="border-t border-slate-700 py-4 text-xs text-slate-400">
    <p>Mercados y cuotas son capturas históricas de proveedores etiquetadas FanDuel. La región de Puerto Rico, disponibilidad de ejecución, lesiones y liquidación individual no están certificadas.</p>
-   <p className="mt-1">Versión {data?.version??'—'}. Los modelos no se promueven automáticamente. Histórico GOAT archivado {data?.evidence?.historyCaptureAt?date(data.evidence.historyCaptureAt):'no disponible'}.</p>
   </footer>
  </main>;
 }

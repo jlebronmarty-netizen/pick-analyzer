@@ -13,14 +13,14 @@ export type SportDecisionRow={
  dataQuality?:{status:string;issues:{reason:string}[]};
  evidence?:string|null;note?:string|null;eligible:boolean;
 };
-const tabs:[string,string][]=[['top','Top oportunidades'],['ml','Moneyline'],['oneXTwo','1X2'],['spread','Spread'],['total','Total'],['special','Par/Impar sets'],['props','Player props'],['periods','Cuartos / Mitades']];
+const tabs:[string,string][]=[['top','Top 25'],['ml','Moneyline'],['oneXTwo','1X2'],['spread','Spread'],['total','Total'],['special','Par/Impar sets'],['props','Player props'],['periods','Cuartos / Mitades']];
 const isNumber=(n:number|null|undefined):n is number=>typeof n==='number'&&Number.isFinite(n);
 const date=(iso?:string|null)=>iso&&Number.isFinite(Date.parse(iso))?new Intl.DateTimeFormat('es-PR',{timeZone:'America/Puerto_Rico',dateStyle:'short',timeStyle:'short'}).format(new Date(iso)):'Sin fecha';
-export default function SportDecisionBoard({sport,rows:sourceRows,description,marketNotes={}}:{
- sport:string;rows:SportDecisionRow[];description?:string;marketNotes?:Partial<Record<SportDecisionMarket,string>>;
+export default function SportDecisionBoard({sport,rows:sourceRows,description,marketNotes={},markets=['ml']}:{
+ markets?:SportDecisionMarket[];sport:string;rows:SportDecisionRow[];description?:string;marketNotes?:Partial<Record<SportDecisionMarket,string>>;
 }){
  const rows=useMemo(()=>sourceRows.map(r=>({...r,eligible:r.eligible&&hasValidatedInputs(r),awaitingEvidence:r.eligible&&!hasValidatedInputs(r)})),[sourceRows]);
- const [tab,setTab]=useState(()=>rows.some(r=>r.eligible)?'top':['ml','oneXTwo','special','total','spread','props','periods'].find(m=>rows.some(r=>r.market===m))??'ml'),[sort,setSort]=useState('gap'),[query,setQuery]=useState('');
+ const [tab,setTab]=useState(()=>rows.some(r=>r.eligible)?'top':['ml','oneXTwo','special','total','spread','props','periods'].find(m=>rows.some(r=>r.market===m))??markets[0]),[sort,setSort]=useState('gap'),[query,setQuery]=useState('');
  const [expanded,setExpanded]=useState(false);
  // Async sport ledgers can arrive after initial render. Select their first populated market
  // without making unsupported markets look like available predictions.
@@ -43,18 +43,11 @@ export default function SportDecisionBoard({sport,rows:sourceRows,description,ma
   });
  },[rows,tab,sort,query]);
  return <section aria-label={sport+' Decision Board'} className="space-y-4 rounded-2xl border border-slate-700 bg-slate-950/60 p-4 sm:p-5">
-  <div className="flex flex-wrap justify-between gap-3">
-   <div><p className="text-xs font-bold uppercase tracking-widest text-teal-300">PICK ANALYZER · {sport}</p>
-    <h2 className="mt-1 text-2xl font-bold text-slate-100">Decision Board</h2>
-    <p className="mt-2 max-w-3xl text-xs leading-5 text-slate-400">{description??'Vista de investigación con datos previamente registrados. No crea recomendaciones oficiales.'}</p>
-   </div>
-   <p className="text-xs text-amber-200">Oportunidad ≠ probabilidad calibrada ni EV demostrado</p>
-  </div>
-  <div role="tablist" aria-label={'Mercados '+sport} className="grid grid-cols-2 gap-2 md:grid-cols-4 lg:grid-cols-8">
-   {tabs.map(([id,label])=><button key={id} type="button" role="tab" aria-selected={tab===id}
+  <div role="tablist" aria-label={'Mercados '+sport} className="grid grid-cols-2 gap-2 md:grid-cols-4 lg:grid-cols-6">
+   {tabs.filter(([id])=>id==='top'||markets.includes(id as SportDecisionMarket)||counts[id]>0||id===tab).map(([id,label])=><button key={id} type="button" role="tab" aria-selected={tab===id}
     onClick={()=>setTab(id)}
     className={`rounded-xl border px-3 py-3 text-left text-sm font-semibold ${tab===id?'border-teal-400 bg-teal-500/10':'border-slate-700 bg-slate-900'}`}>
-     {label}<span className="mt-1 block text-xs font-normal text-slate-400">{id==='top'?rows.filter(r=>r.eligible).length:counts[id]?counts[id]+' registros':marketNotes[id as SportDecisionMarket]?'En investigación':'Sin contratos'}</span>
+     {label}<span className="mt-1 block text-xs font-normal text-slate-400">{id==='top'?Math.min(25,rows.filter(r=>r.eligible).length):counts[id]?counts[id]+' registros':marketNotes[id as SportDecisionMarket]?'En investigación':'Sin contratos'}</span>
     </button>)}
   </div>
   <div className="flex flex-wrap items-center gap-3">
@@ -72,7 +65,7 @@ export default function SportDecisionBoard({sport,rows:sourceRows,description,ma
    {visible.slice(0,tab==='top'?25:limit).map(r=><article key={r.id} className="rounded-xl border border-slate-700 bg-slate-900 p-4">
     <div className="flex flex-wrap justify-between gap-2"><div className="min-w-0">
      <p className="text-xs text-slate-400">{r.matchup}</p><h3 className="mt-1 font-semibold text-slate-100">{r.selection}</h3>
-    </div><span className="self-start rounded-full border border-slate-600 px-2 py-1 text-[10px] font-bold text-amber-200">{r.eligible?'SEÑAL FAVORABLE · ':''}{r.status}</span></div>
+    </div><span className="self-start rounded-full border border-slate-600 px-2 py-1 text-[10px] font-bold text-amber-200">{r.eligible?'Señal favorable':'En investigación'}</span></div>
     <dl className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
      <div><dt className="text-xs text-slate-400">Línea / cuota</dt><dd className="font-semibold">{isNumber(r.line)?r.line.toFixed(1):'—'} / {isNumber(r.odds)?(r.odds>0?'+':'')+r.odds:'Sin cuota'}</dd></div>
      <div><dt className="text-xs text-slate-400">Proyección</dt><dd className="font-semibold">{r.projection??'No disponible'}</dd></div>
@@ -92,6 +85,7 @@ export default function SportDecisionBoard({sport,rows:sourceRows,description,ma
   </details>}
   {tab!=='top'&&visible.length>limit&&<button type="button" className="text-sm text-teal-300" onClick={()=>setLimit(n=>n+100)}>Ver más resultados</button>}
   <button type="button" onClick={()=>setExpanded(!expanded)} className="text-xs font-semibold text-teal-300">{expanded?'Ocultar condiciones':'Cómo interpretar estos resultados'}</button>
-  {expanded&&<p className="text-xs leading-5 text-slate-400">Top oportunidades solo incluye filas marcadas favorables por evidencia del deporte. Las otras pestañas pueden mostrar pronósticos de investigación que NO son recomendaciones. Probabilidad del modelo no implica probabilidad calibrada. Sin línea original no se declara edge ni ROI. Las métricas de precisión y liquidaciones continúan en el registro del deporte.</p>}
+  {expanded&&description&&<p>{description}</p>}
+  {expanded&&<p className="text-xs leading-5 text-slate-400">El Top 25 solo incluye filas marcadas favorables por evidencia del deporte. Las otras pestañas pueden mostrar pronósticos de investigación que NO son recomendaciones. Probabilidad del modelo no implica probabilidad calibrada. Sin línea original no se declara edge ni ROI. Las métricas de precisión y liquidaciones continúan en el registro del deporte.</p>}
  </section>;
 }
