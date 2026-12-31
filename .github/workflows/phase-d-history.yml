@@ -1,0 +1,26 @@
+name: Phase D historical comparisons
+on:
+  push:
+    branches: ['research/fase-d-control-20261230']
+    paths: ['.github/workflows/phase-d-history.yml']
+permissions:
+  contents: read
+jobs:
+  comparisons:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - run: npm ci --no-audit --no-fund
+      - name: Run six original historical assertions
+        run: >
+          node --test
+          --test-name-pattern='Shared formulas, legacy settlement|Other sports adapter preserved|Corrected NBA inputs stay|NBA GOAT corrections are explicitly|Existing NHL remains reference|No service API model cron provider'
+          tests/nba-goat-operational.test.mjs tests/nba-goat-provider.test.mjs
+          tests/nba-goat-visibility.test.mjs tests/sport-recommendation-ui.test.mjs

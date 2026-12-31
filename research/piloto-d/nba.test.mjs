@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import {readStatsBatch,verifiedGameSlice} from '../../src/lib/nba/batch-participation.mjs';
+const data=[{game_id:7,min:'12:31'},{game:{id:8},min:'0:00'}];
+const pack=async o=>(await readStatsBatch(new Response(JSON.stringify(o)))).receipt;
+const r=await pack({data,meta:{next_cursor:null}});
+assert.deepEqual(verifiedGameSlice(r,8),[data[1]]);
+assert.throws(()=>verifiedGameSlice({...r,hash:'bad'},7));
+const partial=await pack({data,meta:{next_cursor:4}});
+assert.throws(()=>verifiedGameSlice(partial,7),/PARTIAL/);
+await assert.rejects(readStatsBatch(new Response('0'.repeat(524289))),/LIMIT/);
+assert.equal((await pack({data,meta:{next_cursor:null}})).hash,r.hash);
+console.log('Two-game partition, zero minutes preserved, hash mismatch, pagination, size limit, retry identity: PASS.');
