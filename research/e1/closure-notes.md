@@ -1,0 +1,5 @@
+# Perímetro operativo del piloto de un solo ciclo
+
+La ejecución aislada 52981277619 recuperó un recibo después de SIGKILL. Tiempo desde incidente a reconciliación: 32.33 s. Cuatro originales, dos congelados, dos exclusiones, cero pendientes y cero duplicados. Los dos procesos Node reportaron tiempo de CPU y memoria residente máxima. La prueba cubre la caída del trabajador y conserva el host y PostgreSQL. La rama no reserva un slot de producción.
+
+La vista de respaldos del proyecto mostró un respaldo físico reciente con opción de restauración. Se preservó el respaldo lógico previamente cotejado. La verificación financiera individual del entorno de producción permanece pendiente. El cron de seis horas no sirve como supervisor dentro de diez minutos. El costo del build de producción no tiene aún una garantía de cero incremento. El proyecto tampoco dispone de pg_cron o pg_net activos para reutilizarlos como mecanismo alternativo. El próximo piloto requiere un escritor que archive la identidad del run y un trabajador independiente con acceso privado y acotado al mismo slot.
