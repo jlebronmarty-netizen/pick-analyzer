@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import {materializerFixture} from '../../tests/fixtures/nba-archived-player-materializer.mjs';
+import {readStatsBatch} from '../../src/lib/nba/batch-participation.mjs';
+import {validateBatchFinal} from '../../src/lib/nba/batch-final.mjs';
+const {context,schedule}=materializerFixture(700001,new Date().toISOString());
+const archived=await readStatsBatch(new Response(JSON.stringify({data:[...context.player_stats.data,{game:{id:700002},min:2}],meta:{next_cursor:null}})));
+const at=new Date().toISOString();context.player_stats_captured_at=at;
+const result=validateBatchFinal(archived.receipt,context,schedule,at);
+assert.equal(result.players.filter(p=>p.status==='VERIFIED_PLAYED').length,10);
+assert.equal(result.players.filter(p=>p.status==='ZERO_MINUTES'&&p.stats===null).length,2);
+context.player_stats.data[0].pts++;assert.throws(()=>validateBatchFinal(archived.receipt,context,schedule,at),/DIFFERS/);
+console.log('Original batch, per-game rows, certified archived final, played/zero minutes and corrupted context verified.');
