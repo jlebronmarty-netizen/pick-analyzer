@@ -1,0 +1,1 @@
+select now() at time zone 'America/Puerto_Rico' corte, (select count(*) from ncaab_daily_predictions_v1) originales,(select count(*) from ncaab_calibration_shadow_v1) freezes,(select jsonb_agg(x) from(select id,status,started_at,completed_at,provider_calls,detail->>'forecasts' nuevas from ncaab_daily_runs_v1 order by started_at desc limit 5)x) recibos

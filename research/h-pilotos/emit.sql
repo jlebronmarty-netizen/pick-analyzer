@@ -1,0 +1,1 @@
+select (f.emitted_at at time zone 'America/Puerto_Rico')::date fecha,count(*) creados  from edge_lab_multi_forecasts_v1 f left join edge_lab_multi_outcomes_v1 o on o.forecast_id=f.id where f.sport='TT' and f.status in('FORECAST','PROJECTION') group by 1 order by 1
