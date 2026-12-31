@@ -4,7 +4,7 @@
 // was already observed before the ORIGINAL prediction was emitted.
 import {createHash} from 'node:crypto';
 import {ncaabEvidenceTime as ms,ncaabTeamId as ident,ncaabEventId,
- ncaabCanonicalDigest,ncaabWinnerMatchesProbability} from './ncaab-calibration-evidence.mjs';
+ ncaabCanonicalDigest,ncaabArrayDigest,ncaabWinnerMatchesProbability} from './ncaab-calibration-evidence.mjs';
 export const NCAAB_CALIBRATION_VERSION='NCAAB_SIDE_PRESERVING_SHADOW_V1';
 export const NCAAB_MIN_PRIOR=100;
 export const NCAAB_SHRINK_PRIOR=100;
@@ -112,24 +112,24 @@ export function planNcaabCalibrationShadow({prediction,decisionAt,history,
   rawHistoricalHomeResidual:round(residual),appliedHomeAdjustment:round(residual*shrink),
   rawHistoricalMarginBias:round(marginBias),appliedMarginCorrection:round(marginBias*shrink),
   historicalTotalBias:round(totalBias),totalAdjustmentApplied:false,
-  historicalSourceDigest:sha(prior.map(x=>[x.event_id,x.result_observed_at,
-   x.original_home_probability,x.actual_home_won,x.actual_margin,x.actual_total]))};
+  historicalSourceDigest:ncaabArrayDigest(prior,x=>[x.event_id,x.result_observed_at,
+   x.original_home_probability,x.actual_home_won,x.actual_margin,x.actual_total])};
  if(captureFullEvidence){
   // The existing digest/source_hash are preserved for replay compatibility.
   // A separately versioned digest binds all inputs used by the update/eligibility
   // rule and records their availability; it does not change the formula.
-  const fullInputs=prior.map(x=>({event_id:x.event_id,home_id:x.home_id,away_id:x.away_id,
+  const fullDigest=ncaabArrayDigest(prior,x=>({event_id:x.event_id,home_id:x.home_id,away_id:x.away_id,
    predicted_at:ms(x.predicted_at),scheduled_at:ms(x.scheduled_at),
    result_observed_at:ms(x.result_observed_at),original_home_probability:x.original_home_probability,
    projected_margin:x.projected_margin,projected_total:x.projected_total,
    actual_home_won:x.actual_home_won,actual_margin:x.actual_margin,actual_total:x.actual_total,
    forecast_id:x.forecast_id??null,forecast_source_id:x.forecast_source_id??null,
    outcome_id:x.outcome_id??null,outcome_source_id:x.outcome_source_id??null,
-   forecast_body_sha256:x.forecast_body_sha256??null,result_body_sha256:x.result_body_sha256??null}));
+   forecast_body_sha256:x.forecast_body_sha256??null,result_body_sha256:x.result_body_sha256??null}),true);
   evidence.evidenceSchemaVersion=2;
   evidence.trainingCutoffAt=new Date(issued).toISOString();
-  evidence.latestResultObservedAt=new Date(Math.max(...prior.map(x=>ms(x.result_observed_at)))).toISOString();
-  evidence.historicalFullInputDigest=ncaabCanonicalDigest(fullInputs);
+  evidence.latestResultObservedAt=new Date(prior.reduce((latest,x)=>Math.max(latest,ms(x.result_observed_at)),-Infinity)).toISOString();
+  evidence.historicalFullInputDigest=fullDigest;
   evidence.originalForecastDigest=ncaabCanonicalDigest(b);
   evidence.candidatePayloadDigest=ncaabCanonicalDigest(candidate);
   evidence.fullSourceHash=ncaabCanonicalDigest([evidence.historicalFullInputDigest,
@@ -153,3 +153,4 @@ export function planNcaabCalibrationShadow({prediction,decisionAt,history,
   status:'FROZEN_RESEARCH',official_pick:false,production_eligible:false
  }};
 }
+

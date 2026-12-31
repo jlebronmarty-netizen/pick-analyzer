@@ -1,0 +1,34 @@
+name: NCAAB one-time development check
+on:
+  push:
+    branches: [research/h1-piloto-controlado]
+    paths: ['.github/workflows/ncaab-h1-isolated.yml']
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 2s --health-timeout 5s --health-retries 15
+    env:
+      PGHOST: localhost
+      PGUSER: postgres
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Apply and validate isolated permissions
+        working-directory: research/h1
+        run: |
+          set -eu
+          psql -v ON_ERROR_STOP=1 -c 'create role anon; create role authenticated; create role service_role'
+          for script in fixture control claims commit transport; do psql -v ON_ERROR_STOP=1 -f "$script.sql"; done
+          psql -v ON_ERROR_STOP=1 -c 'create table public.ncaab_daily_outcomes_v1(id text primary key,event_id text,observed_at timestamptz,body jsonb)'
+          for script in pages limited-worker role-test; do psql -v ON_ERROR_STOP=1 -f "$script.sql"; done
+          node scoped-recovery.test.mjs
