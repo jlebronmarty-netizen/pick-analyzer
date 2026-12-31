@@ -1,0 +1,1 @@
+select jsonb_build_array(player_id,team_id,season,provider_game_id,extract(epoch from game_datetime),extract(epoch from greatest(source_captured_at,materialized_at)),minutes_played,pts,reb,ast,fg3m,projection_eligible,opponent_team_id) r from nba_goat_player_game_research_v1 where source_captured_at>game_datetime order by game_datetime,provider_game_id,player_id

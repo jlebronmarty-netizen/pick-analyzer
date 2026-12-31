@@ -1,0 +1,1 @@
+select f.event_id id,f.scheduled_at tip,f.payload->'input'->>'playerA' a,f.payload->'input'->>'playerB' b,f.payload->>'source_event_id' provider from edge_lab_multi_forecasts_v1 f where f.sport='TT' and f.market='MONEYLINE' and f.status='FORECAST' and not exists(select 1 from edge_lab_multi_outcomes_v1 o where o.forecast_id=f.id) order by f.event_id
