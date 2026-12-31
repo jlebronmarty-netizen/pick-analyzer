@@ -15,10 +15,12 @@ cur.execute((folder/'pages.sql').read_text())
 cur.execute("grant select on public.ncaab_daily_predictions_v1,public.ncaab_daily_outcomes_v1 to service_role")
 cur.execute("insert into ncaab_private_pilot.slot values(true,'first')")
 cur.execute("delete from ncaab_daily_predictions_v1")
-cur.execute("""with schedule as (select i,'espn:'||(401900000+i) event_id,case when i<=120 then now()-interval '48 hours' else now()-interval '1 minute' end created_at,case when i<=120 then now()-interval '44 hours' else now()+interval '4 hours' end scheduled_at from generate_series(1,122)i)
-insert into ncaab_daily_predictions_v1 select 'NCAAB_PRESEASON_V1:'||event_id,event_id,case when i<=120 then 'history' else 'source' end,created_at,scheduled_at,
-jsonb_build_object('event_id',event_id,'model','NCAAB_PRESEASON_V1','state',case when i=122 then 'CANCELLED' else 'FORECAST' end,'home_id','1','away_id','2','home_win_probability',0.55,'away_win_probability',0.45,'predicted_winner','1','projected_margin',2,'projected_total',142,'home_score',72,'away_score',70,'created_at',created_at,'scheduled_at',scheduled_at,'profile_sha256',repeat('a',64)) from schedule""")
+cur.execute("""with schedule as (select i,'espn:'||(401900000+i) event_id,case when i<=120 then now()-interval '48 hours' else now()-interval '1 minute' end created_at,case when i<=120 then now()-interval '44 hours' else now()+interval '4 hours' end scheduled_at from generate_series(1,124)i)
+insert into ncaab_daily_predictions_v1(id,event_id,source_id,created_at,scheduled_at,body) select 'NCAAB_PRESEASON_V1:'||event_id,event_id,case when i<=120 then 'history' else 'source' end,created_at,scheduled_at,
+jsonb_build_object('event_id',event_id,'model','NCAAB_PRESEASON_V1','state',case when i=122 then 'CANCELLED' when i=124 then 'POSTPONED' else 'FORECAST' end,'home_id','1','away_id','2','home_win_probability',0.55,'away_win_probability',0.45,'predicted_winner','1','projected_margin',2,'projected_total',142,'home_score',72,'away_score',70,'created_at',created_at,'scheduled_at',scheduled_at,'profile_sha256',repeat('a',64)) from schedule""")
 cur.execute("""insert into ncaab_daily_outcomes_v1 select id,event_id,scheduled_at+interval '3 hours',jsonb_build_object('event_id',event_id,'status','FINAL','home_id','1','away_id','2','scheduled_at',scheduled_at,'captured_at',scheduled_at+interval '3 hours','home_score',80,'away_score',72) from ncaab_daily_predictions_v1 where source_id='history'""")
+cur.execute("""update ncaab_daily_predictions_v1 set body=body||jsonb_build_object('pilot',jsonb_build_object('quote',jsonb_build_object('home',-150,'away',130,'book','fixture','captured_at',created_at))) where event_id='espn:401900123'""")
+cur.execute("update ncaab_daily_predictions_v1 set origin_run_id='first' where source_id='source'")
 class Bridge(BaseHTTPRequestHandler):
     def log_message(self,*args):pass
     def do_POST(self):
@@ -39,4 +41,9 @@ s=ThreadingHTTPServer(('127.0.0.1',0),Bridge);threading.Thread(target=s.serve_fo
 try:subprocess.run(['node',str(folder/'integration.mjs'),str(s.server_port)],check=True)
 finally:s.shutdown();s.server_close()
 cur.execute("select count(*) from ncaab_private_pilot.receipt r join ncaab_daily_predictions_v1 p on p.id=r.original_id where snapshot=to_jsonb(p)")
+assert cur.fetchone()[0]==4
+
+cur.execute("select snapshot->'body'->'pilot'->'quote'->>'home' from ncaab_private_pilot.receipt where original_id like '%401900123'")
+assert cur.fetchone()[0]=='-150'
+cur.execute("select count(*) from ncaab_private_pilot.receipt where reason in ('GAME_CANCELLED','GAME_POSTPONED')")
 assert cur.fetchone()[0]==2

@@ -1,8 +1,9 @@
 -- Isolated rehearsal. Bind the single authorized slot to a specific natural run.
 create schema if not exists ncaab_private_pilot;
 revoke all on schema ncaab_private_pilot from public,anon,authenticated;
+alter table public.ncaab_daily_predictions_v1 add column if not exists origin_run_id text references public.ncaab_daily_runs_v1(id);
 create table if not exists ncaab_private_pilot.slot (
- singleton boolean primary key check(singleton), run_id text not null unique references public.ncaab_daily_runs_v1(id)
+ singleton boolean primary key check(singleton), run_id text not null unique
 );
 create table if not exists ncaab_private_pilot.receipt (
  original_id text primary key references public.ncaab_daily_predictions_v1(id),
@@ -22,7 +23,7 @@ begin
  insert into ncaab_private_pilot.receipt(original_id,run_id,snapshot)
  select p.id,target,to_jsonb(p) from public.ncaab_daily_predictions_v1 p
  join public.ncaab_daily_source_v1 s on p.source_id=s.id
- where s.run_id=target on conflict(original_id) do nothing;
+ where p.origin_run_id=target on conflict(original_id) do nothing;
  get diagnostics n = row_count;return n;
 end $$;
 revoke all on function ncaab_private_pilot.register_originals(text) from public,anon,authenticated;

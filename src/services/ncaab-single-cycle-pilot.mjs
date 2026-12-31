@@ -27,6 +27,8 @@ export async function consumeNcaabPilot(db,runId,{now=Date.now,budget=75000}={})
    const p=await action('claim');if(!p)break;
    const deadline=Math.min(Date.parse(p.created_at)+600000,Date.parse(p.scheduled_at)-3600000);
    if(now()>deadline){await action('exclude',p.id,{reason:'WINDOW_EXPIRED'});continue}
+   const state=String(p.body?.state??'').toUpperCase();
+   if(['CANCELLED','CANCELED','POSTPONED'].includes(state)){await action('exclude',p.id,{reason:state==='POSTPONED'?'GAME_POSTPONED':'GAME_CANCELLED'});continue}
    verified??=await history(cut);
    const plan=planNcaabCalibrationShadow({prediction:p,decisionAt:new Date(now()).toISOString(),history:verified,captureFullEvidence:true});
    if(plan.record)await action('commit',p.id,plan.record);

@@ -29,4 +29,4 @@ jobs:
         run: node --test tests/sport-recommendation-ui.test.mjs tests/ncaab-prospective-calibration.test.mjs
 
       - name: Bounded recovery supervisor
-        run: node --test research/e1/recovery.test.mjs
+        run: node --test research/e1/recovery.test.mjs research/e1/route.test.mjs

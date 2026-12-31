@@ -11,7 +11,7 @@ begin
  elsif op='exclude' then
  select * into strict r from ncaab_private_pilot.receipt where run_id=target and original_id=original for update;
  if r.state='PENDING' then
- if data->>'reason' not in ('FORECAST_IDENTITY_OR_ASOF_GATE','INSUFFICIENT_EARLIER_SETTLED_GAMES','WINDOW_EXPIRED') or data->>'reason' is null then raise exception 'UNRECOGNIZED_EXCLUSION';end if;
+ if data->>'reason' not in ('FORECAST_IDENTITY_OR_ASOF_GATE','INSUFFICIENT_EARLIER_SETTLED_GAMES','WINDOW_EXPIRED','GAME_CANCELLED','GAME_POSTPONED') or data->>'reason' is null then raise exception 'UNRECOGNIZED_EXCLUSION';end if;
  update ncaab_private_pilot.receipt set state=case when (data->>'reason')='WINDOW_EXPIRED' then 'INCIDENT' else 'EXCLUDED' end,reason=data->>'reason',processed_at=clock_timestamp() where original_id=original;
  end if;return to_jsonb((select state from ncaab_private_pilot.receipt where original_id=original));
  elsif op='audit' then return (select jsonb_build_object('registered',count(*),'pending',count(*) filter(where state='PENDING'),'incidents',count(*) filter(where state='INCIDENT'),'frozen',count(*) filter(where state='FROZEN'),'excluded',count(*) filter(where state='EXCLUDED')) from ncaab_private_pilot.receipt where run_id=target);

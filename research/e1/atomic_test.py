@@ -16,6 +16,7 @@ c=conn(db)
 for name in ('fixture','control','commit','claims','transport'):
     run(c,(folder/(name+'.sql')).read_text())
 run(c,"insert into ncaab_private_pilot.slot values(true,'first')")
+run(c,"update ncaab_daily_predictions_v1 set origin_run_id='first' where source_id='source'")
 assert run(c,"select ncaab_private_pilot.register_originals('first')")[0][0]==150
 def candidate(n):
     row=run(c,"select id,created_at,scheduled_at,clock_timestamp() from ncaab_daily_predictions_v1 where id=%s",str(n))[0]
@@ -76,7 +77,7 @@ while True:
     page=run(c,'select id from public.ncaab_calibration_pairs_v2(%s,%s,500)',cut,cursor)
     if not page:break
     if seen==0:
-        run(c,"insert into ncaab_daily_predictions_v1 select 'incoming','incoming','source',now(),now()+interval '2 hours',body from ncaab_daily_predictions_v1 where id='1'")
+        run(c,"insert into ncaab_daily_predictions_v1 select 'incoming','incoming','source',now(),now()+interval '2 hours',body,'first' from ncaab_daily_predictions_v1 where id='1'")
     assert page[0][0]>cursor;cursor=page[-1][0];seen+=len(page)
 assert seen==100001,seen
 assert run(c,"select ncaab_private_pilot.register_originals('first')")[0][0]==1
