@@ -1,0 +1,11 @@
+import {PGlite} from '@electric-sql/pglite';import assert from 'node:assert/strict';import fs from 'node:fs';
+const db=new PGlite();await db.exec(`create role anon; create role authenticated; create role service_role;
+ create table prediction_history(game_id text,sport_key text,prediction_origin text,feature_snapshot jsonb,settled_at timestamptz);
+ create table nba_game_context_v2(game_id text,projected_lineups jsonb,actual_lineups jsonb,player_stats jsonb);
+ insert into prediction_history select 'bdl_nba_'||i,'basketball_nba','CURRENT_ERA_SHADOW','{"goatProviderPolicy":"existing"}',now() from generate_series(1000,2500)i;
+ insert into nba_game_context_v2 select game_id,'{}','{}','{}' from prediction_history where game_id<'bdl_nba_2495';`);
+await db.exec(fs.readFileSync(new URL('nba-batch-schema.sql',import.meta.url),'utf8'));
+const r=await db.query("select * from nba_private_context_targets_d1('existing',10)");
+assert.deepEqual(r.rows.map(x=>x.game_id),['bdl_nba_2495','bdl_nba_2496','bdl_nba_2497']);
+await db.exec('set role anon');await assert.rejects(db.exec("select * from nba_private_context_targets_d1('existing',3)"));await db.close();
+console.log('Three still-missing games after >1,000 completed, private RPC verified.');
