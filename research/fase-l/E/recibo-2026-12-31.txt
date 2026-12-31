@@ -1,0 +1,5 @@
+Modelo AST-H-I-5fd0a1e73c02
+Emisión privada 2026-12-31T21:24:33.201522Z
+Primer partido 2026-12-31T23:00:00Z
+24 candidatos. 3 señales de investigación. Sin resultados incorporados.
+SHA256 archivo privado 472aa9334ad9a7ae79f05ed3907ba87ad954c499f2b2a3d7aafb1cad0a1a49a0
