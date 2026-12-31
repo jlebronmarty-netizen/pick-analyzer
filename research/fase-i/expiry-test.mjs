@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import {PassThrough} from 'node:stream';
+import {createInterface} from 'node:readline';
+import {supervise} from './gateway.mjs';
+const stdin=new PassThrough(),stdout=new PassThrough(),lines=createInterface({input:stdin})[Symbol.asyncIterator]();
+let clock=0;const audit=[];
+const task=supervise({stdin,stdout},{slot:'one',ttlMs:100,now:()=>clock,query:()=>assert.fail('expired capability reached storage'),audit:r=>audit.push(r)});
+const capability=JSON.parse((await lines.next()).value);clock=100;
+stdout.end(JSON.stringify({...capability,op:'register',id:1})+'\n');await task;
+assert.equal(JSON.parse((await lines.next()).value).status,'DENIED');assert.equal(audit.length,1);
+console.log('PASS expiry at exact boundary, no query');

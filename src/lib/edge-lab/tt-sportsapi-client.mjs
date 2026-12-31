@@ -6,7 +6,7 @@ import {sportsApiTtLeagueId,sportsApiTtFinals,ttSportsApiTargetDays} from './tt-
 
 const root='https://api.sportsapi.app';
 const hash=value=>createHash('sha256').update(JSON.stringify(value)).digest('hex');
-function errorCode(status){return status===401?'AUTH_INVALID':status===403?'PLAN_NOT_ALLOWED':status===429?'QUOTA_OR_RATE_LIMIT':status>=500?'PROVIDER_UNAVAILABLE':'BAD_RESPONSE';}
+function errorCode(status){return status===401?'AUTH_INVALID':status===402?'PAYMENT_REQUIRED':status===404?'ROUTE_NOT_FOUND':status===400?'BAD_REQUEST':status===403?'PLAN_NOT_ALLOWED':status===429?'QUOTA_OR_RATE_LIMIT':status>=500?'PROVIDER_UNAVAILABLE':'BAD_RESPONSE';}
 export async function sportsApiTtSupplement({key,leagueId=null,forecasts,outcomes,now=new Date().toISOString(),fetchFn=fetch,maxCalls=3}){
  if(!Number.isSafeInteger(maxCalls)||maxCalls<0||maxCalls>3)throw Error('SPORTSAPI_TT_CALL_CONFIG_INVALID');
  if(typeof key!=='string'||!key.trim()||!Array.isArray(forecasts)||!Array.isArray(outcomes))
@@ -61,3 +61,4 @@ export async function sportsApiTtSupplement({key,leagueId=null,forecasts,outcome
  // Strictly public results and source provenance. NEVER persist 'key' or headers.
  return out;
 }
+

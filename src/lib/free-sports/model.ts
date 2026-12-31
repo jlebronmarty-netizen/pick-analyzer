@@ -36,7 +36,11 @@ export function issueForecasts(league:League,events:Fixture[],observedAt:string,
 export function resolve(forecast:Forecast,observations:Observation[],now:string):Settled{
  const e=forecast.event, q=e.quote;
  const price=q&&q.capturedAt<=forecast.issuedAt&&forecast.issuedAt<e.start?(forecast.selectedId===e.a.id?q.a:q.b):null;
- const eligible=observations.filter(o=>o.observed_at>=forecast.issuedAt);
+ const eligible=observations.filter(o=>{
+  const seen=Date.parse(o.observed_at);
+  const identityAlert=o.outcome==='IDENTITY_CHANGED'||!sameIdentity(e,o);
+  return seen>=Date.parse(forecast.issuedAt)&&seen<=Date.parse(now)&&(identityAlert||seen>=Date.parse(e.start));
+ });
  const invalid=eligible.some(o=>!sameIdentity(e,o)||!['EXCLUDED','TIE',e.a.id,e.b.id].includes(o.outcome));
  const outcomes=new Set(eligible.map(o=>o.outcome));
  const settled=outcomes.values().next().value;
@@ -73,3 +77,4 @@ export function tennisCohort(reports:LeagueReport[]):ModelCohort{
   pending:available?m.pending:null,pushes:null,voids:null,models:available?reports.length:null,accuracy:available&&m.accuracy!==null?m.accuracy/100:null,
   note:'Dos modelos separados en el detalle. ROI: sin cuotas prepartido verificadas.'};
 }
+

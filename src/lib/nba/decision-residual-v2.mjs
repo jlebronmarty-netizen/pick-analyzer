@@ -36,5 +36,6 @@ export function residualForecast(fit, method, temperature, mu, line, {noDraw=fal
   const win=1-cdf(integral ? line+.5 : line);
   const conditional=clamp(win/(win+lose));
   const probability=clamp(sigmoid(Math.log(conditional/(1-conditional))/temperature));
-  return {probability,pushProbability:noDraw ? 0 : Math.max(0,1-win-lose)};
+  return {probability,pushProbability:noDraw || !integral ? 0 : Math.max(0,1-win-lose)};
 }
+

@@ -1,6 +1,6 @@
 // Research settlement only. A missing value or roster entry is never a zero.
 export function outcomeNumber(value: unknown): number | null {
-  if (value === null || value === undefined || value === '' || typeof value === 'boolean') return null;
+  if ((typeof value !== 'number' && typeof value !== 'string') || (typeof value === 'string' && !value.trim())) return null;
   const n = Number(value);
   return Number.isFinite(n) ? n : null;
 }
@@ -70,3 +70,4 @@ export function pendingReasonLabel(blocker: unknown): string {
     default: return 'Falta resultado exacto verificado para liquidar.';
   }
 }
+
