@@ -10,7 +10,10 @@ export function parseFbsMembers(body,season){const result=new Set();for(const it
 export function parseFbsConferences(body,season){const result=new Set();for(const item of collection(body,20)){const group=reference(item.$ref,new RegExp('^/v2/sports/football/leagues/college-football/seasons/'+season+'/types/2/groups/(\\d+)$'));if(group==='80'||result.has(group))throw Error('FBS_REFERENCE_INVALID');result.add(group);}if(!result.size)throw Error('FBS_CONFERENCES_EMPTY');return [...result];}
 export function verifyConference(body,group,season){if(String(body.id)!==group)throw Error('FBS_CONFERENCE_IDENTITY');const parent=reference(body.parent?.$ref,new RegExp('^/v2/sports/football/leagues/college-football/seasons/'+season+'/types/2/groups/(\\d+)$'));if(parent!=='80')throw Error('CONFERENCE_NOT_FBS');return {id:group,verified_parent:'80',name:body.name};}
 export function parseTeamSchedule(body,team,season,capture,conference=null){
- if(id(body.team?.id)!==team||body.requestedSeason?.year!==season||body.requestedSeason?.type!==2||body.season?.year!==season||body.season?.type!==2||!Array.isArray(body.events)||body.events.length>20)throw Error('TEAM_SCHEDULE_IDENTITY_MISMATCH');
+ // ESPN keeps the live season descriptor at postseason while serving the regular-season request.
+ const regularDuringPostseason=body.season?.type===3&&Array.isArray(body.events)&&body.events.length>0&&
+  body.events.every(event=>event?.season?.year===season&&event.seasonType?.type===2&&String(event.seasonType?.id)==='2');
+ if(id(body.team?.id)!==team||body.requestedSeason?.year!==season||body.requestedSeason?.type!==2||body.season?.year!==season||(body.season?.type!==2&&!regularDuringPostseason)||!Array.isArray(body.events)||body.events.length>20)throw Error('TEAM_SCHEDULE_IDENTITY_MISMATCH');
  const group=body.team?.groups;const fbs=conference?conference.verified_parent==='80'&&[String(group?.id),String(group?.parent?.id)].includes(conference.id):String(group?.id)==='80'||String(group?.parent?.id)==='80';
  if(!fbs)throw Error('TEAM_NOT_VERIFIED_FBS');
  const rows=[],excluded=[],seen=new Set();for(const e of body.events){
@@ -77,3 +80,4 @@ export async function loadNcaafSchedules({now=new Date(),fetchFn=fetch,sleep=ms=
  const joined=reconcileSchedules(schedules,members,membershipCapture),captured_at=new Date().toISOString(),excluded=[...new Map(schedules.flatMap(s=>s.excluded).map(e=>[e.event_id,e])).values()];
  return {season,captured_at,membership:members,conferences,membership_capture:membershipCapture,successful_teams:schedules.map(s=>({id:s.team,name:s.name,conference_id:s.conference_id})),events:joined.events,captures,errors,conflicts:joined.conflicts,excluded,coverage:{source:'ESPN verified FBS conferences and team schedules; no scoreboard truncation',expected_teams:members.length,successful_teams:schedules.length,complete:schedules.length===members.length&&errors.length===0&&joined.conflicts.length===0,unique_events:joined.events.length,unassigned_future_events:excluded.length},requests};
 }
+

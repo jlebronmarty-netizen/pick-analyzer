@@ -1,0 +1,14 @@
+name: E4 isolated calendar check
+on:
+  push:
+    branches: [research/e4-ncaaf-recuperacion]
+    paths: ['research/e4/check-calendar.mjs', 'src/lib/edge-lab/ncaaf-sources.mjs']
+permissions: {contents: read}
+jobs:
+  calendar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with: {persist-credentials: false}
+      - run: node research/e4/check-calendar.mjs

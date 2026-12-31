@@ -74,3 +74,4 @@ export function ncaafOutcome(f,g){
  const actual=f.market==='POINT_MARGIN'?g.home_score-g.away_score:f.market==='TOTAL_POINTS'?g.home_score+g.away_score:null;
  return actual===null?{status:'NOT_VERIFIABLE',reason:'UNKNOWN_MARKET'}:{status:'NUMERIC',actual,absolute_error:Math.abs(f.projection-actual),final:g,numeric_errors:errors};
 }
+
