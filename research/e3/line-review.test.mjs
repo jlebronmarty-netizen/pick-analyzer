@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import {reviewLine} from './line-review.mjs';
+const g=[4,5,6].map((value,i)=>({id:i+1,minutes:20,tip:'2026-12-01T01:00Z',known:'2026-12-01T05:00Z',value}));
+const inputs=[...g,g[0],{...g[2],id:9,minutes:0},{...g[2],id:10,known:'2026-12-04T00:00Z'}];
+const opts={asOf:'2026-12-02T00:00Z'};
+assert.deepEqual(reviewLine(inputs,5,opts),{games:3,wins:1,pushes:1,losses:1,frequency:.5});
+assert.equal(reviewLine(inputs,4.5,opts).frequency,2/3);
+assert.equal(reviewLine(inputs,5,{...opts,milestone:true}).wins,2);
+assert.throws(()=>reviewLine([...inputs,{...g[0],value:15}],5,opts));
+console.log('PASS changed line, integer push, half-line, milestone, zero minutes, future final, identical duplicate and conflicting record');

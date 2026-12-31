@@ -18,6 +18,8 @@ for r in rows:
                 vals=[sum(a[j] for j in cols) for a in good]
                 y=sum(r[j] for j in cols)
                 estimates={'L5':st.mean(vals[-5:]),'L10':st.mean(vals[-10:]),'weighted10':sum(i*x for i,x in enumerate(vals[-10:],1))/55}
+                estimates['minutes_rate10']=st.mean(a[6] for a in good[-5:])*sum(vals[-10:])/sum(a[6] for a in good[-10:])
+                if len(vals)==20:estimates['L20']=st.mean(vals)
                 for model,x in estimates.items():
                     scores[label,market,model].append((r[3],x-y))
                     if model=='L10':paired[market,r[3],r[0]][label]=x-y
