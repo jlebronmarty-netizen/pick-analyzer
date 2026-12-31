@@ -1,0 +1,30 @@
+name: E1 isolated regression
+on:
+  push:
+    branches: ['research/e1-ncaab-piloto']
+permissions: {contents: read}
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with: {fetch-depth: 0, persist-credentials: false}
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with: {node-version: '24'}
+      - run: npm ci --no-audit --no-fund
+      - name: Reproduce original gates on main and study branch
+        shell: bash
+        run: |
+          for ref in 9ba830af66c5fa69f10fd5384c85775a79397448 f353c2f507bb4fd9278d77673b5e036ae9518a65; do
+            git worktree add --detach "$RUNNER_TEMP/$ref" "$ref"
+            ln -s "$PWD/node_modules" "$RUNNER_TEMP/$ref/node_modules"
+            (cd "$RUNNER_TEMP/$ref" && node --test --test-name-pattern='Existing NHL remains reference|No service API model cron provider' tests/sport-recommendation-ui.test.mjs) > "$RUNNER_TEMP/$ref.log" 2>&1 || true
+            cat "$RUNNER_TEMP/$ref.log"
+            grep -Eq '(fail 2|failures 2)' "$RUNNER_TEMP/$ref.log"
+          done
+      - name: Historical contract and present-day isolation
+        env:
+          PICK_E1_BASE: 9ba830af66c5fa69f10fd5384c85775a79397448
+        run: node --test tests/sport-recommendation-ui.test.mjs tests/ncaab-prospective-calibration.test.mjs
+
