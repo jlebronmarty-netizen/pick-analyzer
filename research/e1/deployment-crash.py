@@ -61,6 +61,7 @@ try:
     assert tuple(cur.fetchone())==(2,2)
     print('AUTOMATIC_RECOVERY',round(time.monotonic()-start,3),'seconds from timer arm, SIGKILL confirmed, pending 0, duplicated freezes 0',flush=True)
     subprocess.run(['sudo','systemctl','show',timer+'.service','-p','CPUUsageNSec','-p','MemoryPeak','-p','Result'])
+    subprocess.run(['sudo','journalctl','-u',timer+'.service','--no-pager','-o','cat'])
 finally:s.shutdown();s.server_close()
 cur.execute("select count(*) from ncaab_private_pilot.receipt r join ncaab_daily_predictions_v1 p on p.id=r.original_id where snapshot=to_jsonb(p)")
 assert cur.fetchone()[0]==4
