@@ -7,3 +7,5 @@ universe-input.sql conserva las ofertas estrictas vigentes de los ocho mercados 
 participation.py evalúa tres variantes además del L10 elegible en los jugadores con fila explícita, incluyendo minutos cero. La ausencia de una fila no equivale a DNP. Las variables de disponibilidad se atribuyen a la última fuente archivada anterior a la decisión. Una alineación esperada no confirma el quinteto. El pronóstico de minutos es una media de los últimos cinco juegos disputados por la tasa previa de participación. La frecuencia de diez juegos necesita calibración prospectiva.
 
 Para auditar por jugador se unen ranks, quotes y grades por id, se aplica el corte de posición por alcance y método y se agrupan los resultados por el campo player del JSON. Revisar en producción la cobertura de todas las identidades antes de una prueba natural.
+
+Se comprobó la conexión del mismo jugador, cuota, partido, snapshot y resultado en los archivos de desarrollo. La pantalla de asistencias se reprodujo con el componente de Cheat Sheets y datos reales de diciembre a 1366 y 390 px. La presencia de calificaciones decisivas en el tracker de producción permanece como requisito independiente.
